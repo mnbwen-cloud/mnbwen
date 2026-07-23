@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProvenMD - Enterprise PDF to Markdown, proven by data</title>
+<style>
+/* Design tokens */
+:root {
+  --bg-primary: #0a0e14;
+  --bg-secondary: #0d1320;
+  --bg-card: #111827;
+  --border: #1e293b;
+  --accent-cyan: #06b6d4;
+  --accent-blue: #3b82f6;
+  --accent-orange: #f59e0b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --grid-line: rgba(6,182,212,0.06);
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'SF Mono', 'Monaco', 'Roboto Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Navigation */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 64px;
+  background: rgba(10,14,20,0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 48px;
+  z-index: 100;
+}
+.nav-left {
+  font-weight: 700;
+  color: var(--accent-cyan);
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.nav-center { display: flex; gap: 32px; margin: 0 auto; }
+.nav-center a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+.nav-center a:hover { color: var(--text-primary); }
+.nav-right { margin-left: auto; }
+.nav-btn {
+  padding: 8px 20px;
+  border: 1px solid var(--accent-cyan);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-cyan);
+  font-size: 14px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-btn:hover { background: rgba(6,182,212,0.1); box-shadow: 0 0 16px rgba(6,182,212,0.2); }
+
+/* Hero */
+.hero {
+  padding: 140px 48px 90px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 20% 20%, black 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 60% at 20% 20%, black 0%, transparent 75%);
+}
+.hero-glow {
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(6,182,212,0.08) 0%, transparent 60%);
+  top: -200px; right: -100px;
+  pointer-events: none;
+}
+.hero-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 60% 40%;
+  gap: 48px;
+  max-width: 1280px;
+  margin: 0 auto;
+  align-items: center;
+}
+.hero-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-cyan);
+  letter-spacing: 0.2em;
+  margin-bottom: 24px;
+}
+.hero-title {
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+}
+.hero-title .accent { color: var(--accent-cyan); }
+.hero-subtitle {
+  font-size: 18px;
+  color: var(--text-secondary);
+  max-width: 500px;
+  margin-bottom: 36px;
+  line-height: 1.5;
+}
+.hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+.btn-primary {
+  padding: 12px 28px;
+  background: var(--accent-cyan);
+  color: #0a0e14;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: all 0.2s;
+}
+.btn-primary:hover { background: #08d4f0; box-shadow: 0 0 24px rgba(6,182,212,0.35); }
+.btn-secondary {
+  padding: 12px 28px;
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+/* Metrics grid */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 0 20px rgba(6,182,212,0.05);
+  animation: glow-pulse 4s ease-in-out infinite;
+}
+.metric-card:nth-child(2) { animation-delay: 1s; }
+.metric-card:nth-child(3) { animation-delay: 2s; }
+.metric-card:nth-child(4) { animation-delay: 3s; }
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(6,182,212,0.05); }
+  50% { box-shadow: 0 0 32px rgba(6,182,212,0.14); }
+}
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  color: var(--accent-cyan);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.metric-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+}
+
+/* Sections */
+.section {
+  padding: 80px 48px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.section-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+.section-subtitle {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 48px;
+}
+
+/* Benchmark */
+.benchmark {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.chart-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 40px;
+}
+.chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 320px;
+  position: relative;
+  padding-left: 44px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+.chart-gridlines {
+  position: absolute;
+  left: 44px; right: 0; top: 0; bottom: 12px;
+  pointer-events: none;
+}
+.chart-gridline {
+  position: absolute;
+  left: 0; right: 0;
+  border-top: 1px dashed rgba(6,182,212,0.08);
+}
+.chart-gridline span {
+  position: absolute;
+  left: -40px; top: -7px;
+  width: 36px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.bar-group {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  height: 100%;
+  flex: 1;
+  justify-content: center;
+}
+.bar {
+  width: 34px;
+  position: relative;
+  border-radius: 4px 4px 0 0;
+  height: 0%;
+  transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.bar-proven {
+  background: linear-gradient(180deg, var(--accent-cyan), #0891b2);
+  box-shadow: 0 0 20px rgba(6,182,212,0.4);
+}
+.bar-competitor { background: #374151; }
+.bar-value {
+  position: absolute;
+  top: -22px; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  opacity: 0;
+  transition: opacity 0.3s 0.8s;
+  white-space: nowrap;
+}
+.bar.animated .bar-value { opacity: 1; }
+.chart-labels {
+  display: flex;
+  justify-content: space-around;
+  padding-left: 44px;
+  margin-top: 14px;
+}
+.chart-label {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.chart-legend {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+  margin-top: 28px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.legend-item { display: flex; align-items: center; gap: 8px; }
+.legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+/* Steps */
+.steps {
+  display: grid;
+  grid-template-columns: 1fr 32px 1fr 32px 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.step {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+}
+.step-number {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-cyan);
+  margin-bottom: 16px;
+}
+.step-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.step-desc {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+.step-progress {
+  background: var(--border);
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.step-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+  width: 0%;
+  border-radius: 3px;
+  box-shadow: 0 0 12px rgba(6,182,212,0.5);
+  transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.step-progress-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+}
+.step-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--accent-cyan);
+  font-weight: 300;
+}
+
+/* Features */
+.features-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.feature {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px;
+  position: relative;
+  transition: all 0.3s;
+}
+.feature:hover {
+  border-color: rgba(6,182,212,0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(6,182,212,0.06);
+}
+.feature-big-number {
+  position: absolute;
+  top: 28px; right: 28px;
+  font-family: var(--font-mono);
+  font-size: 32px;
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+.feature-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding-right: 110px;
+}
+.feature-desc {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Pricing */
+.pricing-wrapper { overflow-x: auto; }
+.pricing-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  min-width: 600px;
+}
+.pricing-table th,
+.pricing-table td {
+  padding: 18px 24px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.pricing-table th {
+  background: var(--bg-card);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.pricing-table th.pro { background: rgba(6,182,212,0.1); color: var(--accent-cyan); }
+.pricing-table tbody tr td.pro { background: rgba(6,182,212,0.05); }
+.pricing-table tbody tr:nth-child(odd) td:not(.pro) { background: var(--bg-secondary); }
+.pricing-table tbody tr:nth-child(even) td:not(.pro) { background: var(--bg-card); }
+.pricing-table td:first-child { color: var(--text-secondary); }
+.pricing-table tbody tr:last-child td { border-bottom: none; }
+.pricing-price {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+}
+.pricing-btn {
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-sans);
+}
+.pricing-btn.primary { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.pricing-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 48px;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.footer-left { color: var(--text-muted); font-size: 14px; }
+.footer-left strong { color: var(--accent-cyan); font-weight: 700; margin-right: 12px; }
+.footer-right { display: flex; gap: 24px; }
+.footer-right a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+.footer-right a:hover { color: var(--text-primary); }
+
+/* Reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+  .hero-title { font-size: 40px; }
+  .bar { width: 24px; }
+}
+@media (max-width: 768px) {
+  .nav { padding: 0 20px; }
+  .nav-center { display: none; }
+  .hero { padding: 100px 20px 60px; }
+  .hero-title { font-size: 32px; }
+  .section { padding: 60px 20px; }
+  .steps { grid-template-columns: 1fr; }
+  .step-arrow { transform: rotate(90deg); }
+  .features-grid { grid-template-columns: 1fr; }
+  .footer { padding: 32px 20px; flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .metric-card { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-left">ProvenMD</div>
+  <div class="nav-center">
+    <a href="#platform">Platform</a>
+    <a href="#metrics">Metrics</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn">Book demo</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-label">ENTERPRISE PDF PROCESSING</div>
+      <h1 class="hero-title">Convert at scale. <span class="accent">Proven by data.</span></h1>
+      <p class="hero-subtitle">Process millions of PDFs with 99.7% fidelity. Built for teams that need reliability, not promises.</p>
+      <div class="hero-buttons">
+        <button class="btn-primary">Start free trial</button>
+        <button class="btn-secondary">View benchmark</button>
+      </div>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-value" data-target="2.4" data-suffix="M+">0</div>
+        <div class="metric-label">documents processed</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" data-target="99.7" data-suffix="%">0</div>
+        <div class="metric-label">fidelity rate</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" data-target="1.8" data-suffix="s">0</div>
+        <div class="metric-label">avg speed</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" data-target="96.4" data-suffix="%">0</div>
+        <div class="metric-label">table recovery</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Benchmark -->
+<section class="section benchmark" id="metrics">
+  <h2 class="section-title reveal">Benchmark vs competitors</h2>
+  <p class="section-subtitle reveal">Independent testing across 10,000 mixed PDF documents. Higher is better.</p>
+  <div class="chart-container reveal">
+    <div class="chart" id="chart">
+      <div class="chart-gridlines" id="gridlines"></div>
+    </div>
+    <div class="chart-labels" id="chart-labels"></div>
+    <div class="chart-legend">
+      <div class="legend-item"><span class="legend-dot" style="background:linear-gradient(180deg,#06b6d4,#0891b2)"></span>ProvenMD</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#374151"></span>Industry Average</div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="section">
+  <h2 class="section-title reveal">How it works</h2>
+  <p class="section-subtitle reveal">Three deterministic stages. Observable at every step.</p>
+  <div class="steps" id="steps">
+    <div class="step reveal">
+      <div class="step-number">// 01</div>
+      <div class="step-title">PDF Parse</div>
+      <div class="step-desc">Parse PDF structure, extract page, font and layout metadata from the source file.</div>
+      <div class="step-progress"><div class="step-progress-fill" data-target="100"></div></div>
+      <div class="step-progress-label"><span>parse</span><span>100%</span></div>
+    </div>
+    <div class="step-arrow reveal">&#8594;</div>
+    <div class="step reveal">
+      <div class="step-number">// 02</div>
+      <div class="step-title">Content Extract</div>
+      <div class="step-desc">OCR recognition, table detection and format analysis run in parallel streams.</div>
+      <div class="step-progress"><div class="step-progress-fill" data-target="100"></div></div>
+      <div class="step-progress-label"><span>extract</span><span>100%</span></div>
+    </div>
+    <div class="step-arrow reveal">&#8594;</div>
+    <div class="step reveal">
+      <div class="step-number">// 03</div>
+      <div class="step-title">Markdown Generate</div>
+      <div class="step-desc">Generate standard Markdown while preserving structure, tables and hierarchy.</div>
+      <div class="step-progress"><div class="step-progress-fill" data-target="100"></div></div>
+      <div class="step-progress-label"><span>generate</span><span>100%</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section" id="platform">
+  <h2 class="section-title reveal">Platform capabilities</h2>
+  <p class="section-subtitle reveal">Each module ships with measurable performance guarantees.</p>
+  <div class="features-grid">
+    <div class="feature reveal">
+      <div class="feature-big-number">99.2%</div>
+      <div class="feature-title">OCR Engine</div>
+      <div class="feature-desc">Accuracy on scanned documents, validated against a 50k image benchmark set.</div>
+    </div>
+    <div class="feature reveal">
+      <div class="feature-big-number">96.4%</div>
+      <div class="feature-title">Table Detection</div>
+      <div class="feature-desc">Tables recovered with cell-level structure, including merged cells and spanning rows.</div>
+    </div>
+    <div class="feature reveal">
+      <div class="feature-big-number">500</div>
+      <div class="feature-title">Batch API</div>
+      <div class="feature-desc">Files processed per minute via concurrent workers with automatic retry on failure.</div>
+    </div>
+    <div class="feature reveal">
+      <div class="feature-big-number">50+</div>
+      <div class="feature-title">Format Preserve</div>
+      <div class="feature-desc">Format types preserved during conversion, from lists and quotes to code blocks.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="section" id="pricing">
+  <h2 class="section-title reveal">Pricing</h2>
+  <p class="section-subtitle reveal">Transparent tiers. No usage surprises.</p>
+  <div class="pricing-wrapper reveal">
+    <table class="pricing-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Free</th>
+          <th class="pro">Pro</th>
+          <th>Ultimate</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Files / month</td><td>10</td><td class="pro">500</td><td>Unlimited</td></tr>
+        <tr><td>Max file size</td><td>5MB</td><td class="pro">50MB</td><td>200MB</td></tr>
+        <tr><td>OCR</td><td>Basic</td><td class="pro">Advanced</td><td>Premium</td></tr>
+        <tr><td>Table detection</td><td>-</td><td class="pro">Yes</td><td>Yes</td></tr>
+        <tr><td>API access</td><td>-</td><td class="pro">-</td><td>Yes</td></tr>
+        <tr><td>Support</td><td>Community</td><td class="pro">Priority</td><td>Dedicated</td></tr>
+        <tr>
+          <td>Price</td>
+          <td><span class="pricing-price">$0</span></td>
+          <td class="pro"><span class="pricing-price">$9.9/mo</span></td>
+          <td><span class="pricing-price">$29.9/mo</span></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td><button class="pricing-btn">Get started</button></td>
+          <td class="pro"><button class="pricing-btn primary">Choose Pro</button></td>
+          <td><button class="pricing-btn">Contact sales</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-left"><strong>ProvenMD</strong>Built for data-driven teams</div>
+  <div class="footer-right">
+    <a href="#">Platform</a>
+    <a href="#">Docs</a>
+    <a href="#">Status</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+// Benchmark dataset
+const benchmarkData = [
+  { label: 'Speed', proven: 94, competitor: 61 },
+  { label: 'Accuracy', proven: 99, competitor: 78 },
+  { label: 'Table Recovery', proven: 96, competitor: 52 },
+  { label: 'OCR Quality', proven: 98, competitor: 71 },
+  { label: 'Memory', proven: 89, competitor: 55 },
+  { label: 'Cost', proven: 92, competitor: 68 }
+];
+
+// Build chart gridlines and bars
+const chart = document.getElementById('chart');
+const chartLabels = document.getElementById('chart-labels');
+const gridlines = document.getElementById('gridlines');
+
+[0, 25, 50, 75, 100].forEach(function(v) {
+  const line = document.createElement('div');
+  line.className = 'chart-gridline';
+  line.style.bottom = v + '%';
+  line.innerHTML = '<span>' + v + '</span>';
+  gridlines.appendChild(line);
+});
+
+benchmarkData.forEach(function(d) {
+  const group = document.createElement('div');
+  group.className = 'bar-group';
+  group.innerHTML =
+    '<div class="bar bar-proven" data-height="' + d.proven + '">' +
+      '<div class="bar-value">' + d.proven + '%</div>' +
+    '</div>' +
+    '<div class="bar bar-competitor" data-height="' + d.competitor + '">' +
+      '<div class="bar-value">' + d.competitor + '%</div>' +
+    '</div>';
+  chart.appendChild(group);
+
+  const label = document.createElement('div');
+  label.className = 'chart-label';
+  label.textContent = d.label;
+  chartLabels.appendChild(label);
+});
+
+// Number counter with easeOutCubic
+function animateNumber(el) {
+  const target = parseFloat(el.dataset.target);
+  const suffix = el.dataset.suffix || '';
+  const duration = 2000;
+  const start = performance.now();
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function frame(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    const value = target * easeOutCubic(progress);
+    el.textContent = (target % 1 === 0 ? Math.round(value) : value.toFixed(1)) + suffix;
+    if (progress < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// Reveal + stagger observer
+const revealObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(function(el, i) {
+  el.style.transitionDelay = (i % 4) * 0.08 + 's';
+  revealObserver.observe(el);
+});
+
+// Hero metric numbers - animate on load since hero is at top
+const heroObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.metric-value[data-target]').forEach(animateNumber);
+      heroObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+heroObserver.observe(document.querySelector('.metrics-grid'));
+
+// Benchmark bars - grow when chart container visible
+const chartObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      const bars = document.querySelectorAll('.bar');
+      bars.forEach(function(bar, i) {
+        setTimeout(function() {
+          bar.style.height = bar.dataset.height + '%';
+          bar.classList.add('animated');
+        }, i * 100);
+      });
+      chartObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+chartObserver.observe(document.querySelector('.chart-container'));
+
+// Step progress bars - fill when steps container visible
+const stepsObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.step-progress-fill').forEach(function(fill, i) {
+        setTimeout(function() {
+          fill.style.width = fill.dataset.target + '%';
+        }, i * 300);
+      });
+      stepsObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+stepsObserver.observe(document.getElementById('steps'));
+</script>
+
+</body>
+</html>
