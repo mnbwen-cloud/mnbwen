@@ -2071,7 +2071,7 @@
           <div class="paypal-divider"><span data-i18n="price.orPayWith">or pay with</span></div>
           <div class="paypal-btn-wrap">
             <!-- PayPal SDK 渲染容器（加载成功后自动替换为真实按钮） -->
-            <div id="paypal-button-pro" class="paypal-sdk-container" data-plan="pro" data-plan-id="P-PRO_PLAN_ID" data-amount="9.00"></div>
+            <div id="paypal-button-pro" class="paypal-sdk-container" data-plan="pro" data-plan-id="P-2JN64813XS8741143NJSM4FI" data-amount="9.00"></div>
             <!-- SDK 未加载时的视觉占位（fallback） -->
             <a href="#" class="paypal-btn paypal-btn-fallback" data-plan="pro" data-amount="9.00" data-period="monthly">
               <span class="pp-logo"><span class="pp-p">Pay</span><span class="pp-pay">Pal</span></span>
@@ -2104,7 +2104,7 @@
           <a href="pricing-detail.html" class="price-btn"><span class="btn-text" data-i18n="price.startApi">Start API trial</span></a>
           <div class="paypal-divider"><span data-i18n="price.orPayWith">or pay with</span></div>
           <div class="paypal-btn-wrap">
-            <div id="paypal-button-api" class="paypal-sdk-container" data-plan="api" data-plan-id="P-API_PLAN_ID" data-amount="29.00"></div>
+            <div id="paypal-button-api" class="paypal-sdk-container" data-plan="api" data-plan-id="P-99M00399V52104441NJSM4FY" data-amount="29.00"></div>
             <a href="#" class="paypal-btn paypal-btn-fallback" data-plan="api" data-amount="29.00" data-period="monthly">
               <span class="pp-logo"><span class="pp-p">Pay</span><span class="pp-pay">Pal</span></span>
               <span class="pp-text" data-i18n="price.subscribeApi">Subscribe $29/mo</span>
@@ -2412,8 +2412,8 @@
 
   // 等 DOM 完全加载后渲染
   function init(){
-    renderPayPalButton('paypal-button-pro', 'P-PRO_PLAN_ID', '9.00', 'pro');
-    renderPayPalButton('paypal-button-api', 'P-API_PLAN_ID', '29.00', 'api');
+    renderPayPalButton('paypal-button-pro', 'P-2JN64813XS8741143NJSM4FI', '9.00', 'pro');
+    renderPayPalButton('paypal-button-api', 'P-99M00399V52104441NJSM4FY', '29.00', 'api');
     console.info('[PayPal] Buttons rendered (sandbox mode). Replace plan_id & client-id for production.');
   }
 
