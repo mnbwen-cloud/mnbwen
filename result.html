@@ -413,6 +413,187 @@
     .tool-btn svg{width:12px;height:12px}
     .foot-inner{flex-direction:column;text-align:center;gap:14px;padding:0 18px}
   }
+
+  /* ============================================
+     支付成功横幅 — Payment Success Banner
+     通过 URL 参数 ?paid=1&plan=pro&sub=XXX 触发
+     ============================================ */
+  .pay-banner{
+    position:relative;
+    margin:16px 0 24px;
+    padding:18px 24px 18px 64px;
+    border-radius:8px;
+    background:linear-gradient(135deg,rgba(123,174,111,0.18) 0%,rgba(123,174,111,0.06) 100%);
+    border:1px solid rgba(123,174,111,0.45);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    overflow:hidden;
+    opacity:0;
+    transform:translateY(-12px);
+    transition:opacity 0.5s var(--ease-out),transform 0.5s var(--ease-out);
+  }
+  .pay-banner.show{opacity:1;transform:translateY(0)}
+  .pay-banner::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;
+    width:4px;height:100%;
+    background:linear-gradient(180deg,var(--moss),rgba(123,174,111,0.4));
+  }
+  .pay-banner::after{
+    content:'';
+    position:absolute;
+    top:-50%;right:-10%;
+    width:200px;height:200px;
+    background:radial-gradient(ellipse,rgba(123,174,111,0.25),transparent 70%);
+    filter:blur(30px);
+    pointer-events:none;
+    animation:payGlow 4s ease-in-out infinite alternate;
+  }
+  @keyframes payGlow{
+    0%{transform:translate(0,0) scale(1);opacity:0.6}
+    100%{transform:translate(-20px,20px) scale(1.2);opacity:0.9}
+  }
+  .pay-banner-icon{
+    position:absolute;
+    top:50%;left:20px;
+    transform:translateY(-50%);
+    width:32px;height:32px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--moss),#5A8F50);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 4px 16px rgba(123,174,111,0.4),inset 0 1px 0 rgba(255,255,255,0.3);
+    animation:payIconPop 0.6s var(--ease-spring) 0.2s both;
+  }
+  @keyframes payIconPop{
+    0%{transform:translateY(-50%) scale(0);opacity:0}
+    60%{transform:translateY(-50%) scale(1.15);opacity:1}
+    100%{transform:translateY(-50%) scale(1);opacity:1}
+  }
+  .pay-banner-icon svg{
+    width:18px;height:18px;
+    color:#fff;
+    stroke:#fff;
+    fill:none;
+    stroke-width:3;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+  .pay-banner-title{
+    font-family:var(--serif);
+    font-size:18px;
+    font-weight:600;
+    color:var(--paper);
+    margin-bottom:4px;
+    letter-spacing:-0.01em;
+  }
+  .pay-banner-text{
+    font-size:13px;
+    color:var(--paper-2);
+    line-height:1.5;
+  }
+  .pay-banner-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
+  }
+  .pay-meta-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--paper-2);
+    background:rgba(0,0,0,0.25);
+    border:1px solid rgba(255,255,255,0.08);
+    padding:4px 10px;
+    border-radius:12px;
+    letter-spacing:0.04em;
+  }
+  .pay-meta-pill .pill-label{color:var(--paper-4);text-transform:uppercase;letter-spacing:0.1em;font-size:9px}
+  .pay-meta-pill .pill-val{color:var(--moss);font-weight:600}
+  .pay-meta-pill.plan .pill-val{color:#A8D89F}
+  .pay-banner-actions{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+    flex-wrap:wrap;
+  }
+  .pay-banner-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:9px 16px;
+    border-radius:4px;
+    transition:all 0.3s var(--ease);
+    cursor:pointer;
+    border:1px solid transparent;
+    text-decoration:none;
+    font-weight:600;
+  }
+  .pay-banner-btn.primary{
+    background:var(--moss);
+    color:var(--ink);
+  }
+  .pay-banner-btn.primary:hover{
+    background:#6B9F60;
+    transform:translateY(-1px);
+    box-shadow:0 6px 20px rgba(123,174,111,0.4);
+  }
+  .pay-banner-btn.ghost{
+    background:transparent;
+    border-color:rgba(255,255,255,0.15);
+    color:var(--paper-2);
+  }
+  .pay-banner-btn.ghost:hover{
+    border-color:var(--paper-3);
+    color:var(--paper);
+  }
+  .pay-banner-close{
+    position:absolute;
+    top:12px;right:14px;
+    width:22px;height:22px;
+    border-radius:4px;
+    background:transparent;
+    border:none;
+    color:var(--paper-4);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:all 0.2s var(--ease);
+  }
+  .pay-banner-close:hover{background:rgba(255,255,255,0.08);color:var(--paper)}
+  .pay-banner-close svg{width:14px;height:14px;stroke-width:2}
+
+  /* 沙箱模式提示样式 */
+  .pay-banner.sandbox{
+    background:linear-gradient(135deg,rgba(254,188,46,0.18) 0%,rgba(254,188,46,0.06) 100%);
+    border-color:rgba(254,188,46,0.45);
+  }
+  .pay-banner.sandbox::before{
+    background:linear-gradient(180deg,var(--warn),rgba(254,188,46,0.4));
+  }
+  .pay-banner.sandbox .pay-banner-icon{
+    background:linear-gradient(135deg,var(--warn),#E0A51E);
+    box-shadow:0 4px 16px rgba(254,188,46,0.4),inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .pay-banner.sandbox .pay-meta-pill .pill-val,
+  .pay-banner.sandbox .pay-banner-btn.primary{
+    color:var(--warn);
+    background:rgba(254,188,46,0.15);
+  }
+  .pay-banner.sandbox .pay-banner-btn.primary{
+    color:var(--ink);
+    background:var(--warn);
+  }
 </style>
 </head>
 <body>
@@ -452,6 +633,27 @@
       <a href="upload.html" data-i18n="nav.upload">Upload</a>
       <span class="sep">/</span>
       <span class="current" data-i18n="flow.result">Result</span>
+    </div>
+
+    <!-- 支付成功横幅（由 URL 参数 ?paid=1&plan=xxx&sub=xxx 触发） -->
+    <div class="pay-banner" id="payBanner" role="status" aria-live="polite" style="display:none">
+      <div class="pay-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <button class="pay-banner-close" id="payBannerClose" aria-label="Dismiss">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="pay-banner-title" id="payBannerTitle">Payment Successful</div>
+      <div class="pay-banner-text" id="payBannerText">Thank you! Your subscription is now active. You can start using all Pro features right away.</div>
+      <div class="pay-banner-meta" id="payBannerMeta">
+        <span class="pay-meta-pill plan"><span class="pill-label">Plan</span><span class="pill-val" id="payMetaPlan">Pro</span></span>
+        <span class="pay-meta-pill"><span class="pill-label">Subscription ID</span><span class="pill-val" id="payMetaSub">—</span></span>
+        <span class="pay-meta-pill"><span class="pill-label">Status</span><span class="pill-val" id="payMetaStatus">Active</span></span>
+      </div>
+      <div class="pay-banner-actions">
+        <a href="upload.html" class="pay-banner-btn primary">Start Converting →</a>
+        <a href="design-d.html#pricing" class="pay-banner-btn ghost">Manage Plan</a>
+      </div>
     </div>
 
     <!-- Title -->
@@ -1071,6 +1273,68 @@ ${mdHTML}
 </button>
 <script>
 (function(){var btn=document.getElementById('scrollTopBtn');if(!btn)return;window.addEventListener('scroll',function(){if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}},{passive:true})})();
+</script>
+
+<!-- 支付成功横幅逻辑：解析 URL 参数 ?paid=1&plan=pro&sub=XXX -->
+<script>
+(function(){
+  function getQueryParam(name){
+    var m = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g,' ')) : null;
+  }
+
+  var paid = getQueryParam('paid');
+  if(paid !== '1') return;
+
+  var plan = getQueryParam('plan') || 'pro';
+  var sub  = getQueryParam('sub')  || '';
+  var sandbox = getQueryParam('sandbox') === '1' || sub.indexOf('TEST') > -1 || sub.length < 10;
+
+  var banner = document.getElementById('payBanner');
+  if(!banner) return;
+
+  // 填充内容
+  var titleEl = document.getElementById('payBannerTitle');
+  var textEl  = document.getElementById('payBannerText');
+  var planEl  = document.getElementById('payMetaPlan');
+  var subEl   = document.getElementById('payMetaSub');
+  var statusEl= document.getElementById('payMetaStatus');
+
+  var planLabel = (plan === 'api') ? 'API' : 'Pro';
+  var planPrice = (plan === 'api') ? '$29/mo' : '$9/mo';
+
+  if(sandbox){
+    banner.classList.add('sandbox');
+    titleEl.textContent = 'Sandbox Payment Completed';
+    textEl.textContent  = 'This is a sandbox test payment. No real money was charged. Replace Client ID & plan_id with live credentials to accept real payments.';
+    statusEl.textContent = 'Sandbox';
+  } else {
+    titleEl.textContent = 'Payment Successful';
+    textEl.textContent  = 'Thank you! Your ' + planLabel + ' subscription is now active. You can start using all ' + planLabel + ' features right away.';
+    statusEl.textContent = 'Active';
+  }
+
+  planEl.textContent = planLabel + ' · ' + planPrice;
+  subEl.textContent  = sub ? (sub.length > 20 ? sub.substring(0,8) + '…' + sub.substring(sub.length-6) : sub) : '—';
+
+  // 显示横幅（带动画）
+  banner.style.display = 'block';
+  // 强制 reflow 触发 transition
+  void banner.offsetWidth;
+  setTimeout(function(){ banner.classList.add('show'); }, 50);
+
+  // 关闭按钮
+  var closeBtn = document.getElementById('payBannerClose');
+  if(closeBtn){
+    closeBtn.addEventListener('click', function(){
+      banner.classList.remove('show');
+      setTimeout(function(){ banner.style.display = 'none'; }, 500);
+    });
+  }
+
+  // 控制台日志（便于调试）
+  console.info('[Payment] Banner shown:', { plan: plan, sub: sub, sandbox: sandbox });
+})();
 </script>
 
 <script src="i18n.js"></script>
