@@ -1071,6 +1071,83 @@
   .price-card.featured .price-btn:hover{background:transparent;border-color:var(--ember);color:var(--ember);box-shadow:0 0 24px var(--ember-glow),inset 0 0 24px rgba(255,91,46,0.08)}
   .price-card.featured .price-card-foot{padding-top:18px}
   .pro-perks{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line-2)}
+
+  /* PayPal button — personal cross-border checkout */
+  .paypal-btn-wrap{
+    margin-top:10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+  }
+  .paypal-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    padding:11px 16px;
+    border-radius:4px;
+    background:#FFC439;
+    color:#003087;
+    font-family:var(--sans);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    border:1px solid #00A8FF;
+    transition:all 0.3s var(--ease);
+    cursor:pointer;
+    text-decoration:none;
+    position:relative;
+    overflow:hidden;
+  }
+  .paypal-btn:hover{
+    background:#FFB414;
+    transform:translateY(-1px);
+    box-shadow:0 6px 20px rgba(255,196,57,0.35);
+  }
+  .paypal-btn:active{transform:translateY(0)}
+  .paypal-btn .pp-logo{
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:-0.02em;
+  }
+  .paypal-btn .pp-logo .pp-p{color:#003087}
+  .paypal-btn .pp-logo .pp-pay{color:#009CDE}
+  .paypal-btn .pp-text{font-weight:600}
+  .paypal-note{
+    font-family:var(--mono);
+    font-size:8px;
+    color:var(--paper-5);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    text-align:center;
+    line-height:1.5;
+  }
+  .paypal-note .pp-secure{color:var(--paper-4)}
+  .paypal-divider{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:8px;
+    width:100%;
+  }
+  .paypal-divider::before,
+  .paypal-divider::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+  .paypal-divider span{
+    font-family:var(--mono);
+    font-size:8px;
+    color:var(--paper-5);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
   .pro-perk{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:8px;color:var(--paper-4);letter-spacing:0.06em;text-transform:uppercase}
   .pro-perk .dot{width:3px;height:3px;border-radius:50%;background:var(--ember);animation:perkPulse 2s ease-in-out infinite}
   .pro-perk:nth-child(2) .dot{animation-delay:0.3s}
@@ -1966,6 +2043,14 @@
             <div class="pro-perk"><span class="dot"></span> 30-day guarantee</div>
             <div class="pro-perk"><span class="dot"></span> Cancel anytime</div>
           </div>
+          <div class="paypal-divider"><span data-i18n="price.orPayWith">or pay with</span></div>
+          <div class="paypal-btn-wrap">
+            <a href="#" class="paypal-btn" data-plan="pro" data-amount="9.00" data-period="monthly">
+              <span class="pp-logo"><span class="pp-p">Pay</span><span class="pp-pay">Pal</span></span>
+              <span class="pp-text" data-i18n="price.subscribePro">Subscribe $9/mo</span>
+            </a>
+            <div class="paypal-note"><span class="pp-secure">🔒 Secure</span> · <span data-i18n="price.paypalNote">CNY settlement to CN bank card</span></div>
+          </div>
         </div>
       </div>
 
@@ -1989,6 +2074,14 @@
         </ul>
         <div class="price-card-foot">
           <a href="pricing-detail.html" class="price-btn"><span class="btn-text" data-i18n="price.startApi">Start API trial</span></a>
+          <div class="paypal-divider"><span data-i18n="price.orPayWith">or pay with</span></div>
+          <div class="paypal-btn-wrap">
+            <a href="#" class="paypal-btn" data-plan="api" data-amount="29.00" data-period="monthly">
+              <span class="pp-logo"><span class="pp-p">Pay</span><span class="pp-pay">Pal</span></span>
+              <span class="pp-text" data-i18n="price.subscribeApi">Subscribe $29/mo</span>
+            </a>
+            <div class="paypal-note"><span class="pp-secure">🔒 Secure</span> · <span data-i18n="price.paypalNote">CNY settlement to CN bank card</span></div>
+          </div>
         </div>
       </div>
 
