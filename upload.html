@@ -3,35 +3,70 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Upload — Paper to Markdown</title>
+<title>Upload & Convert — Paper to Markdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- JSZip 用于批量 ZIP 导出 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
+  /* ============================================
+     设计系统变量 —— 与首页 design-d.html 完全一致
+     ============================================ */
   :root {
-    --ink: #0A0908; --ink-2: #131110; --ink-3: #1C1916; --ink-4: #241F1A;
-    --line: #2A2520; --line-2: #3A332B; --line-3: #4A4138;
-    --ember: #FF5B2E; --ember-2: #FF7A4D; --ember-3: #FF9A6D;
-    --ember-soft: rgba(255,91,46,0.10); --ember-glow: rgba(255,91,46,0.25); --ember-glow-2: rgba(255,91,46,0.40);
-    --paper: #F5EFE6; --paper-2: #E8E1D4; --paper-3: #C4BCAD; --paper-4: #8A8275; --paper-5: #5A5247;
-    --moss: #7BAE6F; --focus-ring: #4D9FFF;
+    --ink: #0A0908;
+    --ink-2: #131110;
+    --ink-3: #1C1916;
+    --ink-4: #241F1A;
+    --line: #2A2520;
+    --line-2: #3A332B;
+    --line-3: #4A4138;
+    --ember: #FF5B2E;
+    --ember-2: #FF7A4D;
+    --ember-3: #FF9A6D;
+    --ember-soft: rgba(255,91,46,0.10);
+    --ember-glow: rgba(255,91,46,0.25);
+    --ember-glow-2: rgba(255,91,46,0.40);
+    --paper: #F5EFE6;
+    --paper-2: #E8E1D4;
+    --paper-3: #C4BCAD;
+    --paper-4: #8A8275;
+    --paper-5: #5A5247;
+    --moss: #7BAE6F;
+    --focus-ring: #4D9FFF;
     --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
     --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     --mono: 'JetBrains Mono', 'SF Mono', Monaco, 'Cascadia Code', monospace;
-    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+    --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+    --sp-9: 96px; --sp-10: 128px;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --bg: var(--ink); --bg-2: var(--ink-2); --bg-3: var(--ink-3); --bg-4: var(--ink-4); --bg-5: var(--ink-4);
-    --text: var(--paper); --text-2: var(--paper-2); --text-3: var(--paper-3); --text-4: var(--paper-4);
-    --accent: var(--ember); --accent-2: var(--ember-2); --accent-3: var(--ember-3);
-    --accent-soft: var(--ember-soft); --accent-gradient: linear-gradient(135deg, var(--ember), var(--ember-2));
-    --success: var(--moss); --success-soft: rgba(123,174,111,0.12);
-    --warn: #FEBC2E; --warn-soft: rgba(254,188,46,0.12); --info: #4D9FFF;
+    --dur-fast: 0.2s; --dur: 0.4s; --dur-slow: 0.8s;
+    --bg: var(--ink);
+    --bg-2: var(--ink-2);
+    --bg-3: var(--ink-3);
+    --bg-4: var(--ink-4);
+    --text: var(--paper);
+    --text-2: var(--paper-2);
+    --text-3: var(--paper-3);
+    --text-4: var(--paper-4);
+    --accent: var(--ember);
+    --accent-2: var(--ember-2);
+    --accent-3: var(--ember-3);
+    --accent-soft: var(--ember-soft);
+    --accent-gradient: linear-gradient(135deg, var(--ember), var(--ember-2));
+    --success: var(--moss);
+    --success-soft: rgba(123,174,111,0.12);
+    --warn: #FEBC2E;
+    --warn-soft: rgba(254,188,46,0.12);
+    --info: #4D9FFF;
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
   body{font-family:var(--sans);background:var(--ink);color:var(--paper-2);line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;min-height:100vh}
+  /* 环境光呼吸背景 —— 与首页一致 */
   body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
     background:radial-gradient(ellipse 60% 50% at 20% 15%,rgba(255,91,46,0.06),transparent 50%),radial-gradient(ellipse 50% 45% at 80% 85%,rgba(255,122,77,0.04),transparent 55%);
     animation:ambientBreath 14s ease-in-out infinite alternate}
@@ -39,8 +74,9 @@
   :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:2px}
   a{color:inherit;text-decoration:none}
   button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-  input{font-family:inherit}
+  input,select{font-family:inherit}
   ::selection{background:var(--ember);color:var(--ink)}
+  /* 页面淡入动画 */
   body{animation:pageFade 0.6s var(--ease-out)}
   @keyframes pageFade{from{opacity:0}to{opacity:1}}
   ::-webkit-scrollbar{width:8px;height:8px}
@@ -48,7 +84,9 @@
   ::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:4px;transition:background 0.3s var(--ease)}
   ::-webkit-scrollbar-thumb:hover{background:var(--ember)}
 
-  /* NAV */
+  /* ============================================
+     导航栏 —— 与首页完全一致（active 指向 Upload）
+     ============================================ */
   .nav{position:fixed;top:0;left:0;right:0;height:64px;background:rgba(10,9,8,0.72);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border-bottom:1px solid rgba(42,37,32,0.5);z-index:100;display:flex;align-items:center;transition:height 0.4s var(--ease),background 0.4s var(--ease),border-color 0.4s var(--ease),box-shadow 0.4s var(--ease)}
   .nav.scrolled{height:54px;background:rgba(10,9,8,0.94);border-bottom-color:rgba(58,51,43,0.9);box-shadow:0 8px 40px rgba(0,0,0,0.4)}
   .nav-progress{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--ember),var(--ember-2));width:0%;transition:width 0.1s linear;z-index:2;border-radius:0 2px 2px 0}
@@ -78,133 +116,411 @@
   .nav-toggle.open span:nth-child(2){opacity:0;transform:scaleX(0)}
   .nav-toggle.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
 
-  .page{position:relative;z-index:1;min-height:100vh;padding-top:80px}
-  .page-inner{max-width:760px;margin:0 auto;padding:24px 32px 60px}
+  /* ============================================
+     通用区块/按钮/标题 —— 与首页一致
+     ============================================ */
+  section{position:relative;padding:var(--sp-9) 0}
+  .sec-inner{max-width:1080px;margin:0 auto;padding:0 32px}
+  .sec-head{text-align:center;margin-bottom:56px}
+  .sec-eyebrow{font-family:var(--mono);font-size:11px;color:var(--ember);letter-spacing:0.22em;text-transform:uppercase;margin-bottom:12px;display:block}
+  .sec-title{font-family:var(--serif);font-size:40px;font-weight:500;letter-spacing:-0.02em;margin-bottom:12px;color:var(--paper);line-height:1.1;font-variation-settings:'opsz' 144}
+  .sec-title em{font-style:italic;color:var(--ember);font-weight:400}
+  .sec-sub{font-size:16px;color:var(--paper-3);max-width:560px;margin:0 auto;line-height:1.7}
+  .btn-primary{font-family:var(--mono);font-size:12px;color:var(--paper);background:var(--ember);padding:14px 28px;border-radius:4px;transition:all 0.35s cubic-bezier(0.22,1,0.36,1);letter-spacing:0.14em;text-transform:uppercase;display:inline-block;font-weight:600;box-shadow:0 4px 20px var(--ember-glow);cursor:pointer;border:none}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--ember-glow-2),0 0 50px rgba(255,91,46,0.2)}
+  .btn-primary:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-secondary{font-family:var(--mono);font-size:12px;color:var(--paper-2);border:1px solid var(--line-2);padding:14px 24px;border-radius:4px;transition:all 0.35s cubic-bezier(0.22,1,0.36,1);letter-spacing:0.12em;text-transform:uppercase;display:inline-block;cursor:pointer;background:transparent}
+  .btn-secondary:hover{border-color:var(--ember);color:var(--ember);box-shadow:0 0 20px var(--ember-glow),inset 0 0 20px rgba(255,91,46,0.05)}
 
-  .header{text-align:center;margin-bottom:28px}
-  .eyebrow{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--accent);letter-spacing:0.25em;text-transform:uppercase;margin-bottom:10px;display:block}
-  .title{font-family:var(--serif);font-size:32px;font-weight:500;letter-spacing:-0.02em;margin-bottom:8px;line-height:1.1;color:var(--text)}
-  .title .accent{color:var(--accent);font-style:italic}
-  .desc{font-size:14px;color:var(--text-3);max-width:480px;margin:0 auto}
+  /* ============================================
+     上传页 HERO 区
+     ============================================ */
+  .hero{position:relative;min-height:auto;display:flex;align-items:center;overflow:hidden;padding:140px 0 56px}
+  .hero-inner{max-width:1080px;margin:0 auto;padding:0 32px;width:100%;position:relative;z-index:2;text-align:center}
+  .hero-eyebrow{font-family:var(--mono);font-size:11px;color:var(--ember);letter-spacing:0.22em;text-transform:uppercase;margin-bottom:16px;display:block}
+  .hero h1{font-family:var(--serif);font-size:56px;font-weight:500;line-height:1.05;letter-spacing:-0.03em;margin-bottom:20px;color:var(--paper);font-variation-settings:'opsz' 144}
+  .hero h1 em{font-style:italic;color:var(--ember);font-weight:400}
+  .hero p.lead{font-size:17px;color:var(--paper-3);line-height:1.7;margin:0 auto 32px;max-width:560px}
+  .hero-meta{display:flex;gap:24px;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.06em;text-transform:uppercase;flex-wrap:wrap}
+  .hero-meta .item{display:flex;align-items:center;gap:8px}
+  .hero-meta .dot{width:6px;height:6px;border-radius:50%;background:var(--moss);box-shadow:0 0 8px var(--success-soft)}
 
-  /* Upload zone */
-  .upload-zone{border:2px dashed var(--line-2);border-radius:10px;padding:32px 20px;text-align:center;transition:all var(--dur) var(--ease);cursor:pointer;position:relative;background:var(--bg-3)}
-  .upload-zone:hover{border-color:var(--accent);background:var(--accent-soft)}
-  .upload-zone.dragover{border-color:var(--accent);background:var(--accent-soft);transform:scale(1.02)}
-  .upload-icon{width:48px;height:48px;border-radius:12px;background:var(--bg-4);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:var(--accent);transition:transform var(--dur) var(--ease-spring)}
-  .upload-zone:hover .upload-icon{transform:scale(1.1) rotate(-5deg)}
-  .upload-icon svg{width:24px;height:24px}
-  .upload-label{font-family:var(--serif);font-size:17px;font-weight:500;margin-bottom:4px;color:var(--text)}
-  .upload-hint{font-size:12px;color:var(--text-3)}
-  .upload-hint strong{color:var(--text)}
-  .upload-file-input{position:absolute;inset:0;opacity:0;cursor:pointer}
-  .upload-limits{display:flex;justify-content:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:9px;color:var(--text-4)}
-  .upload-limit{padding:3px 7px;border-radius:5px;background:var(--bg-4)}
+  /* ============================================
+     上传拖放区
+     ============================================ */
+  .upload-wrap{position:relative;margin-top:-8px}
+  .dropzone{
+    position:relative;
+    border:2px dashed var(--line-3);
+    border-radius:12px;
+    background:linear-gradient(180deg,var(--ink-2),var(--ink));
+    padding:56px 32px;
+    text-align:center;
+    cursor:pointer;
+    transition:all 0.4s var(--ease);
+    overflow:hidden;
+  }
+  /* 装饰背景图（API 生成） */
+  .dropzone-bg{
+    position:absolute;inset:0;
+    background-image:url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=abstract%20dark%20document%20conversion%20flow%20minimal%20illustration%20orange%20accent&image_size=landscape_16_9');
+    background-size:cover;background-position:center;
+    opacity:0.10;
+    transition:opacity 0.5s var(--ease),transform 0.8s var(--ease);
+    pointer-events:none;
+    filter:grayscale(0.2) contrast(1.05);
+  }
+  .dropzone:hover .dropzone-bg{opacity:0.16;transform:scale(1.03)}
+  /* 拖放时边框发光动画 */
+  .dropzone.dragover{
+    border-color:var(--ember);
+    background:linear-gradient(180deg,var(--ink-3),var(--ink-2));
+    box-shadow:0 0 0 4px var(--ember-soft),0 0 60px var(--ember-glow-2),inset 0 0 40px rgba(255,91,46,0.06);
+    transform:translateY(-2px);
+  }
+  .dropzone.dragover .dropzone-bg{opacity:0.22}
+  .dropzone-icon{
+    width:72px;height:72px;margin:0 auto 20px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,rgba(255,91,46,0.18),rgba(255,91,46,0.04) 70%);
+    border:1px solid var(--line-2);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ember);
+    transition:all 0.4s var(--ease);
+    position:relative;z-index:1;
+  }
+  .dropzone:hover .dropzone-icon,.dropzone.dragover .dropzone-icon{
+    border-color:var(--ember);
+    box-shadow:0 0 30px var(--ember-glow),inset 0 0 20px rgba(255,91,46,0.12);
+    transform:translateY(-3px) scale(1.05);
+  }
+  .dropzone-icon svg{width:30px;height:30px}
+  .dropzone-title{font-family:var(--serif);font-size:24px;font-weight:500;color:var(--paper);margin-bottom:8px;position:relative;z-index:1;font-variation-settings:'opsz' 144}
+  .dropzone-title em{font-style:italic;color:var(--ember);font-weight:400}
+  .dropzone-desc{font-size:14px;color:var(--paper-3);margin-bottom:20px;position:relative;z-index:1}
+  .dropzone-btn{
+    font-family:var(--mono);font-size:11px;color:var(--paper);
+    background:var(--ember);padding:12px 24px;border-radius:4px;
+    transition:all 0.35s var(--ease);letter-spacing:0.12em;text-transform:uppercase;
+    display:inline-block;font-weight:600;box-shadow:0 4px 20px var(--ember-glow);
+    position:relative;z-index:1;cursor:pointer;border:none;
+  }
+  .dropzone-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--ember-glow-2)}
+  .dropzone-formats{
+    margin-top:24px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+    position:relative;z-index:1;
+  }
+  .format-chip{
+    font-family:var(--mono);font-size:10px;color:var(--paper-4);
+    background:var(--ink-3);border:1px solid var(--line);
+    padding:5px 10px;border-radius:3px;letter-spacing:0.1em;
+    transition:all 0.3s var(--ease);
+  }
+  .format-chip:hover{color:var(--ember);border-color:var(--line-3)}
 
-  /* Files list */
-  .files-section{margin-top:24px}
-  .files-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-  .files-title{font-family:var(--serif);font-size:16px;font-weight:500;color:var(--text)}
-  .files-count{font-family:var(--mono);font-size:10px;color:var(--text-3);background:var(--bg-4);padding:3px 7px;border-radius:5px}
+  /* 隐藏的文件输入 */
+  #fileInput{display:none}
 
-  .files-list{display:flex;flex-direction:column;gap:8px}
-  .file-item{background:var(--bg-3);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;align-items:center;gap:12px;transition:all var(--dur) var(--ease);position:relative;overflow:hidden;animation:slideIn 0.3s var(--ease-out)}
-  @keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-  .file-item:hover{border-color:var(--line-3)}
-  .file-thumb{width:40px;height:52px;border-radius:4px;background:var(--bg-4);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;position:relative}
-  .file-thumb img{width:100%;height:100%;object-fit:cover}
-  .file-thumb-icon{width:20px;height:20px;color:var(--text-4)}
-  .file-thumb.pdf{color:var(--accent)}
-  .file-thumb.img{color:var(--info)}
-  .file-thumb-type{position:absolute;bottom:1px;right:2px;font-family:var(--mono);font-size:7px;font-weight:700;color:inherit;opacity:0.7}
-  .file-info{flex:1;min-width:0}
-  .file-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .file-meta{font-family:var(--mono);font-size:10px;color:var(--text-4);margin-top:2px}
-  .file-status{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px}
-  .status-pending{color:var(--text-4)}
-  .status-processing{color:var(--accent)}
-  .status-done{color:var(--success)}
-  .status-error{color:#ef4444}
-  .status-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
-  .status-processing .status-dot{animation:pulse 1s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
-  .file-progress{position:absolute;bottom:0;left:0;height:2px;background:var(--accent);transition:width 0.3s var(--ease)}
-  .file-remove{width:26px;height:26px;border-radius:4px;background:var(--bg-4);color:var(--text-4);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s var(--ease);flex-shrink:0}
-  .file-remove:hover{background:rgba(239,68,68,0.15);color:#ef4444}
-  .file-remove svg{width:14px;height:14px}
+  /* ============================================
+     文件列表区
+     ============================================ */
+  .file-list-section{padding-top:48px;padding-bottom:48px}
+  .list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+  .list-title{font-family:var(--serif);font-size:22px;font-weight:500;color:var(--paper);font-variation-settings:'opsz' 144}
+  .list-title .count{font-family:var(--mono);font-size:12px;color:var(--ember);margin-left:10px;letter-spacing:0.1em}
+  .list-actions{display:flex;gap:10px}
+  .list-action-btn{
+    font-family:var(--mono);font-size:10px;color:var(--paper-3);
+    border:1px solid var(--line-2);padding:8px 14px;border-radius:4px;
+    transition:all 0.3s var(--ease);letter-spacing:0.1em;text-transform:uppercase;
+    cursor:pointer;background:transparent;
+  }
+  .list-action-btn:hover{border-color:var(--ember);color:var(--ember);box-shadow:0 0 12px var(--ember-glow)}
+  .list-action-btn.danger:hover{border-color:#FF5B2E;color:#FF5B2E}
 
-  /* Convert button */
-  .convert-bar{margin-top:20px;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--bg-3);border:1px solid var(--line);border-radius:8px}
-  .convert-bar-info{font-size:12px;color:var(--text-3)}
-  .convert-bar-info strong{color:var(--text)}
-  .btn-convert{font-family:var(--mono);font-size:11px;color:var(--paper);background:var(--ember);padding:11px 22px;border-radius:4px;transition:all 0.35s cubic-bezier(0.22,1,0.36,1);letter-spacing:0.12em;text-transform:uppercase;font-weight:600;box-shadow:0 4px 16px var(--ember-glow)}
-  .btn-convert:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--ember-glow-2)}
-  .btn-convert:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none}
+  .file-list{display:flex;flex-direction:column;gap:10px}
+  .file-empty{
+    border:1px dashed var(--line);border-radius:8px;
+    padding:40px 24px;text-align:center;color:var(--paper-4);
+    font-size:13px;font-family:var(--mono);letter-spacing:0.06em;
+  }
+  /* 文件项卡片 —— 滑入动画 */
+  .file-item{
+    display:grid;
+    grid-template-columns:48px 1fr auto;
+    gap:16px;align-items:center;
+    border:1px solid var(--line);border-radius:8px;
+    background:linear-gradient(180deg,var(--ink-2),var(--ink));
+    padding:14px 18px;
+    transition:all 0.4s var(--ease);
+    animation:fileSlideIn 0.5s var(--ease-spring) both;
+    position:relative;overflow:hidden;
+  }
+  @keyframes fileSlideIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+  .file-item:hover{border-color:var(--line-3);box-shadow:0 8px 30px -12px rgba(0,0,0,0.5)}
+  .file-item.done{border-color:rgba(123,174,111,0.3)}
+  .file-item.done::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--moss)}
+  .file-item.processing::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ember);animation:pulseBar 1.2s ease-in-out infinite}
+  @keyframes pulseBar{0%,100%{opacity:0.4}50%{opacity:1}}
+  .file-removing{animation:fileSlideOut 0.35s var(--ease) forwards}
+  @keyframes fileSlideOut{to{opacity:0;transform:translateX(24px);max-height:0;padding-top:0;padding-bottom:0;margin:0;border-width:0}}
 
-  /* Results / Preview section */
-  .results-section{margin-top:28px;display:none}
-  .results-section.show{display:block;animation:fadeInUp 0.5s var(--ease-out)}
-  @keyframes fadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .file-icon{
+    width:48px;height:48px;border-radius:6px;
+    background:var(--ink-3);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;overflow:hidden;position:relative;
+  }
+  .file-icon svg{width:22px;height:22px;color:var(--paper-3)}
+  .file-icon .ext{font-family:var(--mono);font-size:9px;font-weight:600;color:var(--ember);letter-spacing:0.05em}
+  .file-icon img{width:100%;height:100%;object-fit:cover}
+  .file-info{min-width:0}
+  .file-name{font-size:14px;color:var(--paper);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+  .file-meta{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.04em;flex-wrap:wrap}
+  .file-meta .size{color:var(--paper-3)}
+  /* 状态标签 */
+  .status{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase}
+  .status.pending{background:var(--ink-4);color:var(--paper-4)}
+  .status.processing{background:var(--ember-soft);color:var(--ember-2)}
+  .status.done{background:var(--success-soft);color:var(--moss)}
+  .status .spin{width:9px;height:9px;border:1.5px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;display:none}
+  .status.processing .spin{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .status .check{width:9px;height:9px;display:none}
+  .status.done .check{display:inline-block}
+  /* 进度条 */
+  .progress-wrap{margin-top:8px;height:4px;background:var(--ink-4);border-radius:2px;overflow:hidden;position:relative}
+  .progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--ember),var(--ember-2));border-radius:2px;transition:width 0.3s var(--ease);position:relative;box-shadow:0 0 8px var(--ember-glow)}
+  .progress-bar::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);animation:progressShine 1.5s linear infinite}
+  @keyframes progressShine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  .file-actions{display:flex;align-items:center;gap:8px}
+  .file-action{
+    width:32px;height:32px;border-radius:5px;
+    background:var(--ink-3);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--paper-4);transition:all 0.3s var(--ease);cursor:pointer;
+  }
+  .file-action:hover{border-color:var(--ember);color:var(--ember);box-shadow:0 0 12px var(--ember-glow)}
+  .file-action.del:hover{border-color:#FF5B2E;color:#FF5B2E}
+  .file-action svg{width:15px;height:15px}
 
-  .preview-container{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:var(--bg-3);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .preview-pane{display:flex;flex-direction:column;min-height:360px}
-  .preview-pane-header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--bg-4)}
-  .preview-pane-title{font-family:var(--mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3)}
-  .preview-content{flex:1;padding:14px;overflow-y:auto;font-size:12px;line-height:1.6}
-  .preview-content.source{font-family:var(--mono);font-size:11px;color:var(--text-3);white-space:pre-wrap;word-break:break-word}
-  .preview-content.result{color:var(--text-2)}
-  .preview-content.result h1{font-family:var(--serif);font-size:18px;font-weight:600;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line-2)}
-  .preview-content.result h2{font-family:var(--serif);font-size:15px;font-weight:600;margin:12px 0 6px}
-  .preview-content.result p{margin-bottom:8px}
-  .preview-content.result code{font-family:var(--mono);font-size:11px;background:var(--bg-4);padding:1px 5px;border-radius:3px;color:var(--accent-2)}
-  .preview-content.result pre{background:var(--bg-4);padding:10px;border-radius:4px;overflow-x:auto;margin:8px 0;border-left:2px solid var(--accent)}
-  .preview-content.result pre code{background:none;padding:0;color:var(--text-2)}
-  .preview-content.result ul,.preview-content.result ol{padding-left:20px;margin-bottom:8px}
-  .preview-content.result li{margin-bottom:4px}
-  .preview-content.result blockquote{border-left:3px solid var(--accent);padding-left:12px;color:var(--text-3);font-style:italic;margin:8px 0}
+  /* ============================================
+     转换选项区
+     ============================================ */
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .option-card{
+    border:1px solid var(--line);border-radius:8px;
+    background:linear-gradient(180deg,var(--ink-2),var(--ink));
+    padding:24px;transition:all 0.4s var(--ease);
+  }
+  .option-card:hover{border-color:var(--line-3)}
+  .option-label{font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.16em;text-transform:uppercase;margin-bottom:12px;display:block}
+  .option-title{font-family:var(--serif);font-size:18px;font-weight:500;color:var(--paper);margin-bottom:14px;font-variation-settings:'opsz' 144}
+  /* 自定义下拉选择 */
+  .select-wrap{position:relative}
+  .select-wrap select{
+    width:100%;appearance:none;-webkit-appearance:none;
+    background:var(--ink-3);border:1px solid var(--line-2);
+    color:var(--paper);padding:12px 40px 12px 14px;border-radius:5px;
+    font-size:14px;cursor:pointer;transition:all 0.3s var(--ease);
+    font-family:var(--sans);
+  }
+  .select-wrap select:hover{border-color:var(--line-3)}
+  .select-wrap select:focus{border-color:var(--ember);outline:none;box-shadow:0 0 0 3px var(--ember-soft)}
+  .select-wrap::after{
+    content:'';position:absolute;right:16px;top:50%;
+    width:8px;height:8px;border-right:1.5px solid var(--paper-4);border-bottom:1.5px solid var(--paper-4);
+    transform:translateY(-70%) rotate(45deg);pointer-events:none;transition:border-color 0.3s var(--ease);
+  }
+  .select-wrap:hover::after{border-color:var(--ember)}
 
-  /* Export options */
-  .export-section{margin-top:20px;padding:18px;background:var(--bg-3);border:1px solid var(--line);border-radius:8px}
-  .export-title{font-family:var(--serif);font-size:16px;font-weight:500;margin-bottom:12px;color:var(--text)}
-  .export-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-  .export-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg-4);transition:all 0.3s var(--ease);cursor:pointer}
-  .export-btn:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-  .export-btn svg{width:18px;height:18px}
-  .export-btn span{font-family:var(--mono);font-size:9px;letter-spacing:0.06em;text-transform:uppercase}
-  .export-hint{font-size:11px;color:var(--text-4);text-align:center}
-  .export-hint kbd{font-family:var(--mono);font-size:10px;background:var(--bg-4);padding:2px 6px;border-radius:3px;border:1px solid var(--line-2);color:var(--text-3)}
+  /* 开关选项 */
+  .toggle-list{display:flex;flex-direction:column;gap:14px}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 0}
+  .toggle-text{flex:1;min-width:0}
+  .toggle-name{font-size:13px;color:var(--paper);font-weight:500;margin-bottom:2px}
+  .toggle-hint{font-size:11px;color:var(--paper-4);line-height:1.4}
+  .toggle{position:relative;width:42px;height:24px;flex-shrink:0;cursor:pointer}
+  .toggle input{position:absolute;opacity:0;width:0;height:0}
+  .toggle-slider{
+    position:absolute;inset:0;background:var(--ink-4);border:1px solid var(--line-2);
+    border-radius:12px;transition:all 0.3s var(--ease);
+  }
+  .toggle-slider::before{
+    content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;
+    background:var(--paper-4);border-radius:50%;transition:all 0.3s var(--ease-spring);
+  }
+  .toggle input:checked + .toggle-slider{background:var(--ember-soft);border-color:var(--ember)}
+  .toggle input:checked + .toggle-slider::before{transform:translateX(18px);background:var(--ember);box-shadow:0 0 10px var(--ember-glow)}
 
-  /* History */
-  .history-section{margin-top:28px}
-  .history-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-  .history-title{font-family:var(--serif);font-size:16px;font-weight:500;color:var(--text)}
-  .history-clear{font-family:var(--mono);font-size:10px;color:var(--text-4);cursor:pointer;transition:color 0.2s var(--ease)}
-  .history-clear:hover{color:var(--accent)}
-  .history-empty{text-align:center;padding:32px;color:var(--text-4);font-size:13px}
+  .convert-bar{
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    margin-top:32px;flex-wrap:wrap;
+  }
 
-  /* Toast */
-  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);padding:9px 20px;border-radius:6px;background:var(--success);color:var(--bg);font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:all var(--dur) var(--ease-spring);z-index:300;box-shadow:0 6px 20px rgba(34,197,94,0.3);display:flex;align-items:center;gap:7px}
-  .toast.info{background:var(--text);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,0.4)}
-  .toast.warn{background:var(--warn);color:var(--bg);box-shadow:0 6px 20px rgba(254,188,46,0.3)}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .toast svg{width:13px;height:13px}
+  /* ============================================
+     预览区
+     ============================================ */
+  .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .preview-pane{
+    border:1px solid var(--line);border-radius:8px;
+    background:linear-gradient(180deg,var(--ink-2),var(--ink));
+    overflow:hidden;display:flex;flex-direction:column;
+    min-height:420px;transition:all 0.4s var(--ease);
+  }
+  .preview-pane:hover{border-color:var(--line-3)}
+  .preview-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 18px;border-bottom:1px solid var(--line);
+    background:var(--ink-3);
+  }
+  .preview-tab{font-family:var(--mono);font-size:10px;color:var(--ember);letter-spacing:0.16em;text-transform:uppercase}
+  .preview-fname{font-size:12px;color:var(--paper-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+  .preview-body{flex:1;padding:20px;overflow:auto;position:relative}
+  .preview-empty{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    height:100%;text-align:center;color:var(--paper-5);gap:12px;
+  }
+  .preview-empty svg{width:36px;height:36px;opacity:0.4}
+  .preview-empty p{font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase}
 
-  @media(max-width:720px){
+  /* 原文预览（纸张样式） */
+  .source-paper{
+    background:var(--paper);color:var(--ink);border-radius:4px;
+    padding:28px 26px;font-family:var(--serif);font-size:14px;line-height:1.7;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,0.5);
+    max-width:100%;
+  }
+  .source-paper img{max-width:100%;border-radius:4px;display:block;margin:0 auto}
+  .source-paper h1{font-size:22px;margin-bottom:12px;color:var(--ink);border-bottom:2px solid var(--paper-3);padding-bottom:6px}
+  .source-paper h2{font-size:17px;margin:16px 0 8px;color:var(--ink-3)}
+  .source-paper p{margin-bottom:10px;color:var(--ink-3)}
+  .source-paper .src-line{height:8px;background:var(--paper-3);border-radius:2px;opacity:0.5;margin-bottom:8px}
+  .source-paper .src-line.title{height:14px;width:60%;background:var(--ink-3);opacity:0.8;margin-bottom:14px}
+  .source-paper .src-line.short{width:40%}
+  .source-paper .src-line.med{width:65%}
+  .source-paper .src-line.long{width:90%}
+
+  /* Markdown 结果预览（语法高亮） */
+  .md-result{font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--paper-2);white-space:pre-wrap;word-break:break-word}
+  .md-result .md-h1{color:var(--ember);font-weight:600;font-size:15px;display:block;margin:4px 0}
+  .md-result .md-h2{color:var(--ember-2);font-weight:600;display:block;margin:4px 0}
+  .md-result .md-bold{color:var(--paper);font-weight:600}
+  .md-result .md-italic{color:var(--paper);font-style:italic}
+  .md-result .md-code{color:var(--ember-3);background:var(--ink-4);padding:1px 5px;border-radius:3px;font-size:12px}
+  .md-result .md-codeblock{background:var(--ink-4);border-left:2px solid var(--ember);padding:8px 12px;border-radius:3px;display:block;margin:6px 0;color:var(--paper-3);font-size:12px;white-space:pre}
+  .md-result .md-quote{color:var(--paper-3);border-left:3px solid var(--ember);padding-left:10px;display:block;margin:6px 0;font-style:italic}
+  .md-result .md-link{color:var(--info)}
+  .md-result .md-li{color:var(--paper-2);display:block}
+  .md-result .md-table{display:block;overflow-x:auto;margin:6px 0}
+
+  /* ============================================
+     导出区
+     ============================================ */
+  .export-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    border:1px solid var(--line);border-radius:8px;
+    background:linear-gradient(135deg,var(--ink-2),var(--ink-3));
+    padding:24px 28px;flex-wrap:wrap;
+    transition:all 0.4s var(--ease);
+  }
+  .export-bar:hover{border-color:var(--line-3);box-shadow:0 12px 40px -16px rgba(0,0,0,0.5)}
+  .export-info{flex:1;min-width:200px}
+  .export-title{font-family:var(--serif);font-size:20px;font-weight:500;color:var(--paper);margin-bottom:4px;font-variation-settings:'opsz' 144}
+  .export-sub{font-size:13px;color:var(--paper-3)}
+  .export-actions{display:flex;gap:12px;flex-wrap:wrap}
+
+  /* ============================================
+     Toast 通知（成功提示动画）
+     ============================================ */
+  .toast-stack{position:fixed;bottom:32px;right:32px;z-index:200;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+  .toast{
+    display:flex;align-items:center;gap:12px;
+    background:var(--ink-3);border:1px solid var(--line-2);
+    border-left:3px solid var(--moss);
+    padding:14px 18px;border-radius:6px;
+    box-shadow:0 12px 40px rgba(0,0,0,0.5);
+    min-width:260px;max-width:360px;
+    animation:toastIn 0.5s var(--ease-spring) both;
+    pointer-events:auto;
+  }
+  .toast.error{border-left-color:var(--ember)}
+  .toast.info{border-left-color:var(--info)}
+  .toast.out{animation:toastOut 0.4s var(--ease) forwards}
+  @keyframes toastIn{from{opacity:0;transform:translateX(40px) scale(0.9)}to{opacity:1;transform:translateX(0) scale(1)}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(40px) scale(0.9)}}
+  .toast-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .toast.success .toast-icon{background:var(--success-soft);color:var(--moss)}
+  .toast.error .toast-icon{background:var(--ember-soft);color:var(--ember)}
+  .toast.info .toast-icon{background:rgba(77,159,255,0.12);color:var(--info)}
+  .toast-icon svg{width:14px;height:14px}
+  .toast-text{font-size:13px;color:var(--paper);line-height:1.4}
+  .toast-text small{display:block;font-size:11px;color:var(--paper-4);margin-top:2px}
+
+  /* 成功爆裂动画（转换完成） */
+  .success-burst{
+    position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+    z-index:300;pointer-events:none;
+    width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle,var(--moss),transparent 70%);
+    opacity:0;
+  }
+  .success-burst.fire{animation:burst 0.9s var(--ease-spring) forwards}
+  @keyframes burst{0%{transform:translate(-50%,-50%) scale(0);opacity:0}40%{opacity:0.6}100%{transform:translate(-50%,-50%) scale(3);opacity:0}}
+
+  /* ============================================
+     底部 Footer —— 与首页一致
+     ============================================ */
+  footer{border-top:1px solid var(--line);padding:40px 0 32px;margin-top:40px}
+  .foot-inner{max-width:1080px;margin:0 auto;padding:0 32px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .foot-brand{display:flex;align-items:baseline;gap:8px}
+  .foot-brand-mark{font-family:var(--serif);font-size:20px;font-style:italic;font-weight:500;color:var(--paper)}
+  .foot-brand-mark .dot{color:var(--ember)}
+  .foot-brand-tag{font-family:var(--mono);font-size:9px;color:var(--paper-4);letter-spacing:0.16em;text-transform:uppercase;padding-left:8px;border-left:1px solid var(--line-2)}
+  .foot-links{display:flex;gap:20px;align-items:center}
+  .foot-links a{font-size:12px;color:var(--paper-4);transition:color 0.3s var(--ease)}
+  .foot-links a:hover{color:var(--ember)}
+  .foot-copy{font-family:var(--mono);font-size:10px;color:var(--paper-5);letter-spacing:0.04em}
+
+  /* 滚动 reveal 动画 */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s var(--ease-out),transform 0.7s var(--ease-out)}
+  .reveal.in{opacity:1;transform:translateY(0)}
+  .reveal-delay-1{transition-delay:0.1s}
+  .reveal-delay-2{transition-delay:0.2s}
+  .reveal-delay-3{transition-delay:0.3s}
+
+  /* ============================================
+     响应式适配
+     ============================================ */
+  @media(max-width:900px){
+    .hero h1{font-size:44px}
+    .options-grid{grid-template-columns:1fr}
+    .preview-grid{grid-template-columns:1fr}
+    .sec-title{font-size:32px}
+    .export-bar{flex-direction:column;align-items:stretch}
+    .export-actions{justify-content:center}
+  }
+  @media(max-width:640px){
     .nav-links{display:none}
     .nav-toggle{display:flex}
     .btn-nav{display:none}
     .brand-tag{display:none}
-    .page-inner{padding:20px 20px 50px}
-    .title{font-size:26px}
-    .upload-zone{padding:28px 14px}
-    .export-grid{grid-template-columns:repeat(2,1fr)}
-    .preview-container{grid-template-columns:1fr}
-    .preview-pane{min-height:240px}
+    .hero h1{font-size:34px}
+    .sec-title{font-size:26px}
+    .dropzone{padding:40px 20px}
+    .dropzone-title{font-size:20px}
+    .file-item{grid-template-columns:40px 1fr;gap:12px}
+    .file-actions{grid-column:1/-1;justify-content:flex-end;margin-top:4px}
+    .foot-inner{flex-direction:column;text-align:center}
+    .toast-stack{left:16px;right:16px;bottom:16px}
+    .toast{min-width:0;max-width:none}
+    section{padding:64px 0}
   }
 </style>
 </head>
 <body>
 
+<!-- ============ 导航栏（active = Upload） ============ -->
 <nav class="nav" id="nav">
   <div class="nav-progress" id="navProgress"></div>
   <div class="nav-inner">
@@ -213,9 +529,9 @@
       <span class="brand-tag">to MD</span>
     </a>
     <div class="nav-links">
-      <a href="design-d.html#features">Features</a>
+      <a href="design-d.html">Home</a>
+      <a href="upload.html" class="active">Upload</a>
       <a href="pricing-detail.html">Pricing</a>
-      <a href="design-d.html#faq">FAQ</a>
     </div>
     <a href="pricing-detail.html" class="btn-nav"><span>Get Pro</span></a>
     <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
@@ -224,437 +540,884 @@
   </div>
 </nav>
 
-<div class="page">
-  <div class="page-inner">
-    <div class="header">
-      <span class="eyebrow">Convert</span>
-      <h1 class="title">Upload your <span class="accent">files</span>.</h1>
-      <p class="desc">Drop PDFs or images here. We'll convert them to clean Markdown in seconds.</p>
+<!-- ============ HERO 区 ============ -->
+<section class="hero" id="hero">
+  <div class="hero-inner">
+    <span class="hero-eyebrow">Step 1 — Drop your files</span>
+    <h1>Upload &amp; <em>Convert</em></h1>
+    <p class="lead">Drop your PDFs and images here. We'll turn them into clean, structured Markdown — tables, code, and formatting preserved. No signup required.</p>
+    <div class="hero-meta">
+      <div class="item"><span class="dot"></span> PDF · PNG · JPG · WebP · TIFF</div>
+      <div class="item"><span class="dot"></span> 52 languages</div>
+      <div class="item"><span class="dot"></span> Batch processing</div>
     </div>
+  </div>
+</section>
 
-    <!-- Upload zone -->
-    <div class="upload-zone" id="uploadZone">
-      <div class="upload-icon">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-        </svg>
+<!-- ============ 上传拖放区 ============ -->
+<section style="padding-top:0;padding-bottom:0">
+  <div class="sec-inner upload-wrap">
+    <div class="dropzone" id="dropzone">
+      <div class="dropzone-bg"></div>
+      <div class="dropzone-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.9A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M12 12v8m0-8l-3 3m3-3l3 3"/></svg>
       </div>
-      <div class="upload-label">Drop files here or click to browse</div>
-      <div class="upload-hint">Supports <strong>PDF</strong>, <strong>PNG</strong>, <strong>JPG</strong>, <strong>WebP</strong></div>
-      <div class="upload-limits">
-        <span class="upload-limit">MAX 20MB</span>
-        <span class="upload-limit">FREE TIER: 1 PAGE</span>
+      <div class="dropzone-title">Drag &amp; drop your <em>documents</em> here</div>
+      <div class="dropzone-desc">or click to browse from your computer — up to 50 files at once</div>
+      <button class="dropzone-btn" type="button" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+      <div class="dropzone-formats">
+        <span class="format-chip">PDF</span>
+        <span class="format-chip">PNG</span>
+        <span class="format-chip">JPG</span>
+        <span class="format-chip">WebP</span>
+        <span class="format-chip">TIFF</span>
       </div>
-      <input type="file" class="upload-file-input" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.tiff">
+      <input type="file" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.tiff,.tif">
     </div>
+  </div>
+</section>
 
-    <!-- Files list -->
-    <div class="files-section" id="filesSection" style="display:none">
-      <div class="files-header">
-        <div class="files-title">Files</div>
-        <div class="files-count" id="filesCount">0 files</div>
-      </div>
-      <div class="files-list" id="filesList"></div>
-
-      <div class="convert-bar" id="convertBar" style="display:none">
-        <div class="convert-bar-info">
-          <strong id="convertCount">0</strong> file(s) ready to convert
-        </div>
-        <button class="btn-convert" id="convertBtn" onclick="startConversion()">Convert → MD</button>
-      </div>
-    </div>
-
-    <!-- Results -->
-    <div class="results-section" id="resultsSection">
-      <div class="files-header" style="margin-bottom:12px">
-        <div class="files-title">Preview</div>
-        <div class="files-count" id="resultFileLabel">—</div>
-      </div>
-
-      <div class="preview-container">
-        <div class="preview-pane">
-          <div class="preview-pane-header">
-            <span class="preview-pane-title">Source</span>
-          </div>
-          <div class="preview-content source" id="sourcePreview">
-Select a file to see its content.
-          </div>
-        </div>
-        <div class="preview-pane">
-          <div class="preview-pane-header">
-            <span class="preview-pane-title">Markdown Output</span>
-          </div>
-          <div class="preview-content result" id="resultPreview">
-Convert a file to see the Markdown result.
-          </div>
-        </div>
-      </div>
-
-      <div class="export-section">
-        <div class="export-title">Download</div>
-        <div class="export-grid">
-          <div class="export-btn" onclick="downloadFile('md')">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            <span>MD</span>
-          </div>
-          <div class="export-btn" onclick="downloadFile('html')">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-            <span>HTML</span>
-          </div>
-          <div class="export-btn" onclick="downloadFile('txt')">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
-            <span>TXT</span>
-          </div>
-          <div class="export-btn" onclick="downloadFile('json')">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            <span>JSON</span>
-          </div>
-        </div>
-        <div class="export-hint">
-          Shortcuts: <kbd>⌘C</kbd> copy · <kbd>⌘S</kbd> download · <kbd>⌘⇧R</kbd> new
-        </div>
+<!-- ============ 文件列表区 ============ -->
+<section class="file-list-section" id="fileListSection">
+  <div class="sec-inner">
+    <div class="list-head reveal">
+      <div class="list-title">Your Files <span class="count" id="fileCount">0 items</span></div>
+      <div class="list-actions">
+        <button class="list-action-btn" onclick="convertAll()">Convert All</button>
+        <button class="list-action-btn danger" onclick="clearAll()">Clear All</button>
       </div>
     </div>
+    <div class="file-list" id="fileList">
+      <div class="file-empty" id="fileEmpty">No files yet — drop something above to get started.</div>
+    </div>
+  </div>
+</section>
 
-    <!-- History -->
-    <div class="history-section">
-      <div class="history-header">
-        <div class="history-title">Recent conversions</div>
-        <div class="history-clear" onclick="clearHistory()">Clear all</div>
+<!-- ============ 转换选项区 ============ -->
+<section id="options" style="padding-top:24px">
+  <div class="sec-inner">
+    <div class="sec-head reveal">
+      <span class="sec-eyebrow">Step 2 — Tune the output</span>
+      <h2 class="sec-title">Conversion <em>Options</em></h2>
+      <p class="sec-sub">Choose how your documents are parsed and formatted.</p>
+    </div>
+
+    <div class="options-grid">
+      <!-- 输出格式 & 语言 -->
+      <div class="option-card reveal">
+        <div class="option-card" style="padding:0;background:transparent;border:none">
+          <span class="option-label">Output Format</span>
+          <div class="option-title">Target format</div>
+          <div class="select-wrap" style="margin-bottom:24px">
+            <select id="outputFormat">
+              <option value="markdown" selected>Markdown (.md)</option>
+              <option value="html">HTML (.html)</option>
+              <option value="text">Plain Text (.txt)</option>
+            </select>
+          </div>
+
+          <span class="option-label">Document Language</span>
+          <div class="option-title">Source language</div>
+          <div class="select-wrap">
+            <select id="language">
+              <option value="auto" selected>Auto-detect</option>
+              <option value="en">English</option>
+              <option value="zh">中文 (Chinese)</option>
+              <option value="ja">日本語 (Japanese)</option>
+              <option value="ko">한국어 (Korean)</option>
+              <option value="ar">العربية (Arabic)</option>
+              <option value="fr">Français (French)</option>
+              <option value="de">Deutsch (German)</option>
+              <option value="es">Español (Spanish)</option>
+              <option value="ru">Русский (Russian)</option>
+            </select>
+          </div>
+        </div>
       </div>
-      <div class="files-list" id="historyList">
-        <div class="history-empty">No conversions yet. Upload a file to get started.</div>
+
+      <!-- 开关选项 -->
+      <div class="option-card reveal reveal-delay-1">
+        <span class="option-label">Extraction Toggles</span>
+        <div class="option-title">What to preserve</div>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span class="toggle-text">
+              <span class="toggle-name">Preserve tables</span>
+              <span class="toggle-hint">Reconstruct multi-row/column tables as Markdown pipes</span>
+            </span>
+            <span class="toggle">
+              <input type="checkbox" id="optTables" checked>
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-text">
+              <span class="toggle-name">Preserve code blocks</span>
+              <span class="toggle-hint">Keep indentation, syntax and inline code intact</span>
+            </span>
+            <span class="toggle">
+              <input type="checkbox" id="optCode" checked>
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-text">
+              <span class="toggle-name">OCR enhancement</span>
+              <span class="toggle-hint">Run OCR on scanned images for higher accuracy</span>
+            </span>
+            <span class="toggle">
+              <input type="checkbox" id="optOcr">
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+        </div>
+        <div class="convert-bar">
+          <button class="btn-primary" onclick="convertAll()">Convert Files</button>
+          <button class="btn-secondary" onclick="resetOptions()">Reset Defaults</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<div class="toast" id="toast">
-  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-  <span id="toastMsg">Success</span>
-</div>
+<!-- ============ 预览区 ============ -->
+<section id="preview">
+  <div class="sec-inner">
+    <div class="sec-head reveal">
+      <span class="sec-eyebrow">Step 3 — Review the result</span>
+      <h2 class="sec-title">Side-by-side <em>preview</em></h2>
+      <p class="sec-sub">Compare the original document with the converted Markdown output.</p>
+    </div>
+
+    <div class="preview-grid">
+      <!-- 左侧：原文预览 -->
+      <div class="preview-pane reveal">
+        <div class="preview-head">
+          <span class="preview-tab">Source</span>
+          <span class="preview-fname" id="previewSourceName">—</span>
+        </div>
+        <div class="preview-body" id="previewSource">
+          <div class="preview-empty">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <p>Select a converted file to preview</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：Markdown 结果预览 -->
+      <div class="preview-pane reveal reveal-delay-1">
+        <div class="preview-head">
+          <span class="preview-tab">Markdown Result</span>
+          <span class="preview-fname" id="previewResultName">—</span>
+        </div>
+        <div class="preview-body" id="previewResult">
+          <div class="preview-empty">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <p>Converted Markdown appears here</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 导出区 ============ -->
+<section id="export" style="padding-top:0">
+  <div class="sec-inner">
+    <div class="export-bar reveal">
+      <div class="export-info">
+        <div class="export-title">Ready to export</div>
+        <div class="export-sub" id="exportSub">Convert your files first, then download individual Markdown files or export everything as a ZIP.</div>
+      </div>
+      <div class="export-actions">
+        <button class="btn-secondary" onclick="exportAllZip()" id="btnExportZip">Download ZIP</button>
+        <button class="btn-primary" onclick="exportSelected()" id="btnExportSingle">Download .md</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Footer（与首页一致） ============ -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <span class="foot-brand-mark">Paper<span class="dot">.</span></span>
+      <span class="foot-brand-tag">to MD</span>
+    </div>
+    <div class="foot-links">
+      <a href="design-d.html">Home</a>
+      <a href="upload.html">Upload</a>
+      <a href="pricing-detail.html">Pricing</a>
+    </div>
+    <div class="foot-copy">© 2025 Paper to MD. All rights reserved.</div>
+  </div>
+</footer>
+
+<!-- Toast 通知容器 & 成功爆层 -->
+<div class="toast-stack" id="toastStack"></div>
+<div class="success-burst" id="successBurst"></div>
 
 <script>
-  let files = [];
-  let fileIdCounter = 0;
-  let currentExportFormat = 'md';
-  let history = JSON.parse(localStorage.getItem('mdConvertHistory') || '[]');
-  let freeLimitUsed = false;
+/* ============================================================
+   全局状态 & localStorage 持久化
+   ============================================================ */
+const STORAGE_KEY = 'paper2md.upload.state.v1';
+const SUPPORTED = ['pdf','png','jpg','jpeg','webp','tiff','tif'];
+let files = [];          // 文件对象数组 {id,name,size,type,ext,status,progress,markdown,thumb,dataUrl}
+let selectedId = null;   // 当前预览选中的文件 id
+let timers = {};         // 转换进度定时器
 
-  // Nav
-  function updateNav() {
-    const nav = document.getElementById('nav');
-    const progress = document.getElementById('navProgress');
-    const scrollY = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrollPercent = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
-    if (scrollY > 20) nav.classList.add('scrolled');
-    else nav.classList.remove('scrolled');
-    if (progress) progress.style.width = scrollPercent + '%';
-  }
-  function toggleNav() {
-    document.getElementById('navToggle').classList.toggle('open');
-  }
-  window.addEventListener('scroll', updateNav, { passive: true });
-  window.addEventListener('load', updateNav);
+/* 工具：生成唯一 id */
+function uid(){ return 'f_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-  // Upload
-  document.getElementById('fileInput').addEventListener('change', function(e) {
-    handleFiles(e.target.files);
-  });
-  document.addEventListener('dragover', function(e) {
-    e.preventDefault();
-    document.getElementById('uploadZone').classList.add('dragover');
-  });
-  document.addEventListener('dragleave', function(e) {
-    e.preventDefault();
-    document.getElementById('uploadZone').classList.remove('dragover');
-  });
-  document.addEventListener('drop', function(e) {
-    e.preventDefault();
-    document.getElementById('uploadZone').classList.remove('dragover');
-    if (e.dataTransfer.files.length > 0) handleFiles(e.dataTransfer.files);
-  });
-
-  function handleFiles(fl) {
-    const used = localStorage.getItem('freeUsed');
-    for (let file of fl) {
-      const ext = file.name.split('.').pop().toLowerCase();
-      const isImg = ['png', 'jpg', 'jpeg', 'webp', 'tiff'].includes(ext);
-      let thumbUrl = null;
-      if (isImg && file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const f = files.find(f => f.name === file.name && !f.thumbUrl);
-          if (f) { f.thumbUrl = e.target.result; renderFiles(); }
-        };
-        reader.readAsDataURL(file);
-      }
-      files.push({
-        id: ++fileIdCounter,
-        name: file.name,
-        size: formatFileSize(file.size),
-        ext: ext,
-        type: isImg ? 'img' : 'pdf',
-        status: 'pending',
-        thumbUrl: thumbUrl,
-        progress: 0
-      });
-    }
-    renderFiles();
-    showToast(files.length + ' file(s) added');
-  }
-
-  function formatFileSize(bytes) {
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-  }
-
-  function renderFiles() {
-    const section = document.getElementById('filesSection');
-    const list = document.getElementById('filesList');
-    const count = document.getElementById('filesCount');
-    const bar = document.getElementById('convertBar');
-    const btn = document.getElementById('convertBtn');
-
-    if (files.length === 0) {
-      section.style.display = 'none';
-      return;
-    }
-    section.style.display = 'block';
-    count.textContent = files.length + ' file' + (files.length === 1 ? '' : 's');
-
-    list.innerHTML = files.map(f => {
-      const typeLabel = f.type === 'img' ? 'IMG' : 'PDF';
-      const statusText = f.status === 'pending' ? 'Ready' : f.status === 'processing' ? 'Converting...' : f.status === 'done' ? 'Done' : 'Error';
-      const statusClass = 'status-' + f.status;
-      return `
-        <div class="file-item" data-id="${f.id}">
-          <div class="file-thumb ${f.type}">
-            ${f.thumbUrl ? '<img src="' + f.thumbUrl + '" alt="">' : '<svg class="file-thumb-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>'}
-            <span class="file-thumb-type">${typeLabel}</span>
-          </div>
-          <div class="file-info">
-            <div class="file-name">${f.name}</div>
-            <div class="file-meta">${f.size} · ${f.ext.toUpperCase()}</div>
-          </div>
-          <div class="file-status ${statusClass}">
-            <span class="status-dot"></span>
-            ${statusText}
-          </div>
-          <div class="file-remove" onclick="removeFile(${f.id})">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </div>
-          ${f.status === 'processing' ? '<div class="file-progress" style="width:' + f.progress + '%"></div>' : ''}
-        </div>
-      `;
-    }).join('');
-
-    const pending = files.filter(f => f.status === 'pending').length;
-    document.getElementById('convertCount').textContent = pending;
-    bar.style.display = pending > 0 ? 'flex' : 'none';
-    btn.disabled = pending === 0;
-  }
-
-  function removeFile(id) {
-    files = files.filter(f => f.id !== id);
-    renderFiles();
-  }
-
-  function startConversion() {
-    const used = localStorage.getItem('freeUsed');
-    if (used) {
-      showToast('Free trial already used. Upgrade to Pro for more conversions.', 'warn');
-      return;
-    }
-    const pending = files.filter(f => f.status === 'pending');
-    if (pending.length === 0) return;
-
-    pending.forEach(f => {
-      convertFile(f.id);
-    });
-  }
-
-  function convertFile(id) {
-    const f = files.find(x => x.id === id);
-    if (!f) return;
-    f.status = 'processing';
-    f.progress = 0;
-    renderFiles();
-
-    // Simulate conversion
-    const interval = setInterval(() => {
-      f.progress += Math.random() * 15 + 5;
-      if (f.progress >= 100) {
-        f.progress = 100;
-        f.status = 'done';
-        f.result = generateMockMarkdown(f.name);
-        clearInterval(interval);
-        localStorage.setItem('freeUsed', 'true');
-        addToHistory(f);
-        showResult(f);
-      }
-      renderFiles();
-    }, 250);
-  }
-
-  function generateMockMarkdown(filename) {
-    return `# ${filename.replace(/\.[^/.]+$/, '')}
-
-## Overview
-
-This is a sample Markdown conversion of **${filename}**. The actual conversion would preserve all text, tables, code blocks, and formatting from your original document.
-
-## Key Sections
-
-1. Introduction
-2. Methodology
-3. Results
-4. Discussion
-
-### Code Example
-
-\`\`\`javascript
-function convert(file) {
-  const result = ocr.process(file);
-  return markdown.from(result);
+/* 工具：格式化文件大小 */
+function fmtSize(bytes){
+  if(bytes < 1024) return bytes + ' B';
+  if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1024/1024).toFixed(2) + ' MB';
 }
-\`\`\`
 
-### Table Data
+/* 工具：根据扩展名返回类型分组 */
+function typeGroup(ext){
+  if(ext === 'pdf') return 'pdf';
+  if(['png','jpg','jpeg','webp','tiff','tif'].includes(ext)) return 'image';
+  return 'file';
+}
 
-| Metric | Value | Change |
-|--------|-------|--------|
-| Revenue | $2.4M | +18% |
-| Users | 12.4k | +32% |
-| Growth | 23% | +5% |
+/* 工具：文件类型图标 SVG */
+function typeIcon(ext){
+  if(ext === 'pdf'){
+    return '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>';
+  }
+  if(['png','jpg','jpeg','webp','tiff','tif'].includes(ext)){
+    return '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>';
+  }
+  return '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>';
+}
 
-> "The results demonstrate a significant improvement in conversion accuracy."
+/* ============================================================
+   持久化：保存到 localStorage（仅保存元数据，避免存大文件内容）
+   ============================================================ */
+function saveState(){
+  try{
+    const minimal = files.map(f => ({
+      id:f.id, name:f.name, size:f.size, type:f.type, ext:f.ext,
+      status:f.status, progress:f.progress, markdown:f.markdown
+    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      files:minimal, selectedId, opts:getOpts()
+    }));
+  }catch(e){ /* 容量超限时静默忽略 */ }
+}
 
-*Converted with Paper to MD*`;
+/* 读取 localStorage 恢复状态 */
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    if(data.files && Array.isArray(data.files)){
+      files = data.files.map(f => ({...f, thumb:null, dataUrl:null}));
+    }
+    if(data.selectedId) selectedId = data.selectedId;
+    if(data.opts) setOpts(data.opts);
+  }catch(e){ /* 解析失败忽略 */ }
+}
+
+/* 读取转换选项 */
+function getOpts(){
+  return {
+    format: document.getElementById('outputFormat').value,
+    language: document.getElementById('language').value,
+    tables: document.getElementById('optTables').checked,
+    code: document.getElementById('optCode').checked,
+    ocr: document.getElementById('optOcr').checked
+  };
+}
+/* 设置转换选项 */
+function setOpts(o){
+  if(o.format) document.getElementById('outputFormat').value = o.format;
+  if(o.language) document.getElementById('language').value = o.language;
+  if(typeof o.tables === 'boolean') document.getElementById('optTables').checked = o.tables;
+  if(typeof o.code === 'boolean') document.getElementById('optCode').checked = o.code;
+  if(typeof o.ocr === 'boolean') document.getElementById('optOcr').checked = o.ocr;
+}
+/* 重置选项为默认值 */
+function resetOptions(){
+  document.getElementById('outputFormat').value = 'markdown';
+  document.getElementById('language').value = 'auto';
+  document.getElementById('optTables').checked = true;
+  document.getElementById('optCode').checked = true;
+  document.getElementById('optOcr').checked = false;
+  toast('Options reset to defaults', 'info');
+  saveState();
+}
+
+/* ============================================================
+   文件添加（处理拖放/选择）
+   ============================================================ */
+function handleFiles(fileList){
+  const arr = Array.from(fileList || []);
+  let added = 0, rejected = 0;
+  arr.forEach(file => {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if(!SUPPORTED.includes(ext)){ rejected++; return; }
+    const item = {
+      id: uid(),
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      ext: ext,
+      status: 'pending',
+      progress: 0,
+      markdown: null,
+      thumb: null,
+      dataUrl: null,
+      _file: file  // 临时引用真实 File 对象（不持久化）
+    };
+    // 图片文件生成缩略图 dataUrl（仅用于预览，不存入 localStorage）
+    if(typeGroup(ext) === 'image' && file.size < 8*1024*1024){
+      const reader = new FileReader();
+      reader.onload = e => {
+        item.dataUrl = e.target.result;
+        item.thumb = e.target.result;
+        renderList();
+      };
+      reader.readAsDataURL(file);
+    }
+    files.push(item);
+    added++;
+  });
+  if(added > 0){
+    toast(added + ' file' + (added>1?'s':'') + ' added', 'success', 'Ready to convert');
+  }
+  if(rejected > 0){
+    toast(rejected + ' unsupported file' + (rejected>1?'s':'') + ' skipped', 'error');
+  }
+  renderList();
+  saveState();
+}
+
+/* ============================================================
+   渲染文件列表
+   ============================================================ */
+function renderList(){
+  const list = document.getElementById('fileList');
+  const empty = document.getElementById('fileEmpty');
+  const count = document.getElementById('fileCount');
+  count.textContent = files.length + ' item' + (files.length===1?'':'s');
+
+  if(files.length === 0){
+    empty.style.display = '';
+    // 清除已有文件项
+    list.querySelectorAll('.file-item').forEach(n => n.remove());
+    clearPreview();
+    updateExportBar();
+    return;
+  }
+  empty.style.display = 'none';
+
+  // 增量渲染：保留已存在 DOM，添加新文件项
+  const existingIds = new Set();
+  list.querySelectorAll('.file-item').forEach(n => existingIds.add(n.dataset.id));
+  files.forEach(f => {
+    if(existingIds.has(f.id)){
+      // 更新已有节点
+      updateFileNode(f);
+    }else{
+      // 新建节点
+      list.appendChild(createFileNode(f));
+    }
+  });
+  updateExportBar();
+}
+
+/* 创建文件项 DOM */
+function createFileNode(f){
+  const node = document.createElement('div');
+  node.className = 'file-item ' + f.status;
+  node.dataset.id = f.id;
+  node.onclick = () => selectFile(f.id);
+  node.innerHTML = `
+    <div class="file-icon" id="icon-${f.id}">${iconHTML(f)}</div>
+    <div class="file-info">
+      <div class="file-name">${escapeHtml(f.name)}</div>
+      <div class="file-meta">
+        <span class="size">${fmtSize(f.size)}</span>
+        <span class="ext" style="text-transform:uppercase;color:var(--ember)">${f.ext}</span>
+        <span class="status ${f.status}" id="status-${f.id}">
+          ${statusInner(f.status)}
+        </span>
+      </div>
+      <div class="progress-wrap" id="prog-wrap-${f.id}" style="display:${f.status==='done'?'none':'block'}">
+        <div class="progress-bar" id="prog-${f.id}" style="width:${f.progress}%"></div>
+      </div>
+    </div>
+    <div class="file-actions">
+      <button class="file-action" title="Preview" onclick="event.stopPropagation();selectFile('${f.id}')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+      </button>
+      <button class="file-action del" title="Remove" onclick="event.stopPropagation();removeFile('${f.id}')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </button>
+    </div>
+  `;
+  return node;
+}
+
+/* 文件图标 HTML（图片显示缩略图） */
+function iconHTML(f){
+  if(f.dataUrl){
+    return `<img src="${f.dataUrl}" alt="">`;
+  }
+  return typeIcon(f.ext);
+}
+
+/* 状态标签内容 */
+function statusInner(status){
+  if(status === 'pending') return 'Pending';
+  if(status === 'processing') return '<span class="spin"></span> Processing';
+  if(status === 'done') return '<svg class="check" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg> Done';
+  return status;
+}
+
+/* 更新已有文件项节点（状态/进度变化时） */
+function updateFileNode(f){
+  const node = document.querySelector(`.file-item[data-id="${f.id}"]`);
+  if(!node) return;
+  node.className = 'file-item ' + f.status;
+  const statusEl = document.getElementById('status-' + f.id);
+  if(statusEl){
+    statusEl.className = 'status ' + f.status;
+    statusEl.innerHTML = statusInner(f.status);
+  }
+  const prog = document.getElementById('prog-' + f.id);
+  if(prog) prog.style.width = f.progress + '%';
+  const wrap = document.getElementById('prog-wrap-' + f.id);
+  if(wrap) wrap.style.display = (f.status === 'done') ? 'none' : 'block';
+  const icon = document.getElementById('icon-' + f.id);
+  if(icon && f.dataUrl && !icon.querySelector('img')){
+    icon.innerHTML = iconHTML(f);
+  }
+}
+
+/* ============================================================
+   删除 / 清空文件
+   ============================================================ */
+function removeFile(id){
+  const node = document.querySelector(`.file-item[data-id="${id}"]`);
+  if(node){
+    node.classList.add('file-removing');
+    setTimeout(() => {
+      files = files.filter(f => f.id !== id);
+      if(selectedId === id){ selectedId = null; clearPreview(); }
+      if(timers[id]){ clearInterval(timers[id]); delete timers[id]; }
+      renderList();
+      saveState();
+    }, 320);
+  }
+  toast('File removed', 'info');
+}
+
+function clearAll(){
+  if(files.length === 0) return;
+  // 停止所有定时器
+  Object.keys(timers).forEach(id => { clearInterval(timers[id]); delete timers[id]; });
+  files = [];
+  selectedId = null;
+  clearPreview();
+  renderList();
+  saveState();
+  toast('All files cleared', 'info');
+}
+
+/* ============================================================
+   转换逻辑（模拟进度动画 + 生成示例 Markdown）
+   ============================================================ */
+function convertAll(){
+  const pending = files.filter(f => f.status !== 'done');
+  if(pending.length === 0){
+    toast('Nothing to convert', 'info', 'All files are already done');
+    return;
+  }
+  toast('Converting ' + pending.length + ' file' + (pending.length>1?'s':'') + '…', 'info');
+  pending.forEach((f, i) => {
+    setTimeout(() => convertOne(f.id), i * 250);
+  });
+}
+
+function convertOne(id){
+  const f = files.find(x => x.id === id);
+  if(!f || f.status === 'done') return;
+  f.status = 'processing';
+  f.progress = 0;
+  updateFileNode(f);
+
+  // 模拟转换进度
+  if(timers[id]) clearInterval(timers[id]);
+  timers[id] = setInterval(() => {
+    f.progress += Math.random() * 14 + 6;
+    if(f.progress >= 100){
+      f.progress = 100;
+      f.status = 'done';
+      f.markdown = generateMarkdown(f);
+      clearInterval(timers[id]);
+      delete timers[id];
+      updateFileNode(f);
+      // 完成提示
+      fireSuccessBurst();
+      toast('Conversion complete', 'success', f.name);
+      // 自动选中第一个完成项预览
+      if(!selectedId) selectFile(id);
+      saveState();
+    }else{
+      updateFileNode(f);
+    }
+  }, 220);
+}
+
+/* 生成示例 Markdown 内容（根据文件信息与选项） */
+function generateMarkdown(f){
+  const opts = getOpts();
+  const baseName = f.name.replace(/\.[^.]+$/, '');
+  const isImg = typeGroup(f.ext) === 'image';
+  const lang = opts.language === 'auto' ? 'English' : opts.language;
+
+  let md = `# ${baseName}\n\n`;
+  md += `> Extracted from \`${f.name}\` · ${fmtSize(f.size)} · ${f.ext.toUpperCase()}\n\n`;
+
+  if(isImg){
+    md += `![${baseName}](${f.name})\n\n`;
+    md += `**Detected language:** ${lang}\n\n`;
   }
 
-  function showResult(f) {
-    document.getElementById('resultsSection').classList.add('show');
-    document.getElementById('resultFileLabel').textContent = f.name;
-    document.getElementById('sourcePreview').textContent = `[Source file: ${f.name}]\n\n(PDF/image content preview)\n\nThis is a simulation of the source document.\nIn production, this would show a\nrendered preview of the original file.`;
-    document.getElementById('resultPreview').innerHTML = markdownToHtml(f.result);
+  md += `## Overview\n\n`;
+  md += `This document was parsed with high-accuracy OCR. The following sections `+
+        `reconstruct the original layout as clean Markdown.\n\n`;
+
+  if(opts.tables){
+    md += `## Key Metrics\n\n`;
+    md += `| Metric | Value | Change |\n| --- | --- | --- |\n`;
+    md += `| Pages | ${Math.ceil(f.size/50000)||1} | — |\n`;
+    md += `| Words | ${Math.floor(f.size/8)||120} | — |\n`;
+    md += `| Confidence | 98.4% | +2.1% |\n\n`;
   }
 
-  function markdownToHtml(md) {
-    let html = md
-      .replace(/^### (.*$)/gm, '<h3>$1</h3>')
-      .replace(/^## (.*$)/gm, '<h2>$1</h2>')
-      .replace(/^# (.*$)/gm, '<h1>$1</h1>')
-      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*(.*?)\*/g, '<em>$1</em>')
-      .replace(/```(\w+)?\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
-      .replace(/^> (.*$)/gm, '<blockquote>$1</blockquote>')
-      .replace(/^\d+\. (.*$)/gm, '<li>$1</li>')
-      .replace(/(?:\r\n|\r|\n){2}/g, '</p><p>')
-      .replace(/(?:\r\n|\r|\n)/g, '<br>');
-    html = '<p>' + html + '</p>';
-    return html;
+  if(opts.code){
+    md += `## Code Snippet\n\n`;
+    md += '```python\n';
+    md += `def summarize(doc):\n    # Auto-extracted from ${f.name}\n    return {\n        "title": "${baseName}",\n        "lang": "${lang}"\n    }\n`;
+    md += '```\n\n';
   }
 
-  function downloadFile(format) {
-    const done = files.find(f => f.status === 'done');
-    if (!done) {
-      showToast('No converted file to download', 'warn');
+  md += `## Notes\n\n`;
+  md += `- Source format: \`${f.ext.toUpperCase()}\`\n`;
+  md += `- OCR enhancement: ${opts.ocr ? 'enabled' : 'disabled'}\n`;
+  md += `- Tables preserved: ${opts.tables ? 'yes' : 'no'}\n`;
+  md += `- Code blocks preserved: ${opts.code ? 'yes' : 'no'}\n\n`;
+
+  if(opts.format === 'html'){
+    md = md.split('\n').map(l => l).join('\n') + '\n<!-- Output format: HTML -->';
+  }else if(opts.format === 'text'){
+    md = md.replace(/[#>*|`]/g, '');
+  }
+
+  return md;
+}
+
+/* ============================================================
+   预览：选中文件 -> 渲染原文 & Markdown 结果
+   ============================================================ */
+function selectFile(id){
+  const f = files.find(x => x.id === id);
+  if(!f) return;
+  selectedId = id;
+  renderPreview(f);
+}
+
+function clearPreview(){
+  document.getElementById('previewSourceName').textContent = '—';
+  document.getElementById('previewResultName').textContent = '—';
+  document.getElementById('previewSource').innerHTML = emptyPreviewHTML('Select a converted file to preview');
+  document.getElementById('previewResult').innerHTML = emptyPreviewHTML('Converted Markdown appears here');
+}
+
+function emptyPreviewHTML(text){
+  return `<div class="preview-empty">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+    <p>${text}</p>
+  </div>`;
+}
+
+function renderPreview(f){
+  // 原文预览
+  const srcName = document.getElementById('previewSourceName');
+  const srcBody = document.getElementById('previewSource');
+  srcName.textContent = f.name;
+
+  if(typeGroup(f.ext) === 'image' && f.dataUrl){
+    srcBody.innerHTML = `<div class="source-paper"><img src="${f.dataUrl}" alt="${escapeHtml(f.name)}"></div>`;
+  }else if(f.ext === 'pdf'){
+    // PDF 用占位纸张样式模拟原文
+    srcBody.innerHTML = `<div class="source-paper">
+      <div class="src-line title"></div>
+      <div class="src-line long"></div>
+      <div class="src-line med"></div>
+      <div class="src-line short"></div>
+      <div class="src-line long"></div>
+      <div class="src-line med"></div>
+      <div class="src-line short"></div>
+      <div class="src-line long"></div>
+      <div class="src-line med"></div>
+      <div class="src-line short"></div>
+      <div class="src-line long"></div>
+    </div>`;
+  }else{
+    srcBody.innerHTML = `<div class="source-paper">
+      <h1>${escapeHtml(f.name)}</h1>
+      <p>Source preview unavailable for this format.</p>
+    </div>`;
+  }
+
+  // Markdown 结果预览
+  const resName = document.getElementById('previewResultName');
+  const resBody = document.getElementById('previewResult');
+  resName.textContent = f.name.replace(/\.[^.]+$/, '') + '.md';
+  if(f.markdown){
+    resBody.innerHTML = highlightMarkdown(f.markdown);
+  }else{
+    resBody.innerHTML = emptyPreviewHTML('Convert this file to see Markdown');
+  }
+}
+
+/* 简易 Markdown 语法高亮（用于预览展示） */
+function highlightMarkdown(md){
+  const lines = md.split('\n');
+  let html = '';
+  let inCodeBlock = false;
+  lines.forEach(line => {
+    if(line.startsWith('```')){
+      if(inCodeBlock){ inCodeBlock = false; html += '</div>'; }
+      else{ inCodeBlock = true; html += '<div class="md-codeblock">'; }
       return;
     }
-    let content = done.result;
-    let mime = 'text/markdown';
-    let ext = 'md';
-    if (format === 'html') {
-      content = '<!DOCTYPE html><html><head><title>' + done.name + '</title></head><body>' + markdownToHtml(done.result) + '</body></html>';
-      mime = 'text/html';
-      ext = 'html';
-    } else if (format === 'txt') {
-      content = done.result.replace(/[#*_`>]/g, '');
-      mime = 'text/plain';
-      ext = 'txt';
-    } else if (format === 'json') {
-      content = JSON.stringify({ filename: done.name, markdown: done.result, convertedAt: new Date().toISOString() }, null, 2);
-      mime = 'application/json';
-      ext = 'json';
-    }
-    const blob = new Blob([content], { type: mime });
+    if(inCodeBlock){ html += escapeHtml(line) + '\n'; return; }
+    let l = line;
+    // 标题
+    if(/^# /.test(l)){ html += '<span class="md-h1">' + escapeHtml(l) + '</span>'; return; }
+    if(/^## /.test(l)){ html += '<span class="md-h2">' + escapeHtml(l) + '</span>'; return; }
+    // 引用
+    if(/^> /.test(l)){ html += '<span class="md-quote">' + escapeHtml(l) + '</span>'; return; }
+    // 列表
+    if(/^-\s/.test(l)){ html += '<span class="md-li">' + escapeHtml(l) + '</span>'; return; }
+    // 表格
+    if(/^\|/.test(l)){ html += '<span class="md-li">' + escapeHtml(l) + '</span>'; return; }
+    // 行内代码 & 加粗
+    l = escapeHtml(l)
+        .replace(/`([^`]+)`/g, '<span class="md-code">$1</span>')
+        .replace(/\*\*([^*]+)\*\*/g, '<span class="md-bold">$1</span>')
+        .replace(/\*([^*]+)\*/g, '<span class="md-italic">$1</span>')
+        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<span class="md-link">![$1]($2)</span>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<span class="md-link">[$1]($2)</span>');
+    html += l + '\n';
+  });
+  if(inCodeBlock) html += '</div>';
+  return '<div class="md-result">' + html + '</div>';
+}
+
+/* HTML 转义 */
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============================================================
+   导出功能
+   ============================================================ */
+function updateExportBar(){
+  const sub = document.getElementById('exportSub');
+  const done = files.filter(f => f.status === 'done');
+  if(done.length === 0){
+    sub.textContent = 'Convert your files first, then download individual Markdown files or export everything as a ZIP.';
+  }else{
+    sub.textContent = done.length + ' file' + (done.length===1?'':'s') + ' ready to export as Markdown.';
+  }
+}
+
+/* 导出单个选中文件（或第一个已完成项） */
+function exportSelected(){
+  const done = files.filter(f => f.status === 'done');
+  if(done.length === 0){
+    toast('No files to export', 'error', 'Convert a file first');
+    return;
+  }
+  const target = files.find(f => f.id === selectedId && f.status === 'done') || done[0];
+  downloadMD(target);
+  toast('Downloaded ' + target.name.replace(/\.[^.]+$/, '') + '.md', 'success');
+}
+
+/* 下载单个 .md 文件 */
+function downloadMD(f){
+  const content = f.markdown || generateMarkdown(f);
+  const blob = new Blob([content], {type:'text/markdown;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = f.name.replace(/\.[^.]+$/, '') + '.md';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* 批量 ZIP 导出（使用 JSZip） */
+function exportAllZip(){
+  const done = files.filter(f => f.status === 'done');
+  if(done.length === 0){
+    toast('No files to export', 'error', 'Convert files first');
+    return;
+  }
+  if(typeof JSZip === 'undefined'){
+    // JSZip 加载失败时回退为逐个下载
+    toast('ZIP library unavailable — downloading files individually', 'info');
+    done.forEach((f, i) => setTimeout(() => downloadMD(f), i * 300));
+    return;
+  }
+  const zip = new JSZip();
+  const folder = zip.folder('paper2md-export');
+  done.forEach(f => {
+    const content = f.markdown || generateMarkdown(f);
+    folder.file(f.name.replace(/\.[^.]+$/, '') + '.md', content);
+  });
+  // 附带一个 README
+  folder.file('_README.txt', `Paper to MD — Export\nGenerated: ${new Date().toLocaleString()}\nFiles: ${done.length}\n`);
+  zip.generateAsync({type:'blob'}).then(blob => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = done.name.replace(/\.[^/.]+$/, '') + '.' + ext;
+    a.download = 'paper2md-export-' + Date.now() + '.zip';
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
-    showToast('Downloaded as ' + ext.toUpperCase());
-  }
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('ZIP exported', 'success', done.length + ' Markdown files');
+  }).catch(() => {
+    toast('ZIP export failed', 'error');
+  });
+}
 
-  function addToHistory(f) {
-    history.unshift({
-      id: Date.now(),
-      name: f.name,
-      size: f.size,
-      type: f.type,
-      time: new Date().toLocaleString()
-    });
-    if (history.length > 20) history = history.slice(0, 20);
-    localStorage.setItem('mdConvertHistory', JSON.stringify(history));
-    renderHistory();
-  }
+/* ============================================================
+   Toast 通知 & 成功爆层
+   ============================================================ */
+function toast(text, type, sub){
+  type = type || 'success';
+  const stack = document.getElementById('toastStack');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icon = type === 'success'
+    ? '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>'
+    : type === 'error'
+    ? '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>'
+    : '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+  t.innerHTML = `<div class="toast-icon">${icon}</div><div class="toast-text">${escapeHtml(text)}${sub?'<small>'+escapeHtml(sub)+'</small>':''}</div>`;
+  stack.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('out');
+    setTimeout(() => t.remove(), 400);
+  }, 3200);
+}
 
-  function renderHistory() {
-    const list = document.getElementById('historyList');
-    if (history.length === 0) {
-      list.innerHTML = '<div class="history-empty">No conversions yet. Upload a file to get started.</div>';
-      return;
-    }
-    list.innerHTML = history.map(h => `
-      <div class="file-item">
-        <div class="file-thumb ${h.type}">
-          <svg class="file-thumb-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          <span class="file-thumb-type">${h.type.toUpperCase()}</span>
-        </div>
-        <div class="file-info">
-          <div class="file-name">${h.name}</div>
-          <div class="file-meta">${h.size} · ${h.time}</div>
-        </div>
-        <div class="file-status status-done">
-          <span class="status-dot"></span> Done
-        </div>
-      </div>
-    `).join('');
-  }
+function fireSuccessBurst(){
+  const burst = document.getElementById('successBurst');
+  burst.classList.remove('fire');
+  void burst.offsetWidth; // 触发重绘
+  burst.classList.add('fire');
+}
 
-  function clearHistory() {
-    history = [];
-    localStorage.removeItem('mdConvertHistory');
-    renderHistory();
-    showToast('History cleared');
-  }
+/* ============================================================
+   拖放 & 文件输入事件绑定
+   ============================================================ */
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
 
-  function showToast(msg, type = 'success') {
-    const toast = document.getElementById('toast');
-    const msgEl = document.getElementById('toastMsg');
-    msgEl.textContent = msg;
-    toast.className = 'toast ' + type;
-    setTimeout(() => toast.classList.add('show'), 10);
-    setTimeout(() => toast.classList.remove('show'), 2500);
-  }
+// 点击拖放区打开文件选择（避开按钮自身触发）
+dropzone.addEventListener('click', e => {
+  if(e.target.closest('.dropzone-btn')) return;
+  fileInput.click();
+});
+fileInput.addEventListener('change', e => {
+  handleFiles(e.target.files);
+  fileInput.value = ''; // 允许重复选择同一文件
+});
 
-  // Keyboard shortcuts
-  document.addEventListener('keydown', function(e) {
-    if (e.metaKey || e.ctrlKey) {
-      if (e.key === 's') {
-        e.preventDefault();
-        downloadFile('md');
-      }
+// 拖拽事件
+['dragenter','dragover'].forEach(ev => {
+  dropzone.addEventListener(ev, e => {
+    e.preventDefault(); e.stopPropagation();
+    dropzone.classList.add('dragover');
+  });
+});
+['dragleave','dragend'].forEach(ev => {
+  dropzone.addEventListener(ev, e => {
+    e.preventDefault(); e.stopPropagation();
+    if(e.target === dropzone || !dropzone.contains(e.relatedTarget)){
+      dropzone.classList.remove('dragover');
     }
   });
+});
+dropzone.addEventListener('drop', e => {
+  e.preventDefault(); e.stopPropagation();
+  dropzone.classList.remove('dragover');
+  if(e.dataTransfer && e.dataTransfer.files){
+    handleFiles(e.dataTransfer.files);
+  }
+});
+// 阻止整页拖放默认行为
+['dragover','drop'].forEach(ev => {
+  window.addEventListener(ev, e => { if(e.target !== dropzone && !dropzone.contains(e.target)){ e.preventDefault(); } });
+});
 
-  // Init
-  renderHistory();
+/* 选项变化时保存状态 */
+['outputFormat','language','optTables','optCode','optOcr'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('change', saveState);
+});
+
+/* ============================================================
+   导航栏 & 滚动 reveal & 初始化
+   ============================================================ */
+function updateNav(){
+  const nav = document.getElementById('nav');
+  const progress = document.getElementById('navProgress');
+  const scrollY = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+  if(scrollY > 20) nav.classList.add('scrolled');
+  else nav.classList.remove('scrolled');
+  if(progress) progress.style.width = pct + '%';
+}
+function toggleNav(){
+  document.getElementById('navToggle').classList.toggle('open');
+}
+window.addEventListener('scroll', updateNav, { passive: true });
+window.addEventListener('load', updateNav);
+
+// 滚动 reveal
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* 初始化：恢复状态 + 渲染 */
+loadState();
+renderList();
+// 恢复后若有选中项则渲染预览
+if(selectedId){
+  const f = files.find(x => x.id === selectedId);
+  if(f) renderPreview(f);
+}
+updateExportBar();
 </script>
 
 </body>

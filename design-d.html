@@ -567,7 +567,7 @@
   .vis-table tr:last-child td{border-bottom:none}
 
   /* Bars chart visualization */
-  .vis-bars{display:flex;align-items:flex-end;gap:6px;height:80px;width:80%}
+  .vis-bars{display:flex;align-items:flex-end;gap:6px;height:80px;width:80%;position:relative}
   .vis-bar{flex:1;background:linear-gradient(180deg,var(--ember),rgba(255,91,46,0.3));border-radius:2px 2px 0 0;position:relative;transition:all 0.6s var(--ease)}
   .vis-bar:nth-child(1){height:30%;animation:barGrow1 3s ease-in-out infinite}
   .vis-bar:nth-child(2){height:55%;animation:barGrow2 3s ease-in-out infinite 0.2s}
@@ -689,6 +689,297 @@
     .hero-copy h1{font-size:36px}
     .sec-title{font-size:28px}
     .foot-inner{flex-direction:column;text-align:center}
+  }
+
+  /* ============================================
+     第3轮优化：Features 区增强
+     ============================================ */
+
+  /* craft-vis 背景：在网格之上叠加渐变光晕，形成"网格+光晕"组合纹理 */
+  .craft-vis::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at center,rgba(255,91,46,0.12),transparent 70%);
+    animation:visGlowPulse 5s ease-in-out infinite;
+    z-index:0;
+  }
+  @keyframes visGlowPulse{0%,100%{opacity:0.4}50%{opacity:0.9}}
+  /* 确保可视化内容浮在光晕之上 */
+  .craft-vis > *{position:relative;z-index:1}
+
+  /* 3D 立方体：更流畅的旋转曲线（去掉Y轴抖动）+ 每面独立的渐变色 */
+  @keyframes cubeSmooth{
+    0%{transform:rotateX(-20deg) rotateY(0deg)}
+    25%{transform:rotateX(-15deg) rotateY(90deg)}
+    50%{transform:rotateX(-22deg) rotateY(180deg)}
+    75%{transform:rotateX(-18deg) rotateY(270deg)}
+    100%{transform:rotateX(-20deg) rotateY(360deg)}
+  }
+  .vis-cube .face{
+    background:linear-gradient(135deg,rgba(255,91,46,0.18),rgba(255,154,109,0.06) 50%,rgba(255,91,46,0.10));
+    border:1px solid rgba(255,122,77,0.45);
+    box-shadow:inset 0 0 14px rgba(255,91,46,0.10);
+  }
+  .vis-cube .face.f1{background:linear-gradient(135deg,rgba(255,91,46,0.24),rgba(255,154,109,0.08))}
+  .vis-cube .face.f2{background:linear-gradient(135deg,rgba(255,122,77,0.22),rgba(255,91,46,0.06))}
+  .vis-cube .face.f3{background:linear-gradient(135deg,rgba(255,154,109,0.20),rgba(255,91,46,0.10))}
+  .vis-cube .face.f4{background:linear-gradient(135deg,rgba(255,91,46,0.18),rgba(255,154,109,0.05))}
+  .vis-cube .face.f5{background:linear-gradient(135deg,rgba(255,122,77,0.26),rgba(255,91,46,0.12))}
+  .vis-cube .face.f6{background:linear-gradient(135deg,rgba(255,91,46,0.16),rgba(255,154,109,0.04))}
+
+  /* 语言球体：在三个轨道上分布 10 个语言标签 */
+  .vis-orb-ring .lang-chip.chip-right{top:50%;left:auto;right:-8px;transform:translateY(-50%)}
+  .vis-orb-ring .lang-chip.chip-bot{top:auto;bottom:-7px;left:50%;transform:translateX(-50%)}
+  .vis-orb-ring .lang-chip.chip-left{top:50%;left:-8px;transform:translate(-50%,-50%)}
+
+  /* 数学公式：额外的浮动符号（∫、∑、√、π、∞、∂、∇、≈） */
+  .math-symbol{
+    position:absolute;font-family:var(--serif);font-style:italic;
+    color:var(--ember-2);opacity:0;pointer-events:none;font-weight:400;
+  }
+  .math-symbol.s1{font-size:20px;top:8%;left:12%;color:var(--ember);animation:symFloat1 6s ease-in-out infinite}
+  .math-symbol.s2{font-size:15px;bottom:10%;left:22%;color:var(--ember-3);animation:symFloat2 5s ease-in-out infinite 0.5s}
+  .math-symbol.s3{font-size:17px;top:15%;right:14%;color:var(--paper-3);animation:symFloat3 7s ease-in-out infinite 0.8s}
+  .math-symbol.s4{font-size:14px;bottom:18%;right:20%;color:var(--ember-2);animation:symFloat4 4.5s ease-in-out infinite 0.3s}
+  @keyframes symFloat1{0%,100%{opacity:0.3;transform:translateY(0)}50%{opacity:0.7;transform:translateY(-6px)}}
+  @keyframes symFloat2{0%,100%{opacity:0.25;transform:translateY(0) rotate(-5deg)}50%{opacity:0.6;transform:translateY(-5px) rotate(5deg)}}
+  @keyframes symFloat3{0%,100%{opacity:0.2;transform:translateY(0) scale(1)}50%{opacity:0.55;transform:translateY(-4px) scale(1.08)}}
+  @keyframes symFloat4{0%,100%{opacity:0.3;transform:translateY(0)}50%{opacity:0.65;transform:translateY(-7px)}}
+
+  /* 表格：交替行颜色 */
+  .vis-table tbody tr:nth-child(odd){background:rgba(255,91,46,0.05)}
+  .vis-table tbody tr:nth-child(even){background:rgba(255,255,255,0.02)}
+  .vis-table tbody tr{transition:background 0.3s var(--ease)}
+  .craft-card:hover .vis-table tbody tr:nth-child(odd){background:rgba(255,91,46,0.10)}
+  .craft-card:hover .vis-table tbody tr:nth-child(even){background:rgba(255,255,255,0.04)}
+
+  /* 柱状图：数值标签 + 趋势线 */
+  .vis-bars-wrap{position:relative;width:80%;display:flex;align-items:flex-end;justify-content:center}
+  .vis-bars{height:80px!important}
+  .vis-bar{position:relative}
+  .vis-bar-label{
+    position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    font-family:var(--mono);font-size:7px;color:var(--ember);font-weight:600;
+    opacity:0;transition:opacity 0.4s var(--ease);white-space:nowrap;pointer-events:none;
+  }
+  .craft-card:hover .vis-bar .vis-bar-label{opacity:1}
+  .vis-trend{
+    position:absolute;left:0;right:0;top:0;height:80px;
+    pointer-events:none;opacity:0;transition:opacity 0.5s var(--ease);z-index:2;
+  }
+  .craft-card:hover .vis-trend{opacity:0.55}
+
+  /* craft-card hover：右上角"了解更多"箭头图标 */
+  .craft-arrow{
+    position:absolute;top:18px;right:18px;width:20px;height:20px;
+    opacity:0;transform:translate(-6px,6px);
+    transition:all 0.4s var(--ease);z-index:6;pointer-events:none;
+  }
+  .craft-arrow::before{
+    content:'';display:block;width:9px;height:9px;
+    border-right:1.5px solid var(--ember);border-top:1.5px solid var(--ember);
+    transform:rotate(45deg);position:absolute;top:50%;left:50%;margin-top:-5px;margin-left:-5px;
+  }
+  .craft-card:hover .craft-arrow{opacity:1;transform:translate(0,0)}
+
+  /* craft-card：hover 时的光线扫过效果（独立元素 + 渐变） */
+  .craft-sheen{
+    position:absolute;top:0;left:-120%;width:60%;height:100%;
+    background:linear-gradient(120deg,transparent 30%,rgba(255,91,46,0.08) 50%,transparent 70%);
+    pointer-events:none;transition:left 0.9s var(--ease);z-index:1;
+  }
+  .craft-card:hover .craft-sheen{left:160%}
+
+  /* craft-num：hover 时颜色与字距变化（配合 JS 实现递增动画） */
+  .craft-num{transition:color 0.4s var(--ease),letter-spacing 0.4s var(--ease);display:inline-block}
+  .craft-card:hover .craft-num{color:var(--ember);letter-spacing:0.22em}
+
+  /* Features 区底部"完整功能列表"按钮 */
+  .craft-footer{text-align:center;margin-top:40px}
+  .craft-footer-link{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:var(--mono);font-size:11px;color:var(--paper-2);
+    border:1px solid var(--line-2);padding:13px 24px;border-radius:4px;
+    transition:all 0.4s var(--ease);letter-spacing:0.12em;text-transform:uppercase;
+    background:var(--ink-2);font-weight:600;
+  }
+  .craft-footer-link:hover{
+    border-color:var(--ember);color:var(--ember);
+    box-shadow:0 0 20px var(--ember-glow),inset 0 0 20px rgba(255,91,46,0.06);
+    transform:translateY(-2px);
+  }
+  .craft-footer-link .arrow{display:inline-block;transition:transform 0.4s var(--ease);font-size:14px}
+  .craft-footer-link:hover .arrow{transform:translateX(4px)}
+
+  /* ============================================
+     第4轮优化：Pricing 区增强
+     ============================================ */
+
+  /* featured 卡片：多层 box-shadow 光晕 */
+  .price-card.featured{
+    box-shadow:
+      0 0 0 1px rgba(255,91,46,0.25),
+      0 20px 50px -15px rgba(255,91,46,0.25),
+      0 0 60px -10px rgba(255,91,46,0.18),
+      0 0 120px -30px rgba(255,122,77,0.12);
+  }
+  .price-card.featured:hover{
+    box-shadow:
+      0 0 0 1px rgba(255,91,46,0.45),
+      0 28px 70px -15px rgba(255,91,46,0.35),
+      0 0 90px -10px rgba(255,91,46,0.28),
+      0 0 150px -30px rgba(255,122,77,0.20);
+  }
+
+  /* featured 卡片：价格数字渐变色（ember → ember-2） */
+  .price-card.featured .price-amount{
+    background:linear-gradient(135deg,var(--ember),var(--ember-2));
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:var(--ember);
+  }
+
+  /* Pro 卡片：顶部装饰光线动画（在原有 ::before 上增强） */
+  .price-card.featured::before{
+    height:3px;
+    background:linear-gradient(90deg,transparent 0%,var(--ember) 30%,var(--ember-3) 50%,var(--ember) 70%,transparent 100%);
+    background-size:200% 100%;
+    animation:priceTopBeam 3s linear infinite;
+  }
+  @keyframes priceTopBeam{
+    0%{background-position:200% 0}
+    100%{background-position:-200% 0}
+  }
+
+  /* 定价卡片"代表图"图标容器 */
+  .price-icon-wrap{
+    width:48px;height:48px;margin-bottom:16px;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  /* Free: 简单文档图标（CSS 绘制） */
+  .price-icon-doc{
+    width:30px;height:36px;background:var(--ink-4);
+    border:1px solid var(--line-2);border-radius:3px;
+    position:relative;overflow:hidden;
+  }
+  .price-icon-doc::before{
+    content:'';position:absolute;top:0;right:0;width:9px;height:9px;
+    background:var(--ink-2);border-left:1px solid var(--line-2);border-bottom:1px solid var(--line-2);
+  }
+  .price-icon-doc::after{
+    content:'';position:absolute;left:5px;right:5px;top:11px;height:1.5px;
+    background:var(--paper-4);box-shadow:0 5px 0 var(--paper-4),0 10px 0 var(--paper-4);
+    border-radius:1px;
+  }
+  /* Pro: 堆叠文档图标（CSS 绘制） */
+  .price-icon-stack{position:relative;width:38px;height:38px}
+  .price-icon-stack .layer{
+    position:absolute;width:28px;height:34px;
+    background:var(--ink-4);border:1px solid var(--line-2);border-radius:3px;
+  }
+  .price-icon-stack .layer.l1{top:0;left:0;opacity:0.45}
+  .price-icon-stack .layer.l2{top:5px;left:5px;opacity:0.7;background:var(--ink-3)}
+  .price-icon-stack .layer.l3{
+    top:10px;left:10px;
+    background:linear-gradient(135deg,rgba(255,91,46,0.15),rgba(255,91,46,0.04));
+    border-color:var(--ember);
+    display:flex;flex-direction:column;gap:3px;padding:7px 5px;
+  }
+  .price-icon-stack .layer.l3 span{
+    display:block;height:1.5px;background:var(--ember-3);border-radius:1px;opacity:0.8;
+  }
+  .price-icon-stack .layer.l3 span:nth-child(1){width:55%}
+  .price-icon-stack .layer.l3 span:nth-child(2){width:80%}
+  .price-icon-stack .layer.l3 span:nth-child(3){width:45%}
+  /* API: 代码终端图标（CSS 绘制） */
+  .price-icon-term{
+    width:42px;height:34px;background:var(--ink-4);
+    border:1px solid var(--line-2);border-radius:4px;
+    position:relative;overflow:hidden;
+  }
+  .price-icon-term::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:8px;
+    background:var(--ink-3);border-bottom:1px solid var(--line-2);
+  }
+  .price-icon-term::after{
+    content:'>_';position:absolute;left:5px;bottom:4px;
+    font-family:var(--mono);font-size:9px;color:var(--ember);
+    letter-spacing:1px;font-weight:700;
+  }
+  .price-icon-term .blink{
+    position:absolute;left:19px;bottom:5px;width:5px;height:7px;
+    background:var(--ember);animation:termBlink 1s steps(1) infinite;
+  }
+  @keyframes termBlink{0%,50%{opacity:1}51%,100%{opacity:0}}
+
+  /* 价格按钮：hover 时光线扫过 + featured 按钮呼吸光晕 */
+  .price-btn{position:relative;overflow:hidden}
+  .price-btn::after{
+    content:'';position:absolute;top:0;left:-120%;width:60%;height:100%;
+    background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,0.14) 50%,transparent 70%);
+    transition:left 0.7s var(--ease);pointer-events:none;
+  }
+  .price-btn:hover::after{left:160%}
+  .price-btn .btn-text{position:relative;z-index:1}
+  .price-card.featured .price-btn{
+    animation:btnBreath 3s ease-in-out infinite;
+  }
+  @keyframes btnBreath{
+    0%,100%{box-shadow:0 0 14px rgba(255,91,46,0.35),0 0 28px rgba(255,91,46,0.18)}
+    50%{box-shadow:0 0 24px rgba(255,91,46,0.55),0 0 48px rgba(255,91,46,0.28)}
+  }
+
+  /* Pricing 区底部"View Full Comparison"链接 */
+  .pricing-footer{text-align:center;margin-top:40px}
+  .pricing-footer-link{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:var(--mono);font-size:11px;color:var(--paper-2);
+    border:1px solid var(--line-2);padding:13px 24px;border-radius:4px;
+    transition:all 0.4s var(--ease);letter-spacing:0.12em;text-transform:uppercase;
+    background:var(--ink-2);font-weight:600;
+  }
+  .pricing-footer-link:hover{
+    border-color:var(--ember);color:var(--ember);
+    box-shadow:0 0 20px var(--ember-glow),inset 0 0 20px rgba(255,91,46,0.06);
+    transform:translateY(-2px);
+  }
+  .pricing-footer-link .arrow{display:inline-block;transition:transform 0.4s var(--ease);font-size:14px}
+  .pricing-footer-link:hover .arrow{transform:translateX(4px)}
+
+  /* Pro 卡片下方客户评价区（横跨整行） */
+  .price-testimonial{
+    grid-column:1 / -1;
+    margin-top:12px;text-align:center;
+    padding:20px 18px;border:1px solid var(--line);border-radius:8px;
+    background:linear-gradient(180deg,var(--ink-2),var(--ink));
+    position:relative;overflow:hidden;
+  }
+  .price-testimonial::before{
+    content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:60%;height:1px;background:linear-gradient(90deg,transparent,var(--ember),transparent);
+  }
+  .price-testimonial-text{
+    font-size:13px;color:var(--paper-3);margin-bottom:12px;line-height:1.5;
+  }
+  .price-testimonial-text strong{color:var(--paper);font-weight:600}
+  .price-testimonial-avatars{
+    display:flex;justify-content:center;align-items:center;
+  }
+  .price-testimonial-avatars .avatar{
+    width:30px;height:30px;border-radius:50%;
+    background:linear-gradient(135deg,var(--ember),var(--ember-2));
+    border:2px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink);
+    margin-left:-8px;transition:transform 0.3s var(--ease);
+  }
+  .price-testimonial-avatars .avatar:first-child{margin-left:0}
+  .price-testimonial-avatars .avatar:hover{transform:translateY(-3px) scale(1.1);z-index:5}
+  .price-testimonial-avatars .avatar:nth-child(2){background:linear-gradient(135deg,var(--moss),#5A8F50)}
+  .price-testimonial-avatars .avatar:nth-child(3){background:linear-gradient(135deg,var(--info),#2A7AE0)}
+
+  /* 响应式补充 */
+  @media(max-width:900px){
+    .price-testimonial{max-width:420px;margin-left:auto;margin-right:auto}
   }
 </style>
 </head>
@@ -841,6 +1132,8 @@ return growth * 1.23;</div>
 
     <div class="craft-grid">
       <div class="craft-card reveal">
+        <span class="craft-arrow" aria-hidden="true"></span>
+        <div class="craft-sheen" aria-hidden="true"></div>
         <span class="craft-num">01 / STRUCTURE</span>
         <h3>Tables rebuilt, not guessed.</h3>
         <p>Complex multi-row and multi-column tables are reconstructed as proper Markdown with aligned pipes.</p>
@@ -859,6 +1152,8 @@ return growth * 1.23;</div>
       </div>
 
       <div class="craft-card reveal reveal-delay-1">
+        <span class="craft-arrow" aria-hidden="true"></span>
+        <div class="craft-sheen" aria-hidden="true"></div>
         <span class="craft-num">02 / FORMATTING</span>
         <h3>Code blocks that compile.</h3>
         <p>Indentation, syntax, inline code — all preserved so your snippets work the first time.</p>
@@ -876,6 +1171,8 @@ return growth * 1.23;</div>
       </div>
 
       <div class="craft-card reveal reveal-delay-2">
+        <span class="craft-arrow" aria-hidden="true"></span>
+        <div class="craft-sheen" aria-hidden="true"></div>
         <span class="craft-num">03 / PRECISION</span>
         <h3>Math, not mayhem.</h3>
         <p>Formulas are recognized and rendered as LaTeX, not mangled text. Integrals, fractions, Greek letters — all correct.</p>
@@ -886,26 +1183,47 @@ return growth * 1.23;</div>
             <div class="math-eq e2">α + β = γ</div>
             <div class="math-eq e3">E = mc²</div>
             <div class="math-eq e4">√(a²+b²)</div>
+            <div class="math-symbol s1">∑ ∞</div>
+            <div class="math-symbol s2">π ∂</div>
+            <div class="math-symbol s3">∇</div>
+            <div class="math-symbol s4">≈</div>
           </div>
         </div>
       </div>
 
       <div class="craft-card reveal">
+        <span class="craft-arrow" aria-hidden="true"></span>
+        <div class="craft-sheen" aria-hidden="true"></div>
         <span class="craft-num">04 / LANGUAGES</span>
         <h3>52 languages, one engine.</h3>
         <p>English, 中文, 日本語, 한국어, العربية, and 47 more — all with equal accuracy.</p>
         <div class="craft-vis">
           <div class="vis-orb">
             <div class="orb-outer-glow"></div>
-            <div class="vis-orb-ring r1"><span class="lang-chip">EN</span></div>
-            <div class="vis-orb-ring r2"><span class="lang-chip">中文</span></div>
-            <div class="vis-orb-ring r3"><span class="lang-chip">日本</span></div>
+            <div class="vis-orb-ring r1">
+              <span class="lang-chip">EN</span>
+              <span class="lang-chip chip-right">Français</span>
+              <span class="lang-chip chip-bot">Русский</span>
+              <span class="lang-chip chip-left">Português</span>
+            </div>
+            <div class="vis-orb-ring r2">
+              <span class="lang-chip">中文</span>
+              <span class="lang-chip chip-right">Deutsch</span>
+              <span class="lang-chip chip-bot">العربية</span>
+            </div>
+            <div class="vis-orb-ring r3">
+              <span class="lang-chip">日本</span>
+              <span class="lang-chip chip-right">Español</span>
+              <span class="lang-chip chip-bot">한국어</span>
+            </div>
             <div class="vis-orb-core"><span>52</span></div>
           </div>
         </div>
       </div>
 
       <div class="craft-card reveal reveal-delay-1">
+        <span class="craft-arrow" aria-hidden="true"></span>
+        <div class="craft-sheen" aria-hidden="true"></div>
         <span class="craft-num">05 / INSIGHTS</span>
         <h3>Footnotes, found.</h3>
         <p>Endnotes, superscripts, references — correctly extracted and linked back to their anchors.</p>
@@ -922,20 +1240,28 @@ return growth * 1.23;</div>
       </div>
 
       <div class="craft-card reveal reveal-delay-2">
+        <span class="craft-arrow" aria-hidden="true"></span>
+        <div class="craft-sheen" aria-hidden="true"></div>
         <span class="craft-num">06 / SCALE</span>
         <h3>Batch, not one-by-one.</h3>
         <p>Drop a whole folder. 10 files or 500 — our API handles it with consistent quality.</p>
         <div class="craft-vis">
           <div class="vis-bars">
-            <div class="vis-bar"></div>
-            <div class="vis-bar"></div>
-            <div class="vis-bar"></div>
-            <div class="vis-bar"></div>
-            <div class="vis-bar"></div>
-            <div class="vis-bar"></div>
+            <div class="vis-bar"><span class="vis-bar-label">30</span></div>
+            <div class="vis-bar"><span class="vis-bar-label">55</span></div>
+            <div class="vis-bar"><span class="vis-bar-label">40</span></div>
+            <div class="vis-bar"><span class="vis-bar-label">75</span></div>
+            <div class="vis-bar"><span class="vis-bar-label">50</span></div>
+            <div class="vis-bar"><span class="vis-bar-label">85</span></div>
+            <svg class="vis-trend" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points="8,56 25,36 42,48 58,20 75,40 92,12" fill="none" stroke="#FF7A4D" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.85" vector-effect="non-scaling-stroke"/>
+            </svg>
           </div>
         </div>
       </div>
+    </div>
+    <div class="craft-footer reveal">
+      <a href="api-docs.html" class="craft-footer-link">完整功能列表 <span class="arrow">→</span></a>
     </div>
   </div>
 </section>
@@ -1019,6 +1345,7 @@ return growth * 1.23;</div>
     <div class="pricing-grid">
       <!-- Free -->
       <div class="price-card reveal">
+        <div class="price-icon-wrap"><div class="price-icon-doc" aria-hidden="true"></div></div>
         <div class="price-name">Free</div>
         <div class="price-desc">Try it once, see the quality.</div>
         <div class="price-value">
@@ -1034,13 +1361,20 @@ return growth * 1.23;</div>
           <li><span class="x"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span> API access</li>
         </ul>
         <div class="price-card-foot">
-          <a href="upload.html" class="price-btn">Try it free</a>
+          <a href="upload.html" class="price-btn"><span class="btn-text">Try it free</span></a>
         </div>
       </div>
 
       <!-- Pro -->
       <div class="price-card featured reveal reveal-delay-1">
         <div class="popular-badge">Most Popular</div>
+        <div class="price-icon-wrap">
+          <div class="price-icon-stack" aria-hidden="true">
+            <div class="layer l1"></div>
+            <div class="layer l2"></div>
+            <div class="layer l3"><span></span><span></span><span></span></div>
+          </div>
+        </div>
         <div class="price-name">Pro</div>
         <div class="price-desc">For individuals and small teams.</div>
         <div class="price-value">
@@ -1057,7 +1391,7 @@ return growth * 1.23;</div>
           <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Email support</li>
         </ul>
         <div class="price-card-foot">
-          <a href="pricing-detail.html" class="price-btn">Get Pro</a>
+          <a href="pricing-detail.html" class="price-btn"><span class="btn-text">Get Pro</span></a>
           <div class="pro-perks">
             <div class="pro-perk"><span class="dot"></span> 30-day guarantee</div>
             <div class="pro-perk"><span class="dot"></span> Cancel anytime</div>
@@ -1067,6 +1401,7 @@ return growth * 1.23;</div>
 
       <!-- API -->
       <div class="price-card reveal reveal-delay-2">
+        <div class="price-icon-wrap"><div class="price-icon-term" aria-hidden="true"><span class="blink"></span></div></div>
         <div class="price-name">API</div>
         <div class="price-desc">For developers building integrations.</div>
         <div class="price-value">
@@ -1083,9 +1418,22 @@ return growth * 1.23;</div>
           <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Developer docs & SDKs</li>
         </ul>
         <div class="price-card-foot">
-          <a href="pricing-detail.html" class="price-btn">Start API trial</a>
+          <a href="pricing-detail.html" class="price-btn"><span class="btn-text">Start API trial</span></a>
         </div>
       </div>
+
+      <!-- 客户评价（横跨整行） -->
+      <div class="price-testimonial reveal">
+        <div class="price-testimonial-text">Trusted by <strong>12,000+ developers and teams</strong></div>
+        <div class="price-testimonial-avatars">
+          <div class="avatar">A</div>
+          <div class="avatar">J</div>
+          <div class="avatar">M</div>
+        </div>
+      </div>
+    </div>
+    <div class="pricing-footer reveal">
+      <a href="pricing-detail.html" class="pricing-footer-link">View Full Comparison <span class="arrow">→</span></a>
     </div>
   </div>
 </section>
@@ -1217,6 +1565,39 @@ return growth * 1.23;</div>
         e.preventDefault();
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
+    });
+  });
+
+  // craft-num 递增动画：鼠标 hover 时从 0 递增到目标编号，增强交互感
+  document.querySelectorAll('.craft-card').forEach(card => {
+    const numEl = card.querySelector('.craft-num');
+    if (!numEl) return;
+    const original = numEl.textContent;
+    const match = original.match(/^0*(\d+)/);
+    if (!match) return;
+    const targetNum = parseInt(match[1]);
+    let animating = false;
+    const prefix = original.slice(0, match.index);
+    const suffix = original.slice(match.index + match[0].length);
+    card.addEventListener('mouseenter', () => {
+      if (animating) return;
+      animating = true;
+      let current = 0;
+      // 根据目标数字动态调整步长，保证动画时长接近 400ms
+      const stepTime = Math.max(40, 400 / targetNum);
+      const run = () => {
+        current++;
+        const padded = String(current).padStart(2, '0');
+        numEl.textContent = prefix + padded + suffix;
+        if (current < targetNum) {
+          setTimeout(run, stepTime);
+        } else {
+          // 完成后恢复原始文本，保证格式完全一致
+          numEl.textContent = original;
+          animating = false;
+        }
+      };
+      run();
     });
   });
 </script>

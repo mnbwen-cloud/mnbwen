@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>转换结果预览 — Paper to Markdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============================================
+     设计令牌 —— 与首页 design-d.html 完全一致
+     ============================================ */
+  :root {
+    --ink: #0A0908; --ink-2: #131110; --ink-3: #1C1916; --ink-4: #241F1A;
+    --line: #2A2520; --line-2: #3A332B; --line-3: #4A4138;
+    --ember: #FF5B2E; --ember-2: #FF7A4D; --ember-3: #FF9A6D;
+    --ember-soft: rgba(255,91,46,0.10); --ember-glow: rgba(255,91,46,0.25); --ember-glow-2: rgba(255,91,46,0.40);
+    --paper: #F5EFE6; --paper-2: #E8E1D4; --paper-3: #C4BCAD; --paper-4: #8A8275; --paper-5: #5A5247;
+    --moss: #7BAE6F; --focus-ring: #4D9FFF;
+    --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', 'SF Mono', Monaco, 'Cascadia Code', monospace;
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+    --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-fast: 0.2s; --dur: 0.4s; --dur-slow: 0.8s;
+    --bg: var(--ink); --bg-2: var(--ink-2); --bg-3: var(--ink-3); --bg-4: var(--ink-4);
+    --text: var(--paper); --text-2: var(--paper-2); --text-3: var(--paper-3); --text-4: var(--paper-4);
+    --accent: var(--ember); --accent-2: var(--ember-2); --accent-3: var(--ember-3);
+    --accent-soft: var(--ember-soft); --accent-gradient: linear-gradient(135deg, var(--ember), var(--ember-2));
+    --success: var(--moss); --success-soft: rgba(123,174,111,0.12);
+    --warn: #FEBC2E; --warn-soft: rgba(254,188,46,0.12); --info: #4D9FFF;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{font-family:var(--sans);background:var(--ink);color:var(--paper-2);line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;min-height:100vh}
+  /* 环境光呼吸背景 —— 与首页一致 */
+  body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 20% 15%,rgba(255,91,46,0.06),transparent 50%),radial-gradient(ellipse 50% 45% at 80% 85%,rgba(255,122,77,0.04),transparent 55%);
+    animation:ambientBreath 14s ease-in-out infinite alternate}
+  @keyframes ambientBreath{0%{background:radial-gradient(ellipse 60% 50% at 20% 15%,rgba(255,91,46,0.06),transparent 50%),radial-gradient(ellipse 50% 45% at 80% 85%,rgba(255,122,77,0.04),transparent 55%)}50%{background:radial-gradient(ellipse 55% 45% at 25% 20%,rgba(255,91,46,0.08),transparent 50%),radial-gradient(ellipse 55% 50% at 75% 80%,rgba(255,122,77,0.06),transparent 55%)}100%{background:radial-gradient(ellipse 58% 48% at 18% 18%,rgba(255,122,77,0.05),transparent 50%),radial-gradient(ellipse 52% 48% at 82% 82%,rgba(255,91,46,0.05),transparent 55%)}}
+  :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:2px}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input{font-family:inherit}
+  ::selection{background:var(--ember);color:var(--ink)}
+  body{animation:pageFade 0.6s var(--ease-out)}
+  @keyframes pageFade{from{opacity:0}to{opacity:1}}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:var(--ink-2)}
+  ::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:4px;transition:background 0.3s var(--ease)}
+  ::-webkit-scrollbar-thumb:hover{background:var(--ember)}
+
+  /* ============================================
+     顶部导航栏 —— 与首页一致
+     ============================================ */
+  .nav{position:fixed;top:0;left:0;right:0;height:64px;background:rgba(10,9,8,0.72);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border-bottom:1px solid rgba(42,37,32,0.5);z-index:100;display:flex;align-items:center;transition:height 0.4s var(--ease),background 0.4s var(--ease),border-color 0.4s var(--ease),box-shadow 0.4s var(--ease)}
+  .nav.scrolled{height:54px;background:rgba(10,9,8,0.94);border-bottom-color:rgba(58,51,43,0.9);box-shadow:0 8px 40px rgba(0,0,0,0.4)}
+  .nav-progress{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--ember),var(--ember-2));width:0%;transition:width 0.1s linear;z-index:2;border-radius:0 2px 2px 0}
+  .nav-inner{max-width:1280px;margin:0 auto;padding:0 32px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-6)}
+  .brand{display:flex;align-items:baseline;gap:10px;transition:transform 0.4s var(--ease);position:relative;cursor:pointer}
+  .nav.scrolled .brand{transform:scale(0.93)}
+  .brand-mark{font-family:var(--serif);font-size:24px;font-style:italic;font-weight:500;color:var(--paper);letter-spacing:-0.02em;line-height:1;font-variation-settings:'opsz' 144;transition:all 0.3s var(--ease)}
+  .brand:hover .brand-mark{color:var(--ember-2)}
+  .brand-mark .dot{color:var(--ember);transition:all 0.3s var(--ease)}
+  .brand:hover .brand-mark .dot{text-shadow:0 0 10px var(--ember-glow)}
+  .brand-tag{font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.18em;text-transform:uppercase;padding-left:10px;border-left:1px solid var(--line-2);transition:color 0.3s var(--ease)}
+  .brand:hover .brand-tag{color:var(--paper-3)}
+  .nav-links{display:flex;gap:8px;align-items:center}
+  .nav-links a{font-size:14px;color:var(--paper-3);transition:color 0.25s var(--ease);position:relative;padding:6px 12px;border-radius:4px;display:inline-block}
+  .nav-links a:hover{color:var(--paper);background:rgba(255,91,46,0.06)}
+  .nav-links a.active{color:var(--paper);background:rgba(255,91,46,0.08)}
+  .nav-links a::after{content:'';position:absolute;left:12px;right:12px;bottom:2px;height:1px;background:var(--ember);transform:scaleX(0);transform-origin:center;transition:transform 0.3s var(--ease);border-radius:1px}
+  .nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1)}
+  .btn-nav{font-family:var(--mono);font-size:11px;color:var(--ink);background:var(--paper);padding:10px 18px;border-radius:4px;transition:all 0.35s cubic-bezier(0.22,1,0.36,1);letter-spacing:0.12em;text-transform:uppercase;position:relative;overflow:hidden;display:inline-block;font-weight:600}
+  .btn-nav:hover{background:var(--ember);color:var(--paper);box-shadow:0 6px 25px var(--ember-glow),0 0 40px rgba(255,91,46,0.15);transform:translateY(-1px)}
+  .btn-nav:active{transform:translateY(0)}
+  .btn-nav span{position:relative;z-index:1}
+  .nav-toggle{display:none;width:34px;height:34px;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;border-radius:4px;transition:background 0.2s var(--ease);align-items:center}
+  .nav-toggle:hover{background:rgba(255,91,46,0.08)}
+  .nav-toggle span{display:block;height:1.5px;background:var(--paper);transition:all 0.35s var(--ease);transform-origin:center;border-radius:2px}
+  .nav-toggle.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+  .nav-toggle.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+  .nav-toggle.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+  /* ============================================
+     页面主体
+     ============================================ */
+  .page{position:relative;z-index:1;min-height:100vh;padding-top:80px;padding-bottom:48px}
+  .page-inner{max-width:1280px;margin:0 auto;padding:0 32px}
+
+  /* 面包屑导航 */
+  .crumb{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--paper-4);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px}
+  .crumb a{color:var(--paper-4);transition:color 0.25s var(--ease);padding:4px 6px;border-radius:3px}
+  .crumb a:hover{color:var(--ember);background:var(--ember-soft)}
+  .crumb .sep{color:var(--line-3);font-size:10px}
+  .crumb .current{color:var(--paper-2);padding:4px 6px}
+
+  /* 标题区 */
+  .header{margin-bottom:24px}
+  .eyebrow{font-family:var(--mono);font-size:11px;color:var(--ember);letter-spacing:0.22em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .eyebrow .pulse{width:6px;height:6px;border-radius:50%;background:var(--moss);box-shadow:0 0 8px var(--success-soft);animation:pulseDot 2s ease-in-out infinite}
+  @keyframes pulseDot{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+  .title{font-family:var(--serif);font-size:36px;font-weight:500;letter-spacing:-0.02em;color:var(--paper);line-height:1.1;font-variation-settings:'opsz' 144}
+  .title em{font-style:italic;color:var(--ember);font-weight:400}
+  .subtitle{font-size:14px;color:var(--paper-3);margin-top:6px}
+
+  /* 文件信息栏 */
+  .file-bar{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;background:linear-gradient(180deg,var(--ink-2),var(--ink-3));border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-bottom:24px;position:relative;overflow:hidden}
+  .file-bar::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ember),transparent);opacity:0.6}
+  .file-meta{display:flex;align-items:center;gap:14px;min-width:0}
+  .file-icon{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--ember-soft),transparent);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;color:var(--ember);flex-shrink:0;position:relative}
+  .file-icon svg{width:22px;height:22px}
+  .file-icon::after{content:'PDF';position:absolute;bottom:-4px;right:-4px;font-family:var(--mono);font-size:8px;font-weight:600;color:var(--ink);background:var(--ember);padding:1px 4px;border-radius:2px;letter-spacing:0.05em}
+  .file-text{min-width:0;flex:1}
+  .file-name{font-family:var(--serif);font-size:16px;font-weight:500;color:var(--paper);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .file-tags{display:flex;gap:8px;flex-wrap:wrap}
+  .file-tag{font-family:var(--mono);font-size:10px;color:var(--paper-3);letter-spacing:0.04em;display:flex;align-items:center;gap:4px}
+  .file-tag .label{color:var(--paper-5);text-transform:uppercase}
+  .file-tag .val{color:var(--paper-2)}
+  .file-tag .val.accent{color:var(--ember)}
+  .file-tag .val.success{color:var(--moss)}
+
+  /* 元素统计区 */
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+  .stat-card{background:linear-gradient(180deg,var(--ink-2),var(--ink-3));border:1px solid var(--line);border-radius:8px;padding:16px 14px;text-align:center;position:relative;overflow:hidden;transition:all 0.4s var(--ease)}
+  .stat-card:hover{border-color:var(--line-3);transform:translateY(-2px);box-shadow:0 10px 30px -10px rgba(0,0,0,0.5)}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ember),transparent);transform:scaleX(0);transition:transform 0.5s var(--ease);transform-origin:center}
+  .stat-card:hover::before{transform:scaleX(1)}
+  .stat-icon{width:24px;height:24px;margin:0 auto 8px;color:var(--ember);opacity:0.8;display:flex;align-items:center;justify-content:center}
+  .stat-icon svg{width:20px;height:20px}
+  .stat-num{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--paper);line-height:1;letter-spacing:-0.02em;font-variation-settings:'opsz' 144}
+  .stat-label{font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.1em;text-transform:uppercase;margin-top:6px}
+
+  /* ============================================
+     双栏预览区
+     ============================================ */
+  .preview-wrap{position:relative;margin-bottom:20px}
+  .preview{display:grid;grid-template-columns:1fr 6px 1fr;gap:0;height:640px;background:var(--ink-2);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
+  /* 加载时左右栏从中线展开 */
+  .pane{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;opacity:0;transform:scaleX(0.6);transform-origin:center;transition:opacity 0.7s var(--ease-out),transform 0.7s var(--ease-out)}
+  .pane.left{transform-origin:right center;border-right:none}
+  .pane.right{transform-origin:left center;border-left:none}
+  .preview.loaded .pane{opacity:1;transform:scaleX(1)}
+
+  /* 面板头 */
+  .pane-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--ink-3);border-bottom:1px solid var(--line);flex-shrink:0;min-height:44px}
+  .pane-title{font-family:var(--mono);font-size:10px;color:var(--paper-3);letter-spacing:0.16em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+  .pane-title .dot{width:6px;height:6px;border-radius:50%;background:var(--ember)}
+  .pane-title.right .dot{background:var(--moss)}
+  .pane-actions{display:flex;gap:6px;align-items:center}
+
+  /* Tab 切换 */
+  .tabs{display:flex;gap:2px;background:var(--ink-4);border-radius:5px;padding:2px}
+  .tab{font-family:var(--mono);font-size:10px;color:var(--paper-4);padding:5px 10px;border-radius:3px;letter-spacing:0.06em;text-transform:uppercase;transition:all 0.25s var(--ease);cursor:pointer;white-space:nowrap}
+  .tab:hover{color:var(--paper-2)}
+  .tab.active{background:var(--ember);color:var(--ink);font-weight:600}
+
+  /* 内容滚动区 */
+  .pane-body{flex:1;overflow-y:auto;position:relative}
+
+  /* 左栏：原始 PDF 模拟页 */
+  .pdf-viewer{padding:24px;background:var(--ink);min-height:100%}
+  .pdf-page{background:var(--paper);border-radius:4px;box-shadow:0 12px 40px -8px rgba(0,0,0,0.6),0 0 0 1px rgba(255,91,46,0.06);padding:36px 32px;margin:0 auto;max-width:520px;color:var(--ink-3);font-family:var(--serif);line-height:1.6;position:relative}
+  .pdf-page + .pdf-page{margin-top:24px}
+  .pdf-page::before{content:attr(data-page);position:absolute;top:8px;right:12px;font-family:var(--mono);font-size:9px;color:var(--paper-5);letter-spacing:0.1em}
+  .pdf-h1{font-size:22px;font-weight:600;color:var(--ink);line-height:1.2;margin-bottom:8px;letter-spacing:-0.01em}
+  .pdf-h2{font-size:16px;font-weight:600;color:var(--ink-2);margin:18px 0 8px;border-bottom:1px solid var(--paper-3);padding-bottom:4px}
+  .pdf-p{font-size:12.5px;color:var(--ink-3);line-height:1.7;margin-bottom:8px}
+  .pdf-p strong{color:var(--ink);font-weight:600}
+  .pdf-p em{font-style:italic;color:var(--ember)}
+  .pdf-ul{font-size:12.5px;color:var(--ink-3);padding-left:18px;margin:8px 0}
+  .pdf-ul li{margin:3px 0;line-height:1.6}
+  .pdf-table{width:100%;border-collapse:collapse;font-size:11px;margin:10px 0;font-family:var(--sans)}
+  .pdf-table th{background:var(--ink-3);color:var(--paper);padding:6px 8px;text-align:left;font-weight:600;font-size:10px;letter-spacing:0.04em;text-transform:uppercase}
+  .pdf-table td{padding:5px 8px;border-bottom:1px solid var(--paper-3);color:var(--ink-3)}
+  .pdf-table tr:last-child td{border-bottom:none}
+  .pdf-quote{border-left:3px solid var(--ember);padding:6px 12px;font-style:italic;color:var(--ink-4);font-size:12px;margin:10px 0;background:rgba(255,91,46,0.04)}
+  .pdf-code{font-family:var(--mono);font-size:11px;background:var(--ink-3);color:var(--paper-2);padding:8px 12px;border-radius:3px;margin:8px 0;border-left:3px solid var(--ember);line-height:1.5;white-space:pre;overflow-x:auto}
+  .pdf-img{background:linear-gradient(135deg,var(--paper-2),var(--paper-3));border:1px dashed var(--paper-4);border-radius:4px;padding:24px;text-align:center;color:var(--paper-5);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;margin:10px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .pdf-img svg{width:28px;height:28px;opacity:0.6}
+  .pdf-footnote{margin-top:16px;padding-top:8px;border-top:1px solid var(--paper-3);font-size:10px;color:var(--paper-5);font-family:var(--sans);line-height:1.6}
+  .pdf-footnote sup{color:var(--ember);font-weight:600}
+
+  /* 右栏：Markdown / HTML / Plain 预览 */
+  .md-viewer{padding:24px;font-family:var(--sans);min-height:100%;background:var(--ink-2);color:var(--paper-2);line-height:1.7;font-size:14px}
+  .md-viewer h1{font-family:var(--serif);font-size:24px;font-weight:600;color:var(--paper);margin:0 0 12px;letter-spacing:-0.02em;line-height:1.2;font-variation-settings:'opsz' 144;border-bottom:1px solid var(--line-2);padding-bottom:6px}
+  .md-viewer h2{font-family:var(--serif);font-size:18px;font-weight:500;color:var(--paper);margin:18px 0 8px;letter-spacing:-0.01em}
+  .md-viewer h3{font-family:var(--serif);font-size:15px;font-weight:500;color:var(--paper-2);margin:14px 0 6px}
+  .md-viewer p{margin:8px 0;color:var(--paper-2);font-size:13.5px;line-height:1.75}
+  .md-viewer strong{color:var(--paper);font-weight:600}
+  .md-viewer em{color:var(--ember-2);font-style:italic}
+  .md-viewer a{color:var(--ember-2);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--ember-soft);transition:all 0.2s var(--ease)}
+  .md-viewer a:hover{color:var(--ember);text-decoration-color:var(--ember)}
+  .md-viewer ul,.md-viewer ol{margin:8px 0;padding-left:22px}
+  .md-viewer li{margin:4px 0;color:var(--paper-2);font-size:13.5px}
+  .md-viewer li::marker{color:var(--ember)}
+  .md-viewer code{font-family:var(--mono);font-size:12px;background:var(--ink-4);color:var(--ember-3);padding:2px 6px;border-radius:3px;border:1px solid var(--line)}
+  .md-viewer pre{background:var(--ink);border:1px solid var(--line);border-left:3px solid var(--ember);border-radius:4px;padding:12px 14px;margin:10px 0;overflow-x:auto}
+  .md-viewer pre code{background:none;border:none;color:var(--paper-2);padding:0;font-size:12px;line-height:1.6;display:block}
+  .md-viewer blockquote{border-left:3px solid var(--ember);padding:6px 14px;margin:10px 0;background:var(--ember-soft);color:var(--paper-3);font-style:italic;border-radius:0 4px 4px 0;font-size:13px}
+  .md-viewer table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px;font-family:var(--mono)}
+  .md-viewer th{background:var(--ink-3);color:var(--paper);padding:6px 10px;text-align:left;border:1px solid var(--line-2);font-weight:600;font-size:11px;letter-spacing:0.04em;text-transform:uppercase}
+  .md-viewer td{padding:5px 10px;border:1px solid var(--line);color:var(--paper-2)}
+  .md-viewer tr:nth-child(even) td{background:rgba(255,255,255,0.015)}
+  .md-viewer hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--line-2),transparent);margin:16px 0}
+  .md-viewer img{max-width:100%;border-radius:4px;margin:8px 0;border:1px solid var(--line)}
+  .md-viewer .img-placeholder{background:linear-gradient(135deg,var(--ink-3),var(--ink-4));border:1px dashed var(--line-3);border-radius:4px;padding:24px;text-align:center;color:var(--paper-4);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;margin:10px 0}
+  .md-viewer .img-placeholder svg{width:24px;height:24px;opacity:0.6;margin-bottom:6px}
+
+  /* HTML 预览（渲染后的样式） */
+  .html-viewer{padding:24px;background:#FAF7F2;color:#2A2520;font-family:var(--sans);min-height:100%;line-height:1.7;font-size:14px}
+  .html-viewer h1{font-family:var(--serif);font-size:24px;color:#0A0908;margin:0 0 12px;border-bottom:2px solid var(--paper-3);padding-bottom:6px}
+  .html-viewer h2{font-family:var(--serif);font-size:18px;color:#131110;margin:18px 0 8px}
+  .html-viewer p{margin:8px 0;color:#241F1A}
+  .html-viewer a{color:var(--ember);text-decoration:underline}
+  .html-viewer ul{padding-left:22px;margin:8px 0}
+  .html-viewer li{margin:4px 0;color:#241F1A}
+  .html-viewer code{font-family:var(--mono);background:#E8E1D4;color:var(--ember);padding:2px 6px;border-radius:3px;font-size:12px}
+  .html-viewer pre{background:#1C1916;color:#F5EFE6;padding:12px 14px;border-radius:4px;border-left:3px solid var(--ember);overflow-x:auto;margin:10px 0}
+  .html-viewer pre code{background:none;color:inherit;padding:0}
+  .html-viewer blockquote{border-left:3px solid var(--ember);padding:6px 14px;margin:10px 0;background:rgba(255,91,46,0.06);font-style:italic;color:#5A5247}
+  .html-viewer table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px}
+  .html-viewer th{background:#1C1916;color:#F5EFE6;padding:6px 10px;text-align:left;border:1px solid #3A332B}
+  .html-viewer td{padding:5px 10px;border:1px solid #C4BCAD;color:#241F1A}
+
+  /* 纯文本预览 */
+  .plain-viewer{padding:24px;background:var(--ink);color:var(--paper-2);font-family:var(--mono);font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;min-height:100%}
+
+  /* 中间可拖动分隔条 */
+  .divider{background:var(--line);cursor:col-resize;position:relative;flex-shrink:0;transition:background 0.2s var(--ease);user-select:none}
+  .divider::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:2px;height:32px;background:var(--line-3);border-radius:1px;transition:all 0.25s var(--ease)}
+  .divider::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:100%;background:transparent}
+  .divider:hover{background:var(--ember-soft)}
+  .divider:hover::before{background:var(--ember);height:48px;box-shadow:0 0 12px var(--ember-glow)}
+  .divider.dragging{background:var(--ember-soft)}
+  .divider.dragging::before{background:var(--ember);height:60px;box-shadow:0 0 16px var(--ember-glow-2)}
+  body.dragging{cursor:col-resize!important;user-select:none}
+  body.dragging *{cursor:col-resize!important;user-select:none}
+
+  /* ============================================
+     底部工具栏
+     ============================================ */
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(180deg,var(--ink-2),var(--ink-3));border:1px solid var(--line);border-radius:10px;padding:14px 20px;flex-wrap:wrap}
+  .toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tool-btn{font-family:var(--mono);font-size:11px;color:var(--paper-2);background:var(--ink-4);border:1px solid var(--line-2);padding:9px 14px;border-radius:5px;letter-spacing:0.08em;text-transform:uppercase;transition:all 0.3s var(--ease);display:inline-flex;align-items:center;gap:7px;font-weight:500;position:relative;overflow:hidden}
+  .tool-btn svg{width:13px;height:13px;flex-shrink:0}
+  .tool-btn:hover{border-color:var(--ember);color:var(--ember);background:var(--ember-soft);box-shadow:0 0 16px var(--ember-glow),inset 0 0 16px rgba(255,91,46,0.04);transform:translateY(-1px)}
+  .tool-btn:active{transform:translateY(0)}
+  .tool-btn.primary{background:linear-gradient(135deg,var(--ember),var(--ember-2));color:var(--paper);border-color:transparent;font-weight:600}
+  .tool-btn.primary:hover{background:transparent;border-color:var(--ember);color:var(--ember);box-shadow:0 0 24px var(--ember-glow-2),inset 0 0 24px rgba(255,91,46,0.06)}
+  .tool-btn.success{background:var(--success-soft);border-color:var(--moss);color:var(--moss)}
+  .tool-btn.success svg{animation:checkPop 0.4s var(--ease-spring)}
+  @keyframes checkPop{0%{transform:scale(0) rotate(-90deg)}60%{transform:scale(1.3) rotate(0)}100%{transform:scale(1) rotate(0)}}
+  .tool-divider{width:1px;height:24px;background:var(--line-2);margin:0 4px}
+  .tool-info{font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.08em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+  .tool-info .dot{width:5px;height:5px;border-radius:50%;background:var(--moss);box-shadow:0 0 6px var(--success-soft)}
+
+  /* 复制成功提示 */
+  .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:linear-gradient(135deg,var(--ink-2),var(--ink-3));border:1px solid var(--moss);border-radius:8px;padding:12px 20px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--paper);box-shadow:0 12px 40px rgba(0,0,0,0.5),0 0 30px var(--success-soft);opacity:0;pointer-events:none;transition:all 0.4s var(--ease-spring);z-index:200}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast .check{width:20px;height:20px;border-radius:50%;background:var(--moss);color:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .toast .check svg{width:12px;height:12px;animation:checkDraw 0.4s var(--ease-out)}
+  @keyframes checkDraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+  .toast .check svg path{stroke-dasharray:24}
+
+  /* ============================================
+     Footer
+     ============================================ */
+  footer{border-top:1px solid var(--line);padding:40px 0 32px;margin-top:40px}
+  .foot-inner{max-width:1280px;margin:0 auto;padding:0 32px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .foot-brand{display:flex;align-items:baseline;gap:8px}
+  .foot-brand-mark{font-family:var(--serif);font-size:20px;font-style:italic;font-weight:500;color:var(--paper)}
+  .foot-brand-mark .dot{color:var(--ember)}
+  .foot-brand-tag{font-family:var(--mono);font-size:9px;color:var(--paper-4);letter-spacing:0.16em;text-transform:uppercase;padding-left:8px;border-left:1px solid var(--line-2)}
+  .foot-links{display:flex;gap:20px;align-items:center}
+  .foot-links a{font-size:12px;color:var(--paper-4);transition:color 0.3s var(--ease)}
+  .foot-links a:hover{color:var(--ember)}
+  .foot-copy{font-family:var(--mono);font-size:10px;color:var(--paper-5);letter-spacing:0.04em}
+
+  /* 滚动 reveal */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s var(--ease-out),transform 0.7s var(--ease-out)}
+  .reveal.in{opacity:1;transform:translateY(0)}
+  .reveal-delay-1{transition-delay:0.08s}
+  .reveal-delay-2{transition-delay:0.16s}
+  .reveal-delay-3{transition-delay:0.24s}
+  .reveal-delay-4{transition-delay:0.32s}
+
+  /* ============================================
+     响应式
+     ============================================ */
+  @media(max-width:900px){
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .file-bar{grid-template-columns:1fr}
+    .preview{grid-template-columns:1fr;height:auto;grid-template-rows:400px 6px 400px}
+    .pane.left{transform-origin:top center;border-right:none;border-bottom:none}
+    .pane.right{transform-origin:bottom center;border-left:none;border-top:none}
+    .preview.loaded .pane{transform:scaleY(1)}
+    .pane:not(.loaded-init){transform:scaleY(0.6)}
+    .divider{cursor:row-resize;width:100%;height:6px}
+    .divider::before{width:32px;height:2px}
+    .divider:hover::before{width:48px;height:2px}
+    body.dragging,.body.dragging *{cursor:row-resize!important}
+    .title{font-size:30px}
+    .md-viewer,.pdf-viewer,.html-viewer,.plain-viewer{padding:18px}
+    .toolbar{flex-direction:column;align-items:stretch}
+    .toolbar-left,.toolbar-right{justify-content:center}
+  }
+  @media(max-width:640px){
+    .nav-links{display:none}
+    .nav-toggle{display:flex}
+    .btn-nav{display:none}
+    .brand-tag{display:none}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .page-inner{padding:0 18px}
+    .title{font-size:24px}
+    .stat-num{font-size:24px}
+    .foot-inner{flex-direction:column;text-align:center}
+    .file-tags{justify-content:flex-start}
+    .preview{grid-template-rows:360px 6px 360px}
+    .tool-btn{font-size:10px;padding:8px 11px}
+    .tool-btn span.label{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     顶部导航栏
+     ============================================ -->
+<nav class="nav" id="nav">
+  <div class="nav-progress" id="navProgress"></div>
+  <div class="nav-inner">
+    <div class="brand" onclick="location.href='design-d.html'">
+      <span class="brand-mark">Paper<span class="dot">.</span></span>
+      <span class="brand-tag">to MD</span>
+    </div>
+    <div class="nav-links">
+      <a href="design-d.html">Features</a>
+      <a href="design-d.html#gallery">Gallery</a>
+      <a href="pricing-detail.html">Pricing</a>
+      <a href="design-d.html#faq">FAQ</a>
+    </div>
+    <a href="upload.html" class="btn-nav"><span>New Convert</span></a>
+    <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-inner">
+
+    <!-- 面包屑导航 -->
+    <div class="crumb reveal">
+      <a href="design-d.html">Home</a>
+      <span class="sep">/</span>
+      <a href="upload.html">Upload</a>
+      <span class="sep">/</span>
+      <span class="current">Result</span>
+    </div>
+
+    <!-- 标题 -->
+    <div class="header reveal">
+      <span class="eyebrow"><span class="pulse"></span>Conversion Complete · 转换完成</span>
+      <h1 class="title">Document <em>unfolded.</em></h1>
+      <p class="subtitle">原始文档已成功转换为结构化 Markdown，下方为双栏对照预览。</p>
+    </div>
+
+    <!-- 文件信息栏 -->
+    <div class="file-bar reveal reveal-delay-1">
+      <div class="file-meta">
+        <div class="file-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <div class="file-text">
+          <div class="file-name">Q3-Operations-Report.pdf</div>
+          <div class="file-tags">
+            <span class="file-tag"><span class="label">Size</span><span class="val">2.4 MB</span></span>
+            <span class="file-tag"><span class="label">Pages</span><span class="val">12</span></span>
+            <span class="file-tag"><span class="label">Time</span><span class="val">3.8s</span></span>
+            <span class="file-tag"><span class="label">Accuracy</span><span class="val success">98.7%</span></span>
+            <span class="file-tag"><span class="label">Lang</span><span class="val accent">EN</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="tool-info"><span class="dot"></span>Processed · 2025-07-25 14:32</div>
+    </div>
+
+    <!-- 元素统计区 -->
+    <div class="stats">
+      <div class="stat-card reveal">
+        <div class="stat-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+        </div>
+        <div class="stat-num" data-target="24">0</div>
+        <div class="stat-label">Headings · 标题</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-1">
+        <div class="stat-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h12M4 18h10"/></svg>
+        </div>
+        <div class="stat-num" data-target="186">0</div>
+        <div class="stat-label">Paragraphs · 段落</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-2">
+        <div class="stat-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        </div>
+        <div class="stat-num" data-target="9">0</div>
+        <div class="stat-label">Tables · 表格</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-3">
+        <div class="stat-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        </div>
+        <div class="stat-num" data-target="14">0</div>
+        <div class="stat-label">Code · 代码块</div>
+      </div>
+      <div class="stat-card reveal reveal-delay-4">
+        <div class="stat-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </div>
+        <div class="stat-num" data-target="7">0</div>
+        <div class="stat-label">Images · 图片</div>
+      </div>
+    </div>
+
+    <!-- 双栏预览区 -->
+    <div class="preview-wrap reveal">
+      <div class="preview" id="preview">
+
+        <!-- 左栏：原始 PDF 模拟 -->
+        <div class="pane left">
+          <div class="pane-head">
+            <div class="pane-title"><span class="dot"></span>Original · 原始文档</div>
+            <div class="pane-actions">
+              <span class="tool-info" style="font-size:9px">PDF · 12 pages</span>
+            </div>
+          </div>
+          <div class="pane-body">
+            <div class="pdf-viewer">
+              <!-- 第 1 页 -->
+              <div class="pdf-page" data-page="PAGE 1">
+                <div class="pdf-h1">Q3 Operations Report</div>
+                <p class="pdf-p"><em>Internal · Confidential</em></p>
+                <p class="pdf-p">Prepared by the Operations Team · October 2025</p>
+                <div class="pdf-h2">Executive Summary</div>
+                <p class="pdf-p">This report summarizes the operational performance for <strong>Q3 2025</strong>, with a focus on revenue growth, user acquisition, and infrastructure scaling.</p>
+                <div class="pdf-img">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <span>Figure 1 · Q3 Growth Chart</span>
+                </div>
+                <p class="pdf-p">Quarterly revenue reached <strong>$2.4M</strong>, representing an 18% increase quarter-over-quarter.</p>
+              </div>
+              <!-- 第 2 页 -->
+              <div class="pdf-page" data-page="PAGE 2">
+                <div class="pdf-h2">Key Metrics</div>
+                <table class="pdf-table">
+                  <thead><tr><th>Metric</th><th>Q2</th><th>Q3</th><th>Δ</th></tr></thead>
+                  <tbody>
+                    <tr><td>Revenue</td><td>$2.04M</td><td>$2.40M</td><td>+18%</td></tr>
+                    <tr><td>Active Users</td><td>9,420</td><td>12,480</td><td>+32%</td></tr>
+                    <tr><td>Churn Rate</td><td>3.2%</td><td>2.4%</td><td>-0.8pp</td></tr>
+                    <tr><td>NPS</td><td>42</td><td>58</td><td>+16</td></tr>
+                  </tbody>
+                </table>
+                <div class="pdf-quote">"The Q3 results reflect the team's disciplined execution across product, growth, and infrastructure." — CEO</div>
+                <div class="pdf-h2">Infrastructure Notes</div>
+                <p class="pdf-p">Database latency was reduced via connection pooling:</p>
+                <div class="pdf-code">const pool = createPool({
+  max: 20,
+  idleTimeout: 30000
+});</div>
+                <div class="pdf-footnote">
+                  <sup>1</sup> All figures are unaudited. Final numbers will be published in the annual report.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中间分隔条 -->
+        <div class="divider" id="divider" title="拖动调整宽度"></div>
+
+        <!-- 右栏：转换后的 Markdown / HTML / Plain 预览 -->
+        <div class="pane right">
+          <div class="pane-head">
+            <div class="pane-title right"><span class="dot"></span>Converted · 转换结果</div>
+            <div class="pane-actions">
+              <div class="tabs" id="tabs">
+                <div class="tab active" data-tab="md">Markdown</div>
+                <div class="tab" data-tab="html">HTML</div>
+                <div class="tab" data-tab="plain">Plain Text</div>
+              </div>
+            </div>
+          </div>
+          <div class="pane-body">
+            <!-- Markdown 视图 -->
+            <div class="md-viewer" id="view-md">
+              <h1>Q3 Operations Report</h1>
+              <p><em>Internal · Confidential</em></p>
+              <p>Prepared by the Operations Team · October 2025</p>
+              <h2>Executive Summary</h2>
+              <p>This report summarizes the operational performance for <strong>Q3 2025</strong>, with a focus on revenue growth, user acquisition, and infrastructure scaling.</p>
+              <div class="img-placeholder">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <div>Figure 1 · Q3 Growth Chart</div>
+                <div style="font-size:9px;color:var(--paper-5);margin-top:2px">![Q3 Growth](figure-1.png)</div>
+              </div>
+              <p>Quarterly revenue reached <strong>$2.4M</strong>, representing an 18% increase quarter-over-quarter.</p>
+              <hr>
+              <h2>Key Metrics</h2>
+              <table>
+                <thead><tr><th>Metric</th><th>Q2</th><th>Q3</th><th>Δ</th></tr></thead>
+                <tbody>
+                  <tr><td>Revenue</td><td>$2.04M</td><td>$2.40M</td><td>+18%</td></tr>
+                  <tr><td>Active Users</td><td>9,420</td><td>12,480</td><td>+32%</td></tr>
+                  <tr><td>Churn Rate</td><td>3.2%</td><td>2.4%</td><td>-0.8pp</td></tr>
+                  <tr><td>NPS</td><td>42</td><td>58</td><td>+16</td></tr>
+                </tbody>
+              </table>
+              <blockquote>"The Q3 results reflect the team's disciplined execution across product, growth, and infrastructure." — CEO</blockquote>
+              <h2>Infrastructure Notes</h2>
+              <p>Database latency was reduced via connection pooling:</p>
+              <pre><code>const pool = createPool({
+  max: 20,
+  idleTimeout: 30000
+});</code></pre>
+              <p>For more details, see the <a href="#">full infrastructure report</a>.</p>
+              <hr>
+              <p><sup>1</sup> All figures are unaudited. Final numbers will be published in the annual report.</p>
+            </div>
+
+            <!-- HTML 视图 -->
+            <div class="html-viewer" id="view-html" style="display:none">
+              <h1>Q3 Operations Report</h1>
+              <p><em>Internal · Confidential</em></p>
+              <p>Prepared by the Operations Team · October 2025</p>
+              <h2>Executive Summary</h2>
+              <p>This report summarizes the operational performance for <strong>Q3 2025</strong>, with a focus on revenue growth, user acquisition, and infrastructure scaling.</p>
+              <p><code>&lt;img src="figure-1.png" alt="Q3 Growth"&gt;</code></p>
+              <p>Quarterly revenue reached <strong>$2.4M</strong>, representing an 18% increase quarter-over-quarter.</p>
+              <hr>
+              <h2>Key Metrics</h2>
+              <table>
+                <thead><tr><th>Metric</th><th>Q2</th><th>Q3</th><th>Δ</th></tr></thead>
+                <tbody>
+                  <tr><td>Revenue</td><td>$2.04M</td><td>$2.40M</td><td>+18%</td></tr>
+                  <tr><td>Active Users</td><td>9,420</td><td>12,480</td><td>+32%</td></tr>
+                  <tr><td>Churn Rate</td><td>3.2%</td><td>2.4%</td><td>-0.8pp</td></tr>
+                  <tr><td>NPS</td><td>42</td><td>58</td><td>+16</td></tr>
+                </tbody>
+              </table>
+              <blockquote>"The Q3 results reflect the team's disciplined execution across product, growth, and infrastructure." — CEO</blockquote>
+              <h2>Infrastructure Notes</h2>
+              <p>Database latency was reduced via connection pooling:</p>
+              <pre><code>const pool = createPool({
+  max: 20,
+  idleTimeout: 30000
+});</code></pre>
+              <p>For more details, see the <a href="#">full infrastructure report</a>.</p>
+              <hr>
+              <p><sup>1</sup> All figures are unaudited.</p>
+            </div>
+
+            <!-- Plain Text 视图 -->
+            <div class="plain-viewer" id="view-plain" style="display:none"># Q3 Operations Report
+
+*Internal · Confidential*
+
+Prepared by the Operations Team · October 2025
+
+## Executive Summary
+
+This report summarizes the operational performance for Q3 2025, with a focus on revenue growth, user acquisition, and infrastructure scaling.
+
+![Q3 Growth](figure-1.png)
+
+Quarterly revenue reached $2.4M, representing an 18% increase quarter-over-quarter.
+
+---
+
+## Key Metrics
+
+| Metric       | Q2     | Q3     | Δ       |
+|--------------|--------|--------|---------|
+| Revenue      | $2.04M | $2.40M | +18%    |
+| Active Users | 9,420  | 12,480 | +32%    |
+| Churn Rate   | 3.2%   | 2.4%   | -0.8pp  |
+| NPS          | 42     | 58     | +16     |
+
+> "The Q3 results reflect the team's disciplined execution across product, growth, and infrastructure." — CEO
+
+## Infrastructure Notes
+
+Database latency was reduced via connection pooling:
+
+`const pool = createPool({ max: 20, idleTimeout: 30000 });`
+
+For more details, see the [full infrastructure report](#).
+
+---
+
+^[1]^ All figures are unaudited. Final numbers will be published in the annual report.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 底部工具栏 -->
+    <div class="toolbar reveal reveal-delay-1">
+      <div class="toolbar-left">
+        <button class="tool-btn primary" id="btnCopy" onclick="copyMarkdown()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span class="label">Copy Markdown</span>
+        </button>
+        <div class="tool-divider"></div>
+        <button class="tool-btn" onclick="downloadFile('md')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="label">.md</span>
+        </button>
+        <button class="tool-btn" onclick="downloadFile('html')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="label">.html</span>
+        </button>
+        <button class="tool-btn" onclick="downloadFile('txt')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="label">.txt</span>
+        </button>
+      </div>
+      <div class="toolbar-right">
+        <button class="tool-btn" onclick="shareLink()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          <span class="label">Share</span>
+        </button>
+        <button class="tool-btn" onclick="location.href='upload.html'">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span class="label">Re-convert</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 复制成功提示 -->
+<div class="toast" id="toast">
+  <div class="check">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+  </div>
+  <span id="toastMsg">Markdown 已复制到剪贴板</span>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <span class="foot-brand-mark">Paper<span class="dot">.</span></span>
+      <span class="foot-brand-tag">to MD</span>
+    </div>
+    <div class="foot-links">
+      <a href="design-d.html">Home</a>
+      <a href="upload.html">Convert</a>
+      <a href="pricing-detail.html">Pricing</a>
+      <a href="design-d.html#faq">FAQ</a>
+    </div>
+    <div class="foot-copy">© 2025 Paper to MD. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+  /* ============================================
+     导航栏滚动效果
+     ============================================ */
+  function updateNav() {
+    const nav = document.getElementById('nav');
+    const progress = document.getElementById('navProgress');
+    const scrollY = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPercent = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+    if (scrollY > 20) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+    if (progress) progress.style.width = scrollPercent + '%';
+  }
+  function toggleNav() {
+    document.getElementById('navToggle').classList.toggle('open');
+  }
+  window.addEventListener('scroll', updateNav, { passive: true });
+  window.addEventListener('load', updateNav);
+
+  /* ============================================
+     滚动 reveal 动画
+     ============================================ */
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => io.observe(el));
+
+  /* ============================================
+     页面加载 —— 左右栏从中线展开
+     ============================================ */
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('preview').classList.add('loaded');
+    }, 200);
+  });
+
+  /* ============================================
+     数字递增动画
+     ============================================ */
+  function animateNumber(el, target, duration = 1200) {
+    const start = 0;
+    const startTime = performance.now();
+    function step(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // easeOutCubic 缓动
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = Math.round(start + (target - start) * eased);
+      el.textContent = value;
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = target;
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  const numEls = document.querySelectorAll('.stat-num');
+  const numIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const target = parseInt(e.target.dataset.target, 10);
+        animateNumber(e.target, target);
+        numIO.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  numEls.forEach(el => numIO.observe(el));
+
+  /* ============================================
+     中间分隔条 —— 可拖动调整左右栏宽度
+     ============================================ */
+  const preview = document.getElementById('preview');
+  const divider = document.getElementById('divider');
+  let isDragging = false;
+  let isVertical = false; // 移动端为竖向拖动
+
+  function checkOrientation() {
+    isVertical = window.innerWidth <= 900;
+  }
+  checkOrientation();
+  window.addEventListener('resize', checkOrientation);
+
+  function startDrag(e) {
+    isDragging = true;
+    document.body.classList.add('dragging');
+    divider.classList.add('dragging');
+    e.preventDefault();
+  }
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    document.body.classList.remove('dragging');
+    divider.classList.remove('dragging');
+  }
+  function doDrag(e) {
+    if (!isDragging) return;
+    const rect = preview.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+    if (!isVertical) {
+      // 横向：调整左右栏宽度比例
+      let offset = clientX - rect.left;
+      const min = rect.width * 0.2;
+      const max = rect.width * 0.8;
+      offset = Math.max(min, Math.min(max, offset));
+      const leftPct = (offset / rect.width) * 100;
+      const rightPct = 100 - leftPct - (6 / rect.width * 100);
+      preview.style.gridTemplateColumns = `${leftPct}% 6px ${rightPct}%`;
+    } else {
+      // 竖向：调整上下栏高度比例
+      let offset = clientY - rect.top;
+      const min = rect.height * 0.2;
+      const max = rect.height * 0.8;
+      offset = Math.max(min, Math.min(max, offset));
+      const topPct = (offset / rect.height) * 100;
+      const bottomPct = 100 - topPct - (6 / rect.height * 100);
+      preview.style.gridTemplateRows = `${topPct}% 6px ${bottomPct}%`;
+    }
+  }
+
+  divider.addEventListener('mousedown', startDrag);
+  divider.addEventListener('touchstart', startDrag, { passive: false });
+  document.addEventListener('mousemove', doDrag);
+  document.addEventListener('touchmove', doDrag, { passive: false });
+  document.addEventListener('mouseup', endDrag);
+  document.addEventListener('touchend', endDrag);
+
+  /* ============================================
+     Tab 切换 —— Markdown / HTML / Plain Text
+     ============================================ */
+  const tabs = document.querySelectorAll('.tab');
+  const viewMd = document.getElementById('view-md');
+  const viewHtml = document.getElementById('view-html');
+  const viewPlain = document.getElementById('view-plain');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const target = tab.dataset.tab;
+      viewMd.style.display = target === 'md' ? 'block' : 'none';
+      viewHtml.style.display = target === 'html' ? 'block' : 'none';
+      viewPlain.style.display = target === 'plain' ? 'block' : 'none';
+    });
+  });
+
+  /* ============================================
+     Toast 提示
+     ============================================ */
+  let toastTimer = null;
+  function showToast(msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    const msgEl = document.getElementById('toastMsg');
+    msgEl.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  /* ============================================
+     复制 Markdown 到剪贴板（带成功动画）
+     ============================================ */
+  async function copyMarkdown() {
+    const btn = document.getElementById('btnCopy');
+    // 获取纯文本视图的内容作为原始 Markdown 源
+    const mdSource = document.getElementById('view-plain').textContent.trim();
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(mdSource);
+      } else {
+        // 回退方案
+        const ta = document.createElement('textarea');
+        ta.value = mdSource;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      // 成功动画：临时切换按钮样式
+      const originalHTML = btn.innerHTML;
+      btn.classList.remove('primary');
+      btn.classList.add('success');
+      btn.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg><span class="label">Copied!</span>';
+      showToast('Markdown 已复制到剪贴板');
+      setTimeout(() => {
+        btn.classList.remove('success');
+        btn.classList.add('primary');
+        btn.innerHTML = originalHTML;
+      }, 1800);
+    } catch (err) {
+      showToast('复制失败，请手动选择文本');
+    }
+  }
+
+  /* ============================================
+     下载功能
+     ============================================ */
+  function downloadFile(type) {
+    let content = '';
+    let filename = 'Q3-Operations-Report';
+    let mime = 'text/plain';
+
+    if (type === 'md') {
+      content = document.getElementById('view-plain').textContent.trim();
+      filename += '.md';
+      mime = 'text/markdown';
+    } else if (type === 'html') {
+      // 生成简单 HTML 包裹
+      const mdHTML = document.getElementById('view-md').innerHTML;
+      content = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Q3 Operations Report</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:760px;margin:40px auto;padding:0 24px;color:#241F1A;line-height:1.7}
+h1{font-size:28px;border-bottom:2px solid #C4BCAD;padding-bottom:6px}
+h2{font-size:20px;margin-top:24px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{border:1px solid #C4BCAD;padding:6px 10px;text-align:left}
+th{background:#1C1916;color:#F5EFE6}
+pre{background:#1C1916;color:#F5EFE6;padding:12px;border-radius:4px;overflow-x:auto}
+code{font-family:'JetBrains Mono',monospace;font-size:13px}
+blockquote{border-left:3px solid #FF5B2E;padding:6px 14px;margin:10px 0;background:rgba(255,91,46,0.06);font-style:italic}
+</style>
+</head>
+<body>
+${mdHTML}
+</body>
+</html>`;
+      filename += '.html';
+      mime = 'text/html';
+    } else if (type === 'txt') {
+      content = document.getElementById('view-plain').textContent.trim();
+      filename += '.txt';
+      mime = 'text/plain';
+    }
+
+    const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`已下载 ${filename}`);
+  }
+
+  /* ============================================
+     分享链接 —— 复制到剪贴板
+     ============================================ */
+  async function shareLink() {
+    const shareUrl = location.href + (location.href.includes('?') ? '&' : '?') + 'share=' + Math.random().toString(36).slice(2, 10);
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast('分享链接已复制到剪贴板');
+    } catch (err) {
+      showToast('分享链接：' + shareUrl);
+    }
+  }
+
+  /* ============================================
+     锚点平滑滚动
+     ============================================ */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function(e) {
+      const href = this.getAttribute('href');
+      if (href === '#') return;
+      const target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

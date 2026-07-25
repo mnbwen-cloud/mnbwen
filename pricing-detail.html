@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — Paper to Markdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============================================
+     CSS 变量 — 与首页 design-d.html 完全一致
+     ============================================ */
+  :root {
+    --ink: #0A0908;
+    --ink-2: #131110;
+    --ink-3: #1C1916;
+    --ink-4: #241F1A;
+    --line: #2A2520;
+    --line-2: #3A332B;
+    --line-3: #4A4138;
+    --ember: #FF5B2E;
+    --ember-2: #FF7A4D;
+    --ember-3: #FF9A6D;
+    --ember-soft: rgba(255,91,46,0.10);
+    --ember-glow: rgba(255,91,46,0.25);
+    --ember-glow-2: rgba(255,91,46,0.40);
+    --paper: #F5EFE6;
+    --paper-2: #E8E1D4;
+    --paper-3: #C4BCAD;
+    --paper-4: #8A8275;
+    --paper-5: #5A5247;
+    --moss: #7BAE6F;
+    --focus-ring: #4D9FFF;
+    --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', 'SF Mono', Monaco, 'Cascadia Code', monospace;
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+    --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+    --sp-9: 96px; --sp-10: 128px;
+    /* 缓动函数与首页一致 */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-fast: 0.2s; --dur: 0.4s; --dur-slow: 0.8s;
+    --bg: var(--ink);
+    --bg-2: var(--ink-2);
+    --bg-3: var(--ink-3);
+    --bg-4: var(--ink-4);
+    --text: var(--paper);
+    --text-2: var(--paper-2);
+    --text-3: var(--paper-3);
+    --text-4: var(--paper-4);
+    --accent: var(--ember);
+    --accent-2: var(--ember-2);
+    --accent-3: var(--ember-3);
+    --accent-soft: var(--ember-soft);
+    --accent-gradient: linear-gradient(135deg, var(--ember), var(--ember-2));
+    --success: var(--moss);
+    --success-soft: rgba(123,174,111,0.12);
+    --warn: #FEBC2E;
+    --warn-soft: rgba(254,188,46,0.12);
+    --info: #4D9FFF;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{font-family:var(--sans);background:var(--ink);color:var(--paper-2);line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;min-height:100vh}
+  /* 环境光呼吸动画 — 与首页一致 */
+  body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 20% 15%,rgba(255,91,46,0.06),transparent 50%),radial-gradient(ellipse 50% 45% at 80% 85%,rgba(255,122,77,0.04),transparent 55%);
+    animation:ambientBreath 14s ease-in-out infinite alternate}
+  @keyframes ambientBreath{0%{background:radial-gradient(ellipse 60% 50% at 20% 15%,rgba(255,91,46,0.06),transparent 50%),radial-gradient(ellipse 50% 45% at 80% 85%,rgba(255,122,77,0.04),transparent 55%)}50%{background:radial-gradient(ellipse 55% 45% at 25% 20%,rgba(255,91,46,0.08),transparent 50%),radial-gradient(ellipse 55% 50% at 75% 80%,rgba(255,122,77,0.06),transparent 55%)}100%{background:radial-gradient(ellipse 58% 48% at 18% 18%,rgba(255,122,77,0.05),transparent 50%),radial-gradient(ellipse 52% 48% at 82% 82%,rgba(255,91,46,0.05),transparent 55%)}}
+  :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:2px}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input{font-family:inherit}
+  ::selection{background:var(--ember);color:var(--ink)}
+  body{animation:pageFade 0.6s var(--ease-out)}
+  @keyframes pageFade{from{opacity:0}to{opacity:1}}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:var(--ink-2)}
+  ::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:4px;transition:background 0.3s var(--ease)}
+  ::-webkit-scrollbar-thumb:hover{background:var(--ember)}
+
+  /* ============================================
+     NAV — 与首页完全相同（active = Pricing）
+     ============================================ */
+  .nav{position:fixed;top:0;left:0;right:0;height:64px;background:rgba(10,9,8,0.72);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border-bottom:1px solid rgba(42,37,32,0.5);z-index:100;display:flex;align-items:center;transition:height 0.4s var(--ease),background 0.4s var(--ease),border-color 0.4s var(--ease),box-shadow 0.4s var(--ease)}
+  .nav.scrolled{height:54px;background:rgba(10,9,8,0.94);border-bottom-color:rgba(58,51,43,0.9);box-shadow:0 8px 40px rgba(0,0,0,0.4)}
+  .nav-progress{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--ember),var(--ember-2));width:0%;transition:width 0.1s linear;z-index:2;border-radius:0 2px 2px 0}
+  .nav-inner{max-width:1080px;margin:0 auto;padding:0 32px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-6)}
+  .brand{display:flex;align-items:baseline;gap:10px;transition:transform 0.4s var(--ease);position:relative;cursor:pointer}
+  .nav.scrolled .brand{transform:scale(0.93)}
+  .brand-mark{font-family:var(--serif);font-size:24px;font-style:italic;font-weight:500;color:var(--paper);letter-spacing:-0.02em;line-height:1;font-variation-settings:'opsz' 144;transition:all 0.3s var(--ease)}
+  .brand:hover .brand-mark{color:var(--ember-2)}
+  .brand-mark .dot{color:var(--ember);transition:all 0.3s var(--ease)}
+  .brand:hover .brand-mark .dot{text-shadow:0 0 10px var(--ember-glow)}
+  .brand-tag{font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.18em;text-transform:uppercase;padding-left:10px;border-left:1px solid var(--line-2);transition:color 0.3s var(--ease)}
+  .brand:hover .brand-tag{color:var(--paper-3)}
+  .nav-links{display:flex;gap:8px;align-items:center}
+  .nav-links a{font-size:14px;color:var(--paper-3);transition:color 0.25s var(--ease);position:relative;padding:6px 12px;border-radius:4px;display:inline-block}
+  .nav-links a:hover{color:var(--paper);background:rgba(255,91,46,0.06)}
+  .nav-links a.active{color:var(--paper);background:rgba(255,91,46,0.08)}
+  .nav-links a::after{content:'';position:absolute;left:12px;right:12px;bottom:2px;height:1px;background:var(--ember);transform:scaleX(0);transform-origin:center;transition:transform 0.3s var(--ease);border-radius:1px}
+  .nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1)}
+  .btn-nav{font-family:var(--mono);font-size:11px;color:var(--ink);background:var(--paper);padding:10px 18px;border-radius:4px;transition:all 0.35s cubic-bezier(0.22,1,0.36,1);letter-spacing:0.12em;text-transform:uppercase;position:relative;overflow:hidden;display:inline-block;font-weight:600}
+  .btn-nav:hover{background:var(--ember);color:var(--paper);box-shadow:0 6px 25px var(--ember-glow),0 0 40px rgba(255,91,46,0.15);transform:translateY(-1px)}
+  .btn-nav:active{transform:translateY(0)}
+  .btn-nav span{position:relative;z-index:1}
+  .nav-toggle{display:none;width:34px;height:34px;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;border-radius:4px;transition:background 0.2s var(--ease);align-items:center}
+  .nav-toggle:hover{background:rgba(255,91,46,0.08)}
+  .nav-toggle span{display:block;height:1.5px;background:var(--paper);transition:all 0.35s var(--ease);transform-origin:center;border-radius:2px}
+  .nav-toggle.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+  .nav-toggle.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+  .nav-toggle.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+  /* ============================================
+     HERO — 定价页简化版
+     ============================================ */
+  .hero{position:relative;min-height:60vh;display:flex;align-items:center;overflow:hidden;padding:120px 0 60px}
+  .hero-inner{max-width:1080px;margin:0 auto;padding:0 32px;text-align:center;width:100%;position:relative;z-index:2}
+  .hero-eyebrow{font-family:var(--mono);font-size:11px;color:var(--ember);letter-spacing:0.22em;text-transform:uppercase;margin-bottom:16px;display:block}
+  .hero h1{font-family:var(--serif);font-size:56px;font-weight:500;line-height:1.05;letter-spacing:-0.03em;margin-bottom:18px;color:var(--paper);font-variation-settings:'opsz' 144}
+  .hero h1 em{font-style:italic;color:var(--ember);font-weight:400}
+  .hero p.lead{font-size:17px;color:var(--paper-3);line-height:1.7;margin:0 auto 32px;max-width:560px}
+  .hero-trust{display:flex;justify-content:center;gap:32px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.06em;text-transform:uppercase}
+  .hero-trust .item{display:flex;align-items:center;gap:8px}
+  .hero-trust .dot{width:6px;height:6px;border-radius:50%;background:var(--moss);box-shadow:0 0 8px var(--success-soft)}
+  /* Hero 装饰粒子 */
+  .hero-particle{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--ember);opacity:0.3;animation:particleFloat 6s ease-in-out infinite;pointer-events:none}
+  .hp-1{top:18%;left:12%;animation-delay:0s}
+  .hp-2{top:62%;left:8%;animation-delay:1s;width:3px;height:3px;opacity:0.2}
+  .hp-3{top:24%;right:14%;animation-delay:2s;width:5px;height:5px;opacity:0.25}
+  .hp-4{bottom:18%;right:10%;animation-delay:3s;opacity:0.2}
+  @keyframes particleFloat{0%,100%{transform:translateY(0) translateX(0);opacity:0.2}50%{transform:translateY(-20px) translateX(10px);opacity:0.5}}
+
+  /* ============================================
+     计费周期切换器 — 月付/年付
+     ============================================ */
+  .billing-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin:-12px auto 56px;max-width:1080px;padding:0 32px;position:relative}
+  .billing-toggle{position:relative;display:inline-flex;background:var(--ink-2);border:1px solid var(--line-2);border-radius:50px;padding:5px;gap:4px}
+  .billing-toggle .slider{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);background:linear-gradient(135deg,var(--ember),var(--ember-2));border-radius:50px;transition:transform 0.5s var(--ease-spring);box-shadow:0 4px 18px var(--ember-glow);z-index:1}
+  .billing-toggle.yearly .slider{transform:translateX(100%)}
+  .billing-toggle button{position:relative;z-index:2;font-family:var(--mono);font-size:11px;color:var(--paper-3);padding:11px 26px;border-radius:50px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;transition:color 0.3s var(--ease)}
+  .billing-toggle button.active{color:var(--paper)}
+  .billing-save{font-family:var(--mono);font-size:10px;color:var(--ember);background:var(--ember-soft);padding:5px 10px;border-radius:12px;border:1px solid rgba(255,91,46,0.25);letter-spacing:0.08em;text-transform:uppercase;animation:savePulse 2.4s ease-in-out infinite}
+  @keyframes savePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,91,46,0.4)}50%{box-shadow:0 0 0 6px rgba(255,91,46,0)}}
+
+  /* ============================================
+     定价卡片 — 与首页风格一致但更详细
+     ============================================ */
+  .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+  .price-card{border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,var(--ink-2),var(--ink));padding:32px 26px;position:relative;transition:all 0.5s cubic-bezier(0.22,1,0.36,1)}
+  .price-card:hover{border-color:var(--line-3);transform:translateY(-8px);box-shadow:0 28px 60px -18px rgba(0,0,0,0.65),0 0 0 1px rgba(255,91,46,0.08)}
+  .price-card.featured{border-color:rgba(255,91,46,0.35);background:linear-gradient(180deg,var(--ink-2),var(--ink-3))}
+  .price-card.featured::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ember),transparent)}
+  .price-card.featured::after{content:'';position:absolute;inset:-1px;border-radius:9px;background:radial-gradient(ellipse at top,rgba(255,91,46,0.08),transparent 50%);pointer-events:none;opacity:0;transition:opacity 0.5s var(--ease)}
+  .price-card.featured:hover::after{opacity:1}
+  /* MOST POPULAR 标签 — 弹跳动画 */
+  .popular-badge{position:absolute;top:-12px;right:22px;font-family:var(--mono);font-size:9px;font-weight:600;padding:5px 12px;border-radius:12px;background:var(--ember);color:var(--ink);letter-spacing:0.1em;text-transform:uppercase;animation:badgeBounce 2.6s var(--ease-spring) infinite;box-shadow:0 4px 16px var(--ember-glow)}
+  @keyframes badgeBounce{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-4px) scale(1.04)}60%{transform:translateY(-1px) scale(0.98)}}
+  .price-name{font-family:var(--serif);font-size:22px;font-weight:500;margin-bottom:4px;color:var(--paper);letter-spacing:-0.01em;font-variation-settings:'opsz' 144}
+  .price-desc{font-size:13px;color:var(--paper-4);margin-bottom:20px;line-height:1.5}
+  /* 价格数值 — 数字滚动动画 */
+  .price-value{display:flex;align-items:baseline;gap:2px;margin-bottom:4px;position:relative;overflow:hidden}
+  .price-symbol{font-family:var(--serif);font-size:22px;color:var(--paper-3)}
+  .price-amount{font-family:var(--serif);font-size:48px;font-weight:600;color:var(--paper);line-height:1;display:inline-block;transition:color 0.3s var(--ease);font-variation-settings:'opsz' 144}
+  .price-amount.flipping{animation:priceFlip 0.45s var(--ease-spring)}
+  @keyframes priceFlip{0%{transform:translateY(0);opacity:1}40%{transform:translateY(-22px);opacity:0}60%{transform:translateY(22px);opacity:0}100%{transform:translateY(0);opacity:1}}
+  .price-period{font-size:12px;color:var(--paper-4);margin-bottom:22px;min-height:18px}
+  .price-period .strike{text-decoration:line-through;color:var(--paper-5);margin-right:6px}
+  .price-period .save{color:var(--moss);font-family:var(--mono);font-size:10px;letter-spacing:0.06em}
+  .price-features{list-style:none;padding:0;margin-bottom:22px}
+  .price-features li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;font-size:13px;color:var(--paper-2);border-bottom:1px solid var(--line);line-height:1.5}
+  .price-features li:last-child{border-bottom:none}
+  .price-features .check{width:16px;height:16px;border-radius:4px;background:var(--success-soft);color:var(--success);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .price-features .check svg{width:10px;height:10px}
+  .price-features .x{width:16px;height:16px;border-radius:4px;background:var(--ink-4);color:var(--paper-5);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .price-features .x svg{width:10px;height:10px}
+  .price-card-foot{padding-top:18px;border-top:1px solid var(--line);position:relative}
+  .price-btn{font-family:var(--mono);font-size:11px;color:var(--paper);border:1px solid var(--line-2);padding:13px 20px;border-radius:4px;transition:all 0.4s cubic-bezier(0.22,1,0.36,1);letter-spacing:0.12em;text-transform:uppercase;display:block;width:100%;text-align:center;position:relative;overflow:hidden;font-weight:600}
+  .price-btn:hover{border-color:var(--ember);color:var(--ember);box-shadow:0 0 16px var(--ember-glow),inset 0 0 16px rgba(255,91,46,0.05)}
+  .price-card.featured .price-btn{background:linear-gradient(135deg,var(--ember),var(--ember-2));border-color:transparent;color:var(--paper);font-weight:600;position:relative;z-index:1;box-shadow:0 4px 20px var(--ember-glow)}
+  .price-card.featured .price-btn:hover{background:transparent;border-color:var(--ember);color:var(--ember);box-shadow:0 0 24px var(--ember-glow),inset 0 0 24px rgba(255,91,46,0.08)}
+  /* 信任标识 */
+  .trust-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line-2);flex-wrap:wrap}
+  .trust-pill{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:8px;color:var(--paper-4);letter-spacing:0.06em;text-transform:uppercase}
+  .trust-pill .dot{width:3px;height:3px;border-radius:50%;background:var(--moss);animation:perkPulse 2s ease-in-out infinite}
+  .trust-pill:nth-child(2) .dot{animation-delay:0.3s}
+  .trust-pill:nth-child(3) .dot{animation-delay:0.6s}
+  @keyframes perkPulse{0%,100%{opacity:0.5}50%{opacity:1;box-shadow:0 0 5px var(--success-soft)}}
+
+  /* ============================================
+     功能对比表
+     ============================================ */
+  .compare-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,var(--ink-2),var(--ink));position:relative}
+  .compare-wrap::-webkit-scrollbar{height:6px}
+  .compare-table{width:100%;border-collapse:collapse;min-width:640px}
+  .compare-table thead th{font-family:var(--mono);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--paper-4);text-align:left;padding:18px 20px;border-bottom:1px solid var(--line-2);background:var(--ink-3);font-weight:500;vertical-align:bottom}
+  .compare-table thead th .plan-name{display:block;font-family:var(--serif);font-size:18px;font-weight:500;color:var(--paper);letter-spacing:-0.01em;text-transform:none;margin-bottom:4px;font-variation-settings:'opsz' 144}
+  .compare-table thead th .plan-price{display:block;font-family:var(--mono);font-size:10px;color:var(--ember);letter-spacing:0.08em}
+  .compare-table thead th.featured-col{background:linear-gradient(180deg,rgba(255,91,46,0.08),var(--ink-3))}
+  .compare-table thead th.featured-col .plan-name{color:var(--paper)}
+  .compare-table tbody td{padding:14px 20px;font-size:13px;color:var(--paper-2);border-bottom:1px solid var(--line);vertical-align:middle}
+  .compare-table tbody tr:last-child td{border-bottom:none}
+  .compare-table tbody tr{transition:background 0.25s var(--ease)}
+  /* 行 hover 高亮 */
+  .compare-table tbody tr:hover{background:rgba(255,91,46,0.04)}
+  .compare-table tbody tr:hover td:first-child{color:var(--paper)}
+  .compare-table td:first-child{font-weight:500;color:var(--paper-3);font-size:13px}
+  .compare-table .feat-cell{text-align:center}
+  .compare-table .ic-yes{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--success-soft);color:var(--success)}
+  .compare-table .ic-yes svg{width:11px;height:11px}
+  .compare-table .ic-no{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--ink-4);color:var(--paper-5)}
+  .compare-table .ic-no svg{width:11px;height:11px}
+  .compare-table .text-cell{font-family:var(--mono);font-size:11px;color:var(--paper-3);letter-spacing:0.04em}
+  /* 分组标题行 */
+  .compare-table .group-row td{background:var(--ink);font-family:var(--mono);font-size:10px;color:var(--ember);letter-spacing:0.18em;text-transform:uppercase;padding:12px 20px;font-weight:600;border-bottom:1px solid var(--line-2);border-top:1px solid var(--line-2)}
+
+  /* ============================================
+     FAQ — 与首页一致 + 扩展
+     ============================================ */
+  .faq-list{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+  .faq-item{border:1px solid var(--line);border-radius:6px;overflow:hidden;transition:border-color var(--dur) var(--ease)}
+  .faq-item:hover{border-color:var(--line-3)}
+  .faq-item.open{border-color:var(--ember)}
+  .faq-question{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;background:var(--ink-2);cursor:pointer;transition:background var(--dur) var(--ease);gap:16px}
+  .faq-item.open .faq-question{background:var(--ink-3)}
+  .faq-question span{font-size:14px;font-weight:500;color:var(--paper);line-height:1.4}
+  .faq-arrow{width:22px;height:22px;border-radius:4px;background:var(--ink-4);display:flex;align-items:center;justify-content:center;color:var(--paper-3);transition:all var(--dur) var(--ease-spring);flex-shrink:0}
+  .faq-item.open .faq-arrow{transform:rotate(180deg);background:var(--ember-soft);color:var(--ember)}
+  .faq-arrow svg{width:12px;height:12px}
+  .faq-answer{padding:0 22px;max-height:0;overflow:hidden;transition:all var(--dur) var(--ease)}
+  .faq-item.open .faq-answer{padding:0 22px 18px;max-height:280px}
+  .faq-answer p{font-size:13px;color:var(--paper-3);line-height:1.75}
+  .faq-answer p+p{margin-top:8px}
+
+  /* ============================================
+     底部 CTA 区
+     ============================================ */
+  .cta{position:relative;padding:80px 0 96px;overflow:hidden}
+  .cta-inner{max-width:760px;margin:0 auto;padding:48px 40px;text-align:center;border:1px solid var(--line-2);border-radius:12px;background:linear-gradient(180deg,var(--ink-2),var(--ink-3));position:relative;overflow:hidden}
+  .cta-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ember),transparent)}
+  .cta-inner::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top,rgba(255,91,46,0.06),transparent 60%);pointer-events:none}
+  .cta h2{font-family:var(--serif);font-size:36px;font-weight:500;line-height:1.1;letter-spacing:-0.02em;margin-bottom:14px;color:var(--paper);position:relative;font-variation-settings:'opsz' 144}
+  .cta h2 em{font-style:italic;color:var(--ember);font-weight:400}
+  .cta p{font-size:15px;color:var(--paper-3);line-height:1.7;margin-bottom:28px;position:relative;max-width:480px;margin-left:auto;margin-right:auto}
+  .cta-row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;position:relative}
+  .btn-primary{font-family:var(--mono);font-size:12px;color:var(--paper);background:var(--ember);padding:14px 28px;border-radius:4px;transition:all 0.35s cubic-bezier(0.22,1,0.36,1);letter-spacing:0.14em;text-transform:uppercase;display:inline-block;font-weight:600;box-shadow:0 4px 20px var(--ember-glow)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--ember-glow-2),0 0 50px rgba(255,91,46,0.2)}
+  .btn-secondary{font-family:var(--mono);font-size:12px;color:var(--paper-2);border:1px solid var(--line-2);padding:14px 24px;border-radius:4px;transition:all 0.35s cubic-bezier(0.22,1,0.36,1);letter-spacing:0.12em;text-transform:uppercase}
+  .btn-secondary:hover{border-color:var(--ember);color:var(--ember);box-shadow:0 0 20px var(--ember-glow),inset 0 0 20px rgba(255,91,46,0.05)}
+
+  /* ============================================
+     SECTION 基础样式
+     ============================================ */
+  section{position:relative;padding:var(--sp-9) 0}
+  .sec-inner{max-width:1080px;margin:0 auto;padding:0 32px}
+  .sec-head{text-align:center;margin-bottom:56px}
+  .sec-eyebrow{font-family:var(--mono);font-size:11px;color:var(--ember);letter-spacing:0.22em;text-transform:uppercase;margin-bottom:12px;display:block}
+  .sec-title{font-family:var(--serif);font-size:40px;font-weight:500;letter-spacing:-0.02em;margin-bottom:12px;color:var(--paper);line-height:1.1;font-variation-settings:'opsz' 144}
+  .sec-title em{font-style:italic;color:var(--ember);font-weight:400}
+  .sec-sub{font-size:16px;color:var(--paper-3);max-width:560px;margin:0 auto;line-height:1.7}
+
+  /* ============================================
+     FOOTER — 与首页一致
+     ============================================ */
+  footer{border-top:1px solid var(--line);padding:40px 0 32px;margin-top:40px}
+  .foot-inner{max-width:1080px;margin:0 auto;padding:0 32px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .foot-brand{display:flex;align-items:baseline;gap:8px}
+  .foot-brand-mark{font-family:var(--serif);font-size:20px;font-style:italic;font-weight:500;color:var(--paper)}
+  .foot-brand-mark .dot{color:var(--ember)}
+  .foot-brand-tag{font-family:var(--mono);font-size:9px;color:var(--paper-4);letter-spacing:0.16em;text-transform:uppercase;padding-left:8px;border-left:1px solid var(--line-2)}
+  .foot-links{display:flex;gap:20px;align-items:center}
+  .foot-links a{font-size:12px;color:var(--paper-4);transition:color 0.3s var(--ease)}
+  .foot-links a:hover{color:var(--ember)}
+  .foot-copy{font-family:var(--mono);font-size:10px;color:var(--paper-5);letter-spacing:0.04em}
+
+  /* ============================================
+     滚动 reveal 动画
+     ============================================ */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s var(--ease-out),transform 0.7s var(--ease-out)}
+  .reveal.in{opacity:1;transform:translateY(0)}
+  .reveal-delay-1{transition-delay:0.1s}
+  .reveal-delay-2{transition-delay:0.2s}
+  .reveal-delay-3{transition-delay:0.3s}
+
+  /* ============================================
+     响应式
+     ============================================ */
+  @media(max-width:900px){
+    .hero h1{font-size:44px}
+    .pricing-grid{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+    .sec-title{font-size:32px}
+    .cta h2{font-size:30px}
+    .cta-inner{padding:40px 24px}
+  }
+  @media(max-width:640px){
+    .nav-links{display:none}
+    .nav-toggle{display:flex}
+    .btn-nav{display:none}
+    .brand-tag{display:none}
+    .hero h1{font-size:34px}
+    .sec-title{font-size:26px}
+    .billing-toggle button{padding:10px 18px;font-size:10px}
+    .foot-inner{flex-direction:column;text-align:center}
+    .hero-trust{gap:18px}
+    .cta-row{flex-direction:column}
+    .btn-primary,.btn-secondary{width:100%;max-width:280px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 导航栏 — Pricing 为 active -->
+<nav class="nav" id="nav">
+  <div class="nav-progress" id="navProgress"></div>
+  <div class="nav-inner">
+    <div class="brand" onclick="scrollToTop()">
+      <span class="brand-mark">Paper<span class="dot">.</span></span>
+      <span class="brand-tag">to MD</span>
+    </div>
+    <div class="nav-links">
+      <a href="design-d.html">Home</a>
+      <a href="upload.html">Upload</a>
+      <a href="pricing-detail.html" class="active">Pricing</a>
+      <a href="design-d.html#faq">FAQ</a>
+    </div>
+    <a href="upload.html" class="btn-nav"><span>Start Free</span></a>
+    <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-particle hp-1"></div>
+  <div class="hero-particle hp-2"></div>
+  <div class="hero-particle hp-3"></div>
+  <div class="hero-particle hp-4"></div>
+  <div class="hero-inner">
+    <span class="hero-eyebrow reveal">Pricing</span>
+    <h1 class="reveal reveal-delay-1">Simple, <em>transparent</em><br>pricing.</h1>
+    <p class="lead reveal reveal-delay-2">Start free, upgrade when you need more. No hidden fees, no contracts, no surprises — just clean Markdown, billed honestly.</p>
+    <div class="hero-trust reveal reveal-delay-3">
+      <div class="item"><span class="dot"></span> 30-day money-back</div>
+      <div class="item"><span class="dot"></span> Cancel anytime</div>
+      <div class="item"><span class="dot"></span> No credit card to start</div>
+    </div>
+  </div>
+</section>
+
+<!-- 月付/年付切换 + 定价卡片 -->
+<section id="plans" style="padding-top:0">
+  <div class="sec-inner">
+
+    <!-- 切换器 -->
+    <div class="billing-wrap reveal">
+      <div class="billing-toggle" id="billingToggle">
+        <div class="slider"></div>
+        <button class="active" data-cycle="monthly" onclick="setBilling('monthly')">Monthly</button>
+        <button data-cycle="yearly" onclick="setBilling('yearly')">Yearly</button>
+      </div>
+      <div class="billing-save">Save 20% with annual billing</div>
+    </div>
+
+    <!-- 三档卡片 -->
+    <div class="pricing-grid">
+
+      <!-- Free -->
+      <div class="price-card reveal">
+        <div class="price-name">Free</div>
+        <div class="price-desc">Try it once, see the quality.</div>
+        <div class="price-value">
+          <span class="price-symbol">$</span>
+          <span class="price-amount" data-monthly="0" data-yearly="0">0</span>
+        </div>
+        <div class="price-period" data-period-text>&nbsp;</div>
+        <ul class="price-features">
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> 1 conversion, 1 time only</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Full Markdown output</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Table &amp; code extraction</li>
+          <li><span class="x"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span> Batch processing</li>
+          <li><span class="x"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span> API access</li>
+          <li><span class="x"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span> Priority support</li>
+        </ul>
+        <div class="price-card-foot">
+          <a href="upload.html" class="price-btn">Try it free</a>
+        </div>
+      </div>
+
+      <!-- Pro — featured -->
+      <div class="price-card featured reveal reveal-delay-1">
+        <div class="popular-badge">Most Popular</div>
+        <div class="price-name">Pro</div>
+        <div class="price-desc">For individuals and small teams.</div>
+        <div class="price-value">
+          <span class="price-symbol">$</span>
+          <span class="price-amount" data-monthly="9" data-yearly="7">9</span>
+        </div>
+        <div class="price-period" data-period-text>per month · 500 pages</div>
+        <ul class="price-features">
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> 500 pages / month</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> All 52 languages</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Batch upload &amp; ZIP export</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Priority processing</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> LaTeX math formulas</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Email support</li>
+        </ul>
+        <div class="price-card-foot">
+          <a href="upload.html" class="price-btn">Get Pro</a>
+          <div class="trust-row">
+            <div class="trust-pill"><span class="dot"></span> 30-day guarantee</div>
+            <div class="trust-pill"><span class="dot"></span> Cancel anytime</div>
+            <div class="trust-pill"><span class="dot"></span> No setup fee</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- API -->
+      <div class="price-card reveal reveal-delay-2">
+        <div class="price-name">API</div>
+        <div class="price-desc">For developers building integrations.</div>
+        <div class="price-value">
+          <span class="price-symbol">$</span>
+          <span class="price-amount" data-monthly="29" data-yearly="23">29</span>
+        </div>
+        <div class="price-period" data-period-text>per month · 2000 pages</div>
+        <ul class="price-features">
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> 2000 pages / month</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> REST API access</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Webhook callbacks</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Async batch processing</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Dedicated rate limits</li>
+          <li><span class="check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span> Developer docs &amp; SDKs</li>
+        </ul>
+        <div class="price-card-foot">
+          <a href="upload.html" class="price-btn">Start API trial</a>
+          <div class="trust-row">
+            <div class="trust-pill"><span class="dot"></span> 7-day free trial</div>
+            <div class="trust-pill"><span class="dot"></span> Cancel anytime</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 功能对比表 -->
+<section id="compare">
+  <div class="sec-inner">
+    <div class="sec-head reveal">
+      <span class="sec-eyebrow">Compare plans</span>
+      <h2 class="sec-title">Every feature, <em>side by side.</em></h2>
+      <p class="sec-sub">A detailed breakdown of what's included in each plan.</p>
+    </div>
+
+    <div class="compare-wrap reveal">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th><span class="plan-name">Free</span><span class="plan-price">$0</span></th>
+            <th class="featured-col"><span class="plan-name">Pro</span><span class="plan-price">$9 / mo</span></th>
+            <th><span class="plan-name">API</span><span class="plan-price">$29 / mo</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- 转换能力分组 -->
+          <tr class="group-row"><td colspan="4">Conversion</td></tr>
+          <tr>
+            <td>Monthly page limit</td>
+            <td class="text-cell">1 page</td>
+            <td class="text-cell">500 pages</td>
+            <td class="text-cell">2000 pages</td>
+          </tr>
+          <tr>
+            <td>Single file conversion</td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>Batch upload &amp; ZIP export</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>Async processing</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+
+          <!-- 输出质量分组 -->
+          <tr class="group-row"><td colspan="4">Output Quality</td></tr>
+          <tr>
+            <td>Full Markdown output</td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>Table extraction</td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>Code block extraction</td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>LaTeX math formulas</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>Footnote &amp; reference linking</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+
+          <!-- 语言与格式分组 -->
+          <tr class="group-row"><td colspan="4">Languages &amp; Formats</td></tr>
+          <tr>
+            <td>Supported languages</td>
+            <td class="text-cell">3 languages</td>
+            <td class="text-cell">52 languages</td>
+            <td class="text-cell">52 languages</td>
+          </tr>
+          <tr>
+            <td>PDF, PNG, JPG, WebP, TIFF</td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>Multi-page PDF &amp; TIFF</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+
+          <!-- 开发者能力分组 -->
+          <tr class="group-row"><td colspan="4">Developer</td></tr>
+          <tr>
+            <td>REST API access</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>Webhook callbacks</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>Official SDKs (JS, Python, Go)</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>Dedicated rate limits</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+
+          <!-- 支持与服务分组 -->
+          <tr class="group-row"><td colspan="4">Support</td></tr>
+          <tr>
+            <td>Processing priority</td>
+            <td class="text-cell">Standard</td>
+            <td class="text-cell">Priority</td>
+            <td class="text-cell">Highest</td>
+          </tr>
+          <tr>
+            <td>Email support</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>Developer documentation</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+          <tr>
+            <td>30-day money-back guarantee</td>
+            <td class="feat-cell"><span class="ic-no"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+            <td class="feat-cell"><span class="ic-yes"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="padding-bottom:64px">
+  <div class="sec-inner">
+    <div class="sec-head reveal">
+      <span class="sec-eyebrow">FAQ</span>
+      <h2 class="sec-title">Pricing questions, <em>answered.</em></h2>
+      <p class="sec-sub">Everything you need to know about plans, billing, and refunds.</p>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span>What is your refund policy?</span>
+          <div class="faq-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></div>
+        </div>
+        <div class="faq-answer">
+          <p>We offer a 30-day money-back guarantee on all paid plans. If you're not satisfied with the conversion quality or service within 30 days of your purchase, contact our support team and we'll issue a full refund — no questions asked.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span>Can I upgrade or downgrade my plan anytime?</span>
+          <div class="faq-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></div>
+        </div>
+        <div class="faq-answer">
+          <p>Yes. You can change plans at any time from your account dashboard. Upgrades take effect immediately and we prorate the difference. Downgrades take effect at the end of your current billing cycle, so you keep the higher tier's limits until then.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span>Do you offer team or volume discounts?</span>
+          <div class="faq-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></div>
+        </div>
+        <div class="faq-answer">
+          <p>Yes. For teams of 5+ seats or monthly volumes exceeding 10,000 pages, we offer custom pricing with significant discounts. Reach out to <code style="font-family:var(--mono);color:var(--ember);font-size:12px">sales@papertomd.com</code> with your expected usage and we'll prepare a tailored quote within 24 hours.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span>What happens if I exceed my monthly page limit?</span>
+          <div class="faq-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></div>
+        </div>
+        <div class="faq-answer">
+          <p>You won't be charged surprise overage fees. When you hit your limit, we'll notify you and offer two options: wait until the next billing cycle for your quota to reset, or purchase a one-time page add-on pack. API plan users can also enable auto-scaling, which bills overage at $0.012 per page.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span>How does the annual billing discount work?</span>
+          <div class="faq-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></div>
+        </div>
+        <div class="faq-answer">
+          <p>Switch to yearly billing and save 20% on every paid plan. You pay the annual amount upfront and your account is billed once every 12 months instead of monthly. The discount applies for as long as you stay on annual billing — switch back anytime and you'll revert to monthly pricing at the next cycle.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span>Can I cancel my subscription at any time?</span>
+          <div class="faq-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></div>
+        </div>
+        <div class="faq-answer">
+          <p>Absolutely. Cancel with one click from your account settings — no email or phone call required. You'll keep full access to your plan until the end of your current billing period, after which your account reverts to the Free tier.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span>Do unused pages roll over to the next month?</span>
+          <div class="faq-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></div>
+        </div>
+        <div class="faq-answer">
+          <p>Page quotas reset at the start of each billing cycle and do not roll over. This keeps pricing predictable for everyone. If you regularly need more pages, consider upgrading to a higher tier or purchasing add-on packs — both can be managed from your dashboard.</p>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span>Which payment methods do you accept?</span>
+          <div class="faq-arrow"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></div>
+        </div>
+        <div class="faq-answer">
+          <p>We accept all major credit and debit cards (Visa, Mastercard, American Express, Discover), as well as PayPal. Annual plans over $500 can also be paid via bank transfer or invoice — contact sales to arrange this.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 底部 CTA -->
+<section class="cta">
+  <div class="sec-inner">
+    <div class="cta-inner reveal">
+      <h2>Ready to <em>start converting?</em></h2>
+      <p>Begin with a free conversion — no signup required. Upgrade to Pro or API whenever you need more power.</p>
+      <div class="cta-row">
+        <a href="upload.html" class="btn-primary">Start Free</a>
+        <a href="design-d.html" class="btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER — 与首页一致 -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <span class="foot-brand-mark">Paper<span class="dot">.</span></span>
+      <span class="foot-brand-tag">to MD</span>
+    </div>
+    <div class="foot-links">
+      <a href="design-d.html">Home</a>
+      <a href="upload.html">Convert</a>
+      <a href="pricing-detail.html">Pricing</a>
+      <a href="design-d.html#faq">FAQ</a>
+    </div>
+    <div class="foot-copy">© 2025 Paper to MD. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+  // ============================================
+  // 导航栏：滚动状态 + 进度条
+  // ============================================
+  function updateNav() {
+    const nav = document.getElementById('nav');
+    const progress = document.getElementById('navProgress');
+    const scrollY = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPercent = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+    if (scrollY > 20) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+    if (progress) progress.style.width = scrollPercent + '%';
+  }
+  function toggleNav() {
+    document.getElementById('navToggle').classList.toggle('open');
+  }
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.addEventListener('scroll', updateNav, { passive: true });
+  window.addEventListener('load', updateNav);
+
+  // ============================================
+  // 月付/年付切换 + 价格滚动动画
+  // ============================================
+  let currentCycle = 'monthly';
+
+  function setBilling(cycle) {
+    if (cycle === currentCycle) return;
+    currentCycle = cycle;
+
+    const toggle = document.getElementById('billingToggle');
+    // 更新切换器滑块位置
+    toggle.classList.toggle('yearly', cycle === 'yearly');
+    // 更新按钮 active 状态
+    toggle.querySelectorAll('button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.cycle === cycle);
+    });
+
+    // 价格数字滚动动画
+    document.querySelectorAll('.price-amount').forEach(el => {
+      const target = parseInt(el.dataset[cycle] || '0', 10);
+      const current = parseInt(el.textContent, 10) || 0;
+      // 触发翻转动画
+      el.classList.remove('flipping');
+      // 强制重排以重启动画
+      void el.offsetWidth;
+      el.classList.add('flipping');
+      // 在动画中点切换数字
+      setTimeout(() => {
+        animateNumber(el, current, target, 300);
+      }, 180);
+    });
+
+    // 更新周期文本（年付显示折扣）
+    document.querySelectorAll('[data-period-text]').forEach(el => {
+      const monthlyText = el.dataset.monthlyText || el.textContent.trim();
+      // 缓存月付原文
+      if (!el.dataset.monthlyText) el.dataset.monthlyText = monthlyText;
+      if (cycle === 'yearly') {
+        const original = el.dataset.monthlyText;
+        // 提取原价格数字（如 9、29）
+        const monthlyMatch = original.match(/\$(\d+)/);
+        if (monthlyMatch && el.closest('.price-card') && !el.closest('.price-card').classList.contains('featured')) {
+          // Free / API 等卡片：在文本中追加年付说明
+          el.innerHTML = original + ' · <span class="save">billed yearly</span>';
+        } else if (monthlyMatch) {
+          // featured 卡片
+          el.innerHTML = original + ' · <span class="save">billed yearly</span>';
+        } else {
+          // Free 卡片（无价格文本）
+          el.innerHTML = '<span class="save">always free</span>';
+        }
+      } else {
+        el.textContent = el.dataset.monthlyText;
+      }
+    });
+  }
+
+  // 数字滚动动画
+  function animateNumber(el, from, to, duration) {
+    const start = performance.now();
+    const diff = to - from;
+    function step(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      // ease-out 缓动
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = Math.round(from + diff * eased);
+      el.textContent = value;
+      if (progress < 1) requestAnimationFrame(step);
+      else el.textContent = to;
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ============================================
+  // FAQ 手风琴
+  // ============================================
+  function toggleFaq(el) {
+    const item = el.closest('.faq-item');
+    // 单开模式：关闭其他
+    document.querySelectorAll('.faq-item.open').forEach(other => {
+      if (other !== item) other.classList.remove('open');
+    });
+    item.classList.toggle('open');
+  }
+
+  // ============================================
+  // 滚动 reveal 动画
+  // ============================================
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => io.observe(el));
+
+  // ============================================
+  // 锚点平滑滚动
+  // ============================================
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function(e) {
+      const href = this.getAttribute('href');
+      if (href === '#' || href.length < 2) return;
+      const target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

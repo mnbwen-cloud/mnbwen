@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API 文档 — Paper to Markdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===== 设计令牌（与首页 design-d.html 完全一致）===== */
+  :root {
+    --ink: #0A0908; --ink-2: #131110; --ink-3: #1C1916; --ink-4: #241F1A;
+    --line: #2A2520; --line-2: #3A332B; --line-3: #4A4138;
+    --ember: #FF5B2E; --ember-2: #FF7A4D; --ember-3: #FF9A6D;
+    --ember-soft: rgba(255,91,46,0.10); --ember-glow: rgba(255,91,46,0.25); --ember-glow-2: rgba(255,91,46,0.40);
+    --paper: #F5EFE6; --paper-2: #E8E1D4; --paper-3: #C4BCAD; --paper-4: #8A8275; --paper-5: #5A5247;
+    --moss: #7BAE6F; --focus-ring: #4D9FFF;
+    --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', 'SF Mono', Monaco, 'Cascadia Code', monospace;
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+    --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+    --sp-9: 96px; --sp-10: 128px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-fast: 0.2s; --dur: 0.4s; --dur-slow: 0.8s;
+    --warn: #FEBC2E; --warn-soft: rgba(254,188,46,0.12);
+    --info: #4D9FFF;
+    --success: var(--moss); --success-soft: rgba(123,174,111,0.12);
+    /* 代码块专属色板 */
+    --code-bg: #0E0C0B;
+    --code-key: #FF7A4D;
+    --code-str: #7BAE6F;
+    --code-num: #FEBC2E;
+    --code-bool: #4D9FFF;
+    --code-null: #8A8275;
+    --code-punc: #5A5247;
+    --code-comment: #5A5247;
+    --code-text: #E8E1D4;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{font-family:var(--sans);background:var(--ink);color:var(--paper-2);line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;min-height:100vh}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 20% 15%,rgba(255,91,46,0.06),transparent 50%),radial-gradient(ellipse 50% 45% at 80% 85%,rgba(255,122,77,0.04),transparent 55%);
+    animation:ambientBreath 14s ease-in-out infinite alternate}
+  @keyframes ambientBreath{0%{background:radial-gradient(ellipse 60% 50% at 20% 15%,rgba(255,91,46,0.06),transparent 50%),radial-gradient(ellipse 50% 45% at 80% 85%,rgba(255,122,77,0.04),transparent 55%)}50%{background:radial-gradient(ellipse 55% 45% at 25% 20%,rgba(255,91,46,0.08),transparent 50%),radial-gradient(ellipse 55% 50% at 75% 80%,rgba(255,122,77,0.06),transparent 55%)}100%{background:radial-gradient(ellipse 58% 48% at 18% 18%,rgba(255,122,77,0.05),transparent 50%),radial-gradient(ellipse 52% 48% at 82% 82%,rgba(255,91,46,0.05),transparent 55%)}}
+  :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:2px}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  ::selection{background:var(--ember);color:var(--ink)}
+  body{animation:pageFade 0.6s var(--ease-out)}
+  @keyframes pageFade{from{opacity:0}to{opacity:1}}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:var(--ink-2)}
+  ::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:4px;transition:background 0.3s var(--ease)}
+  ::-webkit-scrollbar-thumb:hover{background:var(--ember)}
+
+  /* ===== 顶部导航栏（与首页一致）===== */
+  .nav{position:fixed;top:0;left:0;right:0;height:64px;background:rgba(10,9,8,0.72);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border-bottom:1px solid rgba(42,37,32,0.5);z-index:100;display:flex;align-items:center;transition:height 0.4s var(--ease),background 0.4s var(--ease),border-color 0.4s var(--ease),box-shadow 0.4s var(--ease)}
+  .nav.scrolled{height:54px;background:rgba(10,9,8,0.94);border-bottom-color:rgba(58,51,43,0.9);box-shadow:0 8px 40px rgba(0,0,0,0.4)}
+  .nav-progress{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--ember),var(--ember-2));width:0%;transition:width 0.1s linear;z-index:2;border-radius:0 2px 2px 0}
+  .nav-inner{max-width:1480px;margin:0 auto;padding:0 32px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-6)}
+  .brand{display:flex;align-items:baseline;gap:10px;transition:transform 0.4s var(--ease);position:relative;cursor:pointer}
+  .nav.scrolled .brand{transform:scale(0.93)}
+  .brand-mark{font-family:var(--serif);font-size:24px;font-style:italic;font-weight:500;color:var(--paper);letter-spacing:-0.02em;line-height:1;font-variation-settings:'opsz' 144;transition:all 0.3s var(--ease)}
+  .brand:hover .brand-mark{color:var(--ember-2)}
+  .brand-mark .dot{color:var(--ember);transition:all 0.3s var(--ease)}
+  .brand:hover .brand-mark .dot{text-shadow:0 0 10px var(--ember-glow)}
+  .brand-tag{font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.18em;text-transform:uppercase;padding-left:10px;border-left:1px solid var(--line-2);transition:color 0.3s var(--ease)}
+  .brand:hover .brand-tag{color:var(--paper-3)}
+  .nav-links{display:flex;gap:8px;align-items:center}
+  .nav-links a{font-size:14px;color:var(--paper-3);transition:color 0.25s var(--ease);position:relative;padding:6px 12px;border-radius:4px;display:inline-block}
+  .nav-links a:hover{color:var(--paper);background:rgba(255,91,46,0.06)}
+  .nav-links a.active{color:var(--paper);background:rgba(255,91,46,0.08)}
+  .nav-links a::after{content:'';position:absolute;left:12px;right:12px;bottom:2px;height:1px;background:var(--ember);transform:scaleX(0);transform-origin:center;transition:transform 0.3s var(--ease);border-radius:1px}
+  .nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1)}
+  .btn-nav{font-family:var(--mono);font-size:11px;color:var(--ink);background:var(--paper);padding:10px 18px;border-radius:4px;transition:all 0.35s cubic-bezier(0.22,1,0.36,1);letter-spacing:0.12em;text-transform:uppercase;position:relative;overflow:hidden;display:inline-block;font-weight:600}
+  .btn-nav:hover{background:var(--ember);color:var(--paper);box-shadow:0 6px 25px var(--ember-glow),0 0 40px rgba(255,91,46,0.15);transform:translateY(-1px)}
+  .btn-nav:active{transform:translateY(0)}
+  .btn-nav span{position:relative;z-index:1}
+  .nav-toggle{display:none;width:34px;height:34px;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;border-radius:4px;transition:background 0.2s var(--ease);align-items:center}
+  .nav-toggle:hover{background:rgba(255,91,46,0.08)}
+  .nav-toggle span{display:block;height:1.5px;background:var(--paper);transition:all 0.35s var(--ease);transform-origin:center;border-radius:2px}
+  .nav-toggle.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+  .nav-toggle.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+  .nav-toggle.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+  /* ===== 文档布局：侧边栏 + 主内容 + 右侧目录 ===== */
+  .doc-layout{display:grid;grid-template-columns:280px minmax(0,1fr) 240px;gap:0;max-width:1480px;margin:0 auto;padding:96px 32px 0;position:relative;z-index:1}
+  .doc-layout > *{min-width:0}
+
+  /* 左侧侧边栏 */
+  .sidebar{position:sticky;top:96px;align-self:start;height:calc(100vh - 120px);overflow-y:auto;padding-right:20px;padding-bottom:40px}
+  .sidebar::-webkit-scrollbar{width:6px}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--line)}
+  .side-label{font-family:var(--mono);font-size:9px;color:var(--paper-5);letter-spacing:0.22em;text-transform:uppercase;margin:18px 0 8px;padding-left:14px}
+  .side-label:first-child{margin-top:0}
+  .side-nav{display:flex;flex-direction:column;gap:1px}
+  .side-link{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:13px;color:var(--paper-3);border-radius:5px;transition:all 0.25s var(--ease);position:relative;border-left:2px solid transparent;line-height:1.4}
+  .side-link:hover{color:var(--paper);background:rgba(255,91,46,0.05)}
+  .side-link.active{color:var(--paper);background:rgba(255,91,46,0.08);border-left-color:var(--ember);font-weight:500}
+  .side-link.active::after{content:'';position:absolute;right:10px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(--ember);box-shadow:0 0 8px var(--ember-glow)}
+  .side-link .ic{width:14px;height:14px;flex-shrink:0;opacity:0.6}
+  .side-link.active .ic{opacity:1;color:var(--ember)}
+  .side-sub{padding-left:30px;font-size:12px;color:var(--paper-4);padding-top:5px;padding-bottom:5px}
+  .side-sub:hover{color:var(--paper-2);background:rgba(255,91,46,0.03)}
+  .side-sub.active{color:var(--ember-2);background:rgba(255,91,46,0.06);border-left-color:var(--ember-2)}
+
+  /* 右侧目录（当前章节锚点） */
+  .toc{position:sticky;top:96px;align-self:start;height:calc(100vh - 120px);overflow-y:auto;padding-left:20px;padding-bottom:40px;border-left:1px solid var(--line)}
+  .toc::-webkit-scrollbar{width:6px}
+  .toc::-webkit-scrollbar-thumb{background:var(--line)}
+  .toc-label{font-family:var(--mono);font-size:9px;color:var(--paper-5);letter-spacing:0.22em;text-transform:uppercase;margin:18px 0 12px;display:flex;align-items:center;gap:6px}
+  .toc-label::before{content:'';width:14px;height:1px;background:var(--ember)}
+  .toc-list{display:flex;flex-direction:column;gap:2px}
+  .toc-link{font-size:12px;color:var(--paper-4);padding:5px 10px;border-radius:4px;transition:all 0.25s var(--ease);line-height:1.4;border-left:2px solid transparent;margin-left:-2px;cursor:pointer;display:block}
+  .toc-link:hover{color:var(--paper-2);background:rgba(255,91,46,0.04)}
+  .toc-link.active{color:var(--ember);border-left-color:var(--ember);background:rgba(255,91,46,0.06);font-weight:500}
+  .toc-link.lvl-3{padding-left:22px;font-size:11px}
+
+  /* 主内容区 */
+  .main{padding:0 32px 80px;min-width:0}
+  .doc-section{padding:8px 0 56px;border-bottom:1px solid var(--line);scroll-margin-top:90px}
+  .doc-section:last-child{border-bottom:none}
+  .sec-eyebrow{font-family:var(--mono);font-size:11px;color:var(--ember);letter-spacing:0.22em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .sec-eyebrow .num{color:var(--paper-5);font-weight:500}
+  .doc-h1{font-family:var(--serif);font-size:36px;font-weight:500;letter-spacing:-0.02em;color:var(--paper);line-height:1.1;margin-bottom:14px;font-variation-settings:'opsz' 144}
+  .doc-h1 em{font-style:italic;color:var(--ember);font-weight:400}
+  .doc-h2{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:-0.015em;color:var(--paper);line-height:1.2;margin:36px 0 14px;scroll-margin-top:90px;font-variation-settings:'opsz' 144}
+  .doc-h2 .hash{color:var(--paper-5);font-weight:400;margin-right:8px;font-size:0.7em;transition:color 0.25s var(--ease)}
+  .doc-h2:hover .hash{color:var(--ember)}
+  .doc-h3{font-family:var(--serif);font-size:18px;font-weight:500;color:var(--paper);margin:26px 0 10px;scroll-margin-top:90px}
+  .doc-p{font-size:14.5px;color:var(--paper-2);line-height:1.75;margin-bottom:14px}
+  .doc-p strong{color:var(--paper);font-weight:600}
+  .doc-p code,.doc-li code,.doc-td code{font-family:var(--mono);font-size:0.88em;background:var(--ink-3);color:var(--ember-2);padding:2px 6px;border-radius:3px;border:1px solid var(--line)}
+  .doc-ul{list-style:none;padding-left:0;margin:0 0 16px;display:flex;flex-direction:column;gap:6px}
+  .doc-li{font-size:14px;color:var(--paper-2);line-height:1.7;padding-left:20px;position:relative}
+  .doc-li::before{content:'';position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%;background:var(--ember);opacity:0.7}
+  .doc-li.muted::before{background:var(--paper-5);opacity:0.5}
+
+  /* 提示框 */
+  .callout{border:1px solid var(--line-2);border-radius:6px;padding:14px 16px 14px 44px;margin:18px 0;position:relative;background:var(--ink-2);font-size:13.5px;color:var(--paper-2);line-height:1.65}
+  .callout::before{content:'';position:absolute;left:14px;top:14px;width:18px;height:18px;border-radius:4px;display:grid;place-items:center}
+  .callout .ct-title{font-family:var(--mono);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:4px;display:block;font-weight:600}
+  .callout.info{border-left:3px solid var(--info)}
+  .callout.info::before{content:'i';font-family:var(--serif);font-style:italic;font-weight:600;color:var(--info);background:rgba(77,159,255,0.12);font-size:12px}
+  .callout.warn{border-left:3px solid var(--warn);background:rgba(254,188,46,0.05)}
+  .callout.warn::before{content:'!';font-family:var(--serif);font-weight:700;color:var(--warn);background:var(--warn-soft);font-size:13px}
+  .callout.warn .ct-title{color:var(--warn)}
+  .callout.info .ct-title{color:var(--info)}
+  .callout.tip{border-left:3px solid var(--moss);background:rgba(123,174,111,0.05)}
+  .callout.tip::before{content:'✓';color:var(--moss);background:var(--success-soft);font-size:11px}
+  .callout.tip .ct-title{color:var(--moss)}
+
+  /* 端点卡片 */
+  .endpoint{border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,var(--ink-2),var(--ink));overflow:hidden;margin:20px 0;transition:border-color 0.4s var(--ease)}
+  .endpoint:hover{border-color:var(--line-3)}
+  .endpoint-head{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--ink-3);flex-wrap:wrap}
+  .method{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:0.1em;padding:5px 10px;border-radius:4px;text-transform:uppercase}
+  .method.post{background:rgba(123,174,111,0.15);color:var(--moss);border:1px solid rgba(123,174,111,0.3)}
+  .method.get{background:rgba(77,159,255,0.12);color:var(--info);border:1px solid rgba(77,159,255,0.3)}
+  .method.delete{background:rgba(255,91,46,0.12);color:var(--ember-2);border:1px solid rgba(255,91,46,0.3)}
+  .method.put{background:rgba(254,188,46,0.12);color:var(--warn);border:1px solid rgba(254,188,46,0.3)}
+  .ep-path{font-family:var(--mono);font-size:13.5px;color:var(--paper);font-weight:500;flex:1;min-width:0}
+  .ep-path .param{color:var(--ember-2)}
+  .ep-desc{font-size:12px;color:var(--paper-4);font-family:var(--mono)}
+  .endpoint-body{padding:18px}
+
+  /* 参数表格 */
+  .param-table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .param-table th{background:var(--ink-3);color:var(--paper-3);font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line-2)}
+  .param-table td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--paper-2);vertical-align:top;line-height:1.5}
+  .param-table tr:last-child td{border-bottom:none}
+  .param-table tr:hover td{background:rgba(255,91,46,0.03)}
+  .param-table .pname{font-family:var(--mono);color:var(--ember-2);font-size:12.5px;font-weight:500}
+  .param-table .ptype{font-family:var(--mono);color:var(--paper-4);font-size:11.5px}
+  .param-table .preq{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:3px;letter-spacing:0.06em;text-transform:uppercase;font-weight:600;display:inline-block}
+  .param-table .preq.yes{background:rgba(255,91,46,0.14);color:var(--ember-2)}
+  .param-table .preq.no{background:var(--ink-4);color:var(--paper-5)}
+
+  /* 通用表格（速率限制、错误码） */
+  .doc-table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .doc-table th{background:linear-gradient(180deg,var(--ink-3),var(--ink-2));color:var(--paper);font-family:var(--serif);font-size:13px;font-weight:500;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line-2);letter-spacing:-0.005em}
+  .doc-table td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--paper-2);vertical-align:top;line-height:1.55}
+  .doc-table tr:last-child td{border-bottom:none}
+  .doc-table tr:hover td{background:rgba(255,91,46,0.03)}
+  .doc-table .mono{font-family:var(--mono);font-size:12px}
+  .badge-pill{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;font-weight:600;padding:3px 9px;border-radius:12px;letter-spacing:0.06em;text-transform:uppercase}
+  .badge-pill.ok{background:var(--success-soft);color:var(--moss)}
+  .badge-pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .badge-pill.err{background:rgba(255,91,46,0.12);color:var(--ember-2)}
+
+  /* ===== 代码块（深色主题，多语言 Tab）===== */
+  .code-block{border:1px solid var(--line-2);border-radius:8px;overflow:hidden;margin:16px 0;background:var(--code-bg);box-shadow:0 8px 24px -12px rgba(0,0,0,0.6)}
+  .code-tabs{display:flex;align-items:center;background:var(--ink-2);border-bottom:1px solid var(--line-2);padding:0 6px;position:relative;overflow-x:auto}
+  .code-tabs::-webkit-scrollbar{height:0}
+  .code-tab{font-family:var(--mono);font-size:11px;color:var(--paper-4);padding:10px 14px;transition:all 0.25s var(--ease);position:relative;white-space:nowrap;border-bottom:2px solid transparent;letter-spacing:0.04em;font-weight:500}
+  .code-tab:hover{color:var(--paper-2)}
+  .code-tab.active{color:var(--ember-2);border-bottom-color:var(--ember)}
+  .code-tab .tdot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;opacity:0.5;vertical-align:middle}
+  .code-tab.active .tdot{opacity:1;background:var(--ember);box-shadow:0 0 6px var(--ember-glow)}
+  .code-lang-meta{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--paper-5);letter-spacing:0.14em;text-transform:uppercase;padding-right:8px}
+  .code-copy{margin-left:8px;font-family:var(--mono);font-size:10px;color:var(--paper-4);padding:6px 10px;border-radius:4px;border:1px solid var(--line-2);background:var(--ink-3);transition:all 0.25s var(--ease);display:flex;align-items:center;gap:5px;letter-spacing:0.06em;text-transform:uppercase;opacity:0;flex-shrink:0}
+  .code-block:hover .code-copy{opacity:1}
+  .code-copy:hover{color:var(--ember-2);border-color:var(--ember);background:rgba(255,91,46,0.08)}
+  .code-copy.copied{color:var(--moss);border-color:var(--moss);background:var(--success-soft);opacity:1}
+  .code-copy .c-ic{width:12px;height:12px;display:inline-flex;align-items:center;justify-content:center}
+  .code-copy .c-ic svg{width:12px;height:12px}
+  .code-copy .c-check{display:none}
+  .code-copy.copied .c-copy{display:none}
+  .code-copy.copied .c-check{display:inline-flex;animation:checkPop 0.4s var(--ease-spring)}
+  @keyframes checkPop{0%{transform:scale(0) rotate(-45deg)}60%{transform:scale(1.3) rotate(0)}100%{transform:scale(1) rotate(0)}}
+  .code-body{position:relative}
+  .code-pane{display:none;padding:18px 20px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--code-text);tab-size:2;-moz-tab-size:2}
+  .code-pane.active{display:block;animation:codeFade 0.3s var(--ease-out)}
+  @keyframes codeFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .code-pane::-webkit-scrollbar{height:6px}
+  .code-pane::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
+  .code-pane code{font-family:inherit;white-space:pre}
+
+  /* 代码语法高亮 token 颜色 */
+  .tok-com{color:var(--code-comment);font-style:italic}
+  .tok-key{color:var(--code-key)}
+  .tok-str{color:var(--code-str)}
+  .tok-num{color:var(--code-num)}
+  .tok-bool{color:var(--code-bool)}
+  .tok-null{color:var(--code-null);font-style:italic}
+  .tok-punc{color:var(--code-punc)}
+  .tok-fn{color:var(--ember-3)}
+  .tok-prop{color:var(--code-key)}
+
+  /* 代码块标签（Request / Response 示例） */
+  .code-tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.14em;text-transform:uppercase;margin:18px 0 8px;font-weight:500}
+  .code-tag::before{content:'';width:18px;height:1px;background:var(--ember)}
+  .code-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--ember)}
+  .code-tag .dot.green{background:var(--moss)}
+
+  /* 锚点链接（h2 旁的 #） */
+  .anchor-link{color:var(--paper-5);opacity:0;transition:opacity 0.25s var(--ease),color 0.25s var(--ease);margin-left:8px;font-family:var(--mono);font-size:0.65em;font-weight:400;vertical-align:middle}
+  .doc-h2:hover .anchor-link{opacity:1;color:var(--ember)}
+
+  /* SDK 卡片 */
+  .sdk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:16px 0}
+  .sdk-card{border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,var(--ink-2),var(--ink));padding:16px;transition:all 0.4s var(--ease);cursor:pointer}
+  .sdk-card:hover{border-color:var(--line-3);transform:translateY(-3px);box-shadow:0 16px 40px -16px rgba(0,0,0,0.6)}
+  .sdk-card:hover .sdk-name{color:var(--ember-2)}
+  .sdk-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .sdk-logo{width:32px;height:32px;border-radius:6px;background:var(--ink-3);border:1px solid var(--line-2);display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:14px;color:var(--ember-2)}
+  .sdk-name{font-family:var(--serif);font-size:16px;font-weight:500;color:var(--paper);transition:color 0.3s var(--ease)}
+  .sdk-ver{font-family:var(--mono);font-size:9px;color:var(--paper-5);letter-spacing:0.1em;text-transform:uppercase;margin-left:auto}
+  .sdk-install{font-family:var(--mono);font-size:11px;color:var(--paper-3);background:var(--code-bg);padding:8px 10px;border-radius:4px;border:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+  .sdk-install::-webkit-scrollbar{height:0}
+
+  /* Hero 头部 */
+  .doc-hero{padding:24px 0 32px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .doc-hero .eyebrow{font-family:var(--mono);font-size:11px;color:var(--ember);letter-spacing:0.24em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+  .doc-hero .eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--moss);box-shadow:0 0 10px var(--moss);animation:livePulse 2s ease-in-out infinite}
+  @keyframes livePulse{0%,100%{opacity:0.6}50%{opacity:1;box-shadow:0 0 16px var(--moss)}}
+  .doc-hero h1{font-family:var(--serif);font-size:42px;font-weight:500;letter-spacing:-0.02em;color:var(--paper);line-height:1.1;margin-bottom:12px;font-variation-settings:'opsz' 144}
+  .doc-hero h1 em{font-style:italic;color:var(--ember);font-weight:400}
+  .doc-hero p{font-size:15px;color:var(--paper-3);line-height:1.7;max-width:620px}
+  .base-url-box{display:flex;align-items:center;gap:12px;margin-top:18px;padding:10px 14px;border:1px solid var(--line-2);border-radius:6px;background:var(--code-bg);font-family:var(--mono);font-size:12.5px;flex-wrap:wrap}
+  .base-url-box .lbl{color:var(--paper-5);font-size:10px;letter-spacing:0.14em;text-transform:uppercase}
+  .base-url-box .url{color:var(--ember-2)}
+  .base-url-box .badge-live{font-size:9px;color:var(--moss);background:var(--success-soft);padding:3px 8px;border-radius:10px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-left:auto;display:flex;align-items:center;gap:5px}
+  .base-url-box .badge-live::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--moss);animation:livePulse 2s ease-in-out infinite}
+
+  /* 移动端侧边栏切换按钮 */
+  .side-toggle{display:none;position:fixed;left:16px;bottom:16px;width:48px;height:48px;border-radius:50%;background:var(--ember);color:var(--ink);z-index:90;align-items:center;justify-content:center;box-shadow:0 8px 24px var(--ember-glow-2);cursor:pointer}
+  .side-toggle svg{width:22px;height:22px}
+
+  /* Footer */
+  footer{border-top:1px solid var(--line);padding:36px 0 32px;margin-top:40px;background:var(--ink-2)}
+  .foot-inner{max-width:1480px;margin:0 auto;padding:0 32px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .foot-brand{display:flex;align-items:baseline;gap:8px}
+  .foot-brand-mark{font-family:var(--serif);font-size:20px;font-style:italic;font-weight:500;color:var(--paper)}
+  .foot-brand-mark .dot{color:var(--ember)}
+  .foot-brand-tag{font-family:var(--mono);font-size:9px;color:var(--paper-4);letter-spacing:0.16em;text-transform:uppercase;padding-left:8px;border-left:1px solid var(--line-2)}
+  .foot-links{display:flex;gap:20px;align-items:center}
+  .foot-links a{font-size:12px;color:var(--paper-4);transition:color 0.3s var(--ease)}
+  .foot-links a:hover{color:var(--ember)}
+  .foot-copy{font-family:var(--mono);font-size:10px;color:var(--paper-5);letter-spacing:0.04em}
+
+  /* Reveal 动画 */
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity 0.7s var(--ease-out),transform 0.7s var(--ease-out)}
+  .reveal.in{opacity:1;transform:translateY(0)}
+
+  /* 移动端遮罩 */
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(2px);z-index:95;opacity:0;transition:opacity 0.3s var(--ease)}
+  .scrim.show{display:block;opacity:1}
+
+  /* 响应式 */
+  @media(max-width:1240px){
+    .doc-layout{grid-template-columns:260px minmax(0,1fr);gap:0}
+    .toc{display:none}
+    .main{padding:0 24px 80px}
+  }
+  @media(max-width:900px){
+    .doc-layout{grid-template-columns:1fr;padding:88px 20px 0}
+    .sidebar{position:fixed;top:64px;left:0;bottom:0;width:300px;background:var(--ink-2);border-right:1px solid var(--line);z-index:96;transform:translateX(-100%);transition:transform 0.4s var(--ease);height:calc(100vh - 64px);padding:24px 16px 40px}
+    .sidebar.open{transform:translateX(0);box-shadow:24px 0 60px rgba(0,0,0,0.5)}
+    .main{padding:0 4px 80px}
+    .doc-hero h1{font-size:34px}
+    .doc-h1{font-size:30px}
+    .side-toggle{display:flex}
+    .nav-inner{padding:0 20px}
+  }
+  @media(max-width:640px){
+    .nav-links{display:none}
+    .nav-toggle{display:flex}
+    .btn-nav{display:none}
+    .brand-tag{display:none}
+    .doc-hero h1{font-size:28px}
+    .doc-h1{font-size:26px}
+    .doc-h2{font-size:21px}
+    .param-table,.doc-table{font-size:12px}
+    .param-table th,.param-table td,.doc-table th,.doc-table td{padding:9px 10px}
+    .foot-inner{flex-direction:column;text-align:center;gap:12px}
+    .endpoint-head{flex-direction:column;align-items:flex-start;gap:8px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部导航栏 ===== -->
+<nav class="nav" id="nav">
+  <div class="nav-progress" id="navProgress"></div>
+  <div class="nav-inner">
+    <a href="design-d.html" class="brand">
+      <span class="brand-mark">Paper<span class="dot">.</span></span>
+      <span class="brand-tag">to MD</span>
+    </a>
+    <div class="nav-links">
+      <a href="design-d.html#features">Features</a>
+      <a href="design-d.html#gallery">Gallery</a>
+      <a href="pricing-detail.html">Pricing</a>
+      <a href="api-docs.html" class="active">API</a>
+      <a href="design-d.html#faq">FAQ</a>
+    </div>
+    <a href="upload.html" class="btn-nav"><span>Convert</span></a>
+    <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== 文档布局 ===== -->
+<div class="doc-layout">
+
+  <!-- 左侧侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-label">文档导航</div>
+    <nav class="side-nav" id="sideNav">
+      <a href="#getting-started" class="side-link active" data-sec="getting-started">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7v8l10-12h-7V2z"/></svg>
+        Getting Started
+      </a>
+      <a href="#authentication" class="side-link" data-sec="authentication">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0-1.66 1.34-3 3-3s3 1.34 3 3v3H9v-3c0-1.66-1.34-3-3-3s-3 1.34-3 3v3h3"/><rect x="5" y="14" width="14" height="7" rx="1"/></svg>
+        Authentication
+      </a>
+      <div class="side-label">API 端点</div>
+      <a href="#endpoints" class="side-link" data-sec="endpoints">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r="1.5" fill="currentColor"/><circle cx="7" cy="12" r="1.5" fill="currentColor"/><circle cx="7" cy="18" r="1.5" fill="currentColor"/></svg>
+        Endpoints
+      </a>
+      <a href="#ep-convert" class="side-link side-sub" data-sec="ep-convert">POST /v1/convert</a>
+      <a href="#ep-status" class="side-link side-sub" data-sec="ep-status">GET /v1/status/{id}</a>
+      <a href="#ep-download" class="side-link side-sub" data-sec="ep-download">GET /v1/download/{id}</a>
+      <a href="#ep-batch" class="side-link side-sub" data-sec="ep-batch">POST /v1/batch</a>
+      <div class="side-label">进阶</div>
+      <a href="#webhooks" class="side-link" data-sec="webhooks">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+        Webhooks
+      </a>
+      <a href="#rate-limits" class="side-link" data-sec="rate-limits">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
+        Rate Limits
+      </a>
+      <a href="#errors" class="side-link" data-sec="errors">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        Error Codes
+      </a>
+      <a href="#sdks" class="side-link" data-sec="sdks">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        SDKs
+      </a>
+    </nav>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="main">
+
+    <!-- Hero -->
+    <div class="doc-hero reveal">
+      <div class="eyebrow"><span class="pulse"></span> API Reference · v1</div>
+      <h1>Convert documents<br><em>at scale.</em></h1>
+      <p>REST API for turning PDF, images, and scanned documents into clean, structured Markdown. Tables, code, math, footnotes — all preserved with precision. 认证、调用、回调，三步上线。</p>
+      <div class="base-url-box">
+        <span class="lbl">Base URL</span>
+        <span class="url">https://api.papertomd.com</span>
+        <span class="badge-live">Live</span>
+      </div>
+    </div>
+
+    <!-- ===== Getting Started ===== -->
+    <section class="doc-section" id="getting-started" data-toc-title="Getting Started">
+      <span class="sec-eyebrow"><span class="num">01</span> · 入门</span>
+      <h2 class="doc-h1">Getting <em>Started</em></h2>
+      <p class="doc-p">Paper to Markdown API 采用 <strong>RESTful</strong> 设计风格，所有请求与响应均使用 <code>JSON</code> 格式（文件上传除外，使用 <code>multipart/form-data</code>）。本指南将带你从零开始，完成第一次转换调用。</p>
+
+      <ul class="doc-ul">
+        <li class="doc-li"><strong>同步与异步</strong>：转换任务为异步执行，提交后返回任务 ID，通过轮询 <code>/v1/status</code> 或接收 Webhook 回调获取结果。</li>
+        <li class="doc-li"><strong>支持格式</strong>：输入支持 PDF / PNG / JPG / WebP / TIFF；输出统一为 Markdown 文本。</li>
+        <li class="doc-li"><strong>编码</strong>：所有响应使用 UTF-8 编码；时间字段统一为 ISO 8601 (UTC)。</li>
+      </ul>
+
+      <div class="callout info">
+        <span class="ct-title">提示</span>
+        首次使用建议先阅读 <strong>Authentication</strong> 与 <strong>Endpoints</strong> 两个章节。如需快速验证，可直接复制下方 cURL 示例到终端运行。
+      </div>
+
+      <div class="code-tag"><span class="dot"></span> 快速开始 · 5 分钟完成首次调用</div>
+      <div class="code-block" data-codegroup="quickstart">
+        <div class="code-tabs">
+          <button class="code-tab active" data-lang="curl"><span class="tdot"></span>cURL</button>
+          <button class="code-tab" data-lang="python"><span class="tdot"></span>Python</button>
+          <button class="code-tab" data-lang="javascript"><span class="tdot"></span>JavaScript</button>
+          <button class="code-tab" data-lang="go"><span class="tdot"></span>Go</button>
+          <span class="code-lang-meta">v1.0</span>
+          <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+        </div>
+        <div class="code-body">
+          <pre class="code-pane active" data-lang="curl"><code><span class="tok-com"># 1. 上传 PDF 并启动转换任务</span>
+<span class="tok-fn">curl</span> -X POST https://api.papertomd.com/v1/convert \
+  -H <span class="tok-str">"Authorization: Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span> \
+  -F <span class="tok-str">"file=@./report.pdf"</span> \
+  -F <span class="tok-str">'options={"format":"markdown","ocr":true,"lang":"auto"}'</span>
+
+<span class="tok-com"># 2. 查询任务状态（用上一步返回的 id）</span>
+<span class="tok-fn">curl</span> https://api.papertomd.com/v1/status/conv_8f3a2b1c9d4e7f6a \
+  -H <span class="tok-str">"Authorization: Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>
+
+<span class="tok-com"># 3. 下载转换后的 Markdown</span>
+<span class="tok-fn">curl</span> https://api.papertomd.com/v1/download/conv_8f3a2b1c9d4e7f6a \
+  -H <span class="tok-str">"Authorization: Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span> \
+  -o result.md</code></pre>
+          <pre class="code-pane" data-lang="python"><code><span class="tok-com"># 需要：pip install requests</span>
+<span class="tok-key">import</span> requests, time
+
+API = <span class="tok-str">"https://api.papertomd.com"</span>
+HEADERS = {<span class="tok-str">"Authorization"</span>: <span class="tok-str">"Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>}
+
+<span class="tok-com"># 1. 提交转换任务</span>
+<span class="tok-key">with</span> <span class="tok-fn">open</span>(<span class="tok-str">"report.pdf"</span>, <span class="tok-str">"rb"</span>) <span class="tok-key">as</span> f:
+    resp = requests.post(f<span class="tok-str">"{API}/v1/convert"</span>, headers=HEADERS,
+        files={<span class="tok-str">"file"</span>: f},
+        data={<span class="tok-str">"options"</span>: <span class="tok-str">'{"format":"markdown","ocr":true,"lang":"auto"}'</span>})
+task = resp.json()
+print(<span class="tok-str">"任务已创建："</span>, task[<span class="tok-str">"id"</span>])
+
+<span class="tok-com"># 2. 轮询状态直到完成</span>
+<span class="tok-key">while</span> <span class="tok-bool">True</span>:
+    s = requests.get(f<span class="tok-str">"{API}/v1/status/{task['id']}"</span>, headers=HEADERS).json()
+    <span class="tok-key">if</span> s[<span class="tok-str">"status"</span>] == <span class="tok-str">"completed"</span>: <span class="tok-key">break</span>
+    time.<span class="tok-fn">sleep</span>(2)
+
+<span class="tok-com"># 3. 下载结果</span>
+md = requests.get(f<span class="tok-str">"{API}/v1/download/{task['id']}"</span>, headers=HEADERS)
+<span class="tok-fn">open</span>(<span class="tok-str">"result.md"</span>, <span class="tok-str">"wb"</span>).<span class="tok-fn">write</span>(md.content)
+print(<span class="tok-str">"✓ 已保存到 result.md"</span>)</code></pre>
+          <pre class="code-pane" data-lang="javascript"><code><span class="tok-com">// 浏览器或 Node.js 18+ 均可运行</span>
+<span class="tok-key">const</span> API = <span class="tok-str">'https://api.papertomd.com'</span>;
+<span class="tok-key">const</span> HEADERS = { Authorization: <span class="tok-str">'Bearer ptmd_live_3f8a2b9c1e6d4a7f'</span> };
+
+<span class="tok-com">// 1. 提交转换任务</span>
+<span class="tok-key">const</span> form = <span class="tok-key">new</span> <span class="tok-fn">FormData</span>();
+form.<span class="tok-fn">append</span>(<span class="tok-str">'file'</span>, fileInput.files[0]);
+form.<span class="tok-fn">append</span>(<span class="tok-str">'options'</span>, JSON.<span class="tok-fn">stringify</span>({ format: <span class="tok-str">'markdown'</span>, ocr: <span class="tok-bool">true</span>, lang: <span class="tok-str">'auto'</span> }));
+
+<span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/v1/convert`</span>, { method: <span class="tok-str">'POST'</span>, headers: HEADERS, body: form });
+<span class="tok-key">const</span> task = <span class="tok-key">await</span> res.<span class="tok-fn">json</span>();
+
+<span class="tok-com">// 2. 轮询状态</span>
+<span class="tok-key">let</span> status = <span class="tok-str">'processing'</span>;
+<span class="tok-key">while</span> (status !== <span class="tok-str">'completed'</span>) {
+  <span class="tok-key">await</span> <span class="tok-key">new</span> <span class="tok-fn">Promise</span>(r => <span class="tok-fn">setTimeout</span>(r, 2000));
+  <span class="tok-key">const</span> s = <span class="tok-key">await</span> (<span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/v1/status/${task.id}`</span>, { headers: HEADERS })).<span class="tok-fn">json</span>();
+  status = s.status;
+}
+
+<span class="tok-com">// 3. 下载结果</span>
+<span class="tok-key">const</span> md = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API}/v1/download/${task.id}`</span>, { headers: HEADERS });
+console.<span class="tok-fn">log</span>(<span class="tok-str">'✓'</span>, <span class="tok-key">await</span> md.<span class="tok-fn">text</span>());</code></pre>
+          <pre class="code-pane" data-lang="go"><code><span class="tok-key">package</span> main
+
+<span class="tok-key">import</span> (
+  <span class="tok-str">"bytes"</span>
+  <span class="tok-str">"encoding/json"</span>
+  <span class="tok-str">"fmt"</span>
+  <span class="tok-str">"io"</span>
+  <span class="tok-str">"mime/multipart"</span>
+  <span class="tok-str">"net/http"</span>
+  <span class="tok-str">"os"</span>
+  <span class="tok-str">"time"</span>
+)
+
+<span class="tok-key">const</span> API = <span class="tok-str">"https://api.papertomd.com"</span>
+
+<span class="tok-key">func</span> <span class="tok-fn">main</span>() {
+  <span class="tok-com">// 1. 提交转换任务</span>
+  file, _ := os.<span class="tok-fn">Open</span>(<span class="tok-str">"report.pdf"</span>)
+  <span class="tok-key">defer</span> file.<span class="tok-fn">Close</span>()
+
+  <span class="tok-key">var</span> buf bytes.Buffer
+  w := multipart.<span class="tok-fn">NewWriter</span>(&buf)
+  part, _ := w.<span class="tok-fn">CreateFormFile</span>(<span class="tok-str">"file"</span>, <span class="tok-str">"report.pdf"</span>)
+  io.<span class="tok-fn">Copy</span>(part, file)
+  w.<span class="tok-fn">WriteField</span>(<span class="tok-str">"options"</span>, <span class="tok-str">`{"format":"markdown","ocr":true,"lang":"auto"}`</span>)
+  w.<span class="tok-fn">Close</span>()
+
+  req, _ := http.<span class="tok-fn">NewRequest</span>(<span class="tok-str">"POST"</span>, API+<span class="tok-str">"/v1/convert"</span>, &buf)
+  req.Header.<span class="tok-fn">Set</span>(<span class="tok-str">"Authorization"</span>, <span class="tok-str">"Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>)
+  req.Header.<span class="tok-fn">Set</span>(<span class="tok-str">"Content-Type"</span>, w.<span class="tok-fn">FormDataContentType</span>())
+
+  resp, _ := http.DefaultClient.<span class="tok-fn">Do</span>(req)
+  <span class="tok-key">var</span> task <span class="tok-key">struct</span>{ ID <span class="tok-key">string</span> `json:<span class="tok-str">"id"</span>` }
+  json.<span class="tok-fn">NewDecoder</span>(resp.Body).<span class="tok-fn">Decode</span>(&task)
+  fmt.<span class="tok-fn">Println</span>(<span class="tok-str">"任务 ID:"</span>, task.ID)
+
+  <span class="tok-com">// 2. 轮询状态（简化示例）</span>
+  time.<span class="tok-fn">Sleep</span>(10 * time.Second)
+  <span class="tok-com">// 3. 下载结果省略，参考 GET /v1/download/{id}</span>
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Authentication ===== -->
+    <section class="doc-section" id="authentication" data-toc-title="Authentication">
+      <span class="sec-eyebrow"><span class="num">02</span> · 认证</span>
+      <h2 class="doc-h1">Authentication</h2>
+      <p class="doc-p">所有 API 请求都必须在 <code>Authorization</code> 请求头中携带 API Key，使用 <strong>Bearer Token</strong> 方案。API Key 可在 <a href="pricing-detail.html" style="color:var(--ember-2);text-decoration:underline">控制台 → API Keys</a> 页面创建，每个账户最多创建 5 个 Key。</p>
+
+      <div class="callout warn">
+        <span class="ct-title">安全须知</span>
+        API Key 等同于账户凭证，请<strong>切勿</strong>提交至公开仓库（如 GitHub）或前端代码中。服务端调用时建议通过环境变量注入。Key 一旦泄露可在控制台立即吊销。
+      </div>
+
+      <h3 class="doc-h2">请求头格式 <a href="#authentication" class="anchor-link">#</a></h3>
+      <div class="code-block">
+        <div class="code-tabs">
+          <button class="code-tab active"><span class="tdot"></span>HTTP Header</button>
+          <span class="code-lang-meta">必填</span>
+          <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+        </div>
+        <div class="code-body">
+          <pre class="code-pane active"><code><span class="tok-prop">Authorization</span><span class="tok-punc">:</span> <span class="tok-str">Bearer ptmd_live_3f8a2b9c1e6d4a7f</span>
+<span class="tok-prop">Content-Type</span><span class="tok-punc">:</span> <span class="tok-str">multipart/form-data</span>   <span class="tok-com"># 文件上传时</span>
+<span class="tok-prop">Content-Type</span><span class="tok-punc">:</span> <span class="tok-str">application/json</span>          <span class="tok-com"># 普通请求时</span>
+<span class="tok-prop">X-Idempotency-Key</span><span class="tok-punc">:</span> <span class="tok-str">client_uuid_v4</span>      <span class="tok-com"># 可选，幂等键</span></code></pre>
+        </div>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pname">Authorization</span></td><td><span class="ptype">string</span></td><td><span class="preq yes">Yes</span></td><td>固定前缀 <code>Bearer</code> 加 API Key。Key 前缀区分环境：<code>ptmd_live_</code> 生产、<code>ptmd_test_</code> 沙箱。</td></tr>
+          <tr><td><span class="pname">Content-Type</span></td><td><span class="ptype">string</span></td><td><span class="preq yes">Yes</span></td><td>文件上传用 <code>multipart/form-data</code>，其余接口用 <code>application/json</code>。</td></tr>
+          <tr><td><span class="pname">X-Idempotency-Key</span></td><td><span class="ptype">string</span></td><td><span class="preq no">No</span></td><td>客户端生成的 UUID v4，用于幂等重试，30 分钟内同 Key 重复请求将返回首次结果。</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout tip">
+        <span class="ct-title">最佳实践</span>
+        建议始终在创建类请求（POST /v1/convert、POST /v1/batch）中携带 <code>X-Idempotency-Key</code>，避免因网络抖动导致的重复扣费与重复任务。
+      </div>
+    </section>
+
+    <!-- ===== Endpoints ===== -->
+    <section class="doc-section" id="endpoints" data-toc-title="Endpoints">
+      <span class="sec-eyebrow"><span class="num">03</span> · 端点</span>
+      <h2 class="doc-h1">Endpoints</h2>
+      <p class="doc-p">核心 API 共 4 个端点：提交转换、查询状态、下载结果、批量转换。所有路径均以 <code>/v1</code> 开头，未来不兼容变更将升级版本号。</p>
+
+      <!-- POST /v1/convert -->
+      <h3 class="doc-h2" id="ep-convert">POST /v1/convert <a href="#ep-convert" class="anchor-link">#</a></h3>
+      <p class="doc-p">上传单个文件并启动异步转换任务。文件大小上限 <strong>50 MB</strong>，单次最多 <strong>200 页</strong>。返回任务 ID 后即可通过 status 端点轮询或等待 Webhook 回调。</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method post">POST</span>
+          <span class="ep-path">/v1/convert</span>
+          <span class="ep-desc">异步 · multipart/form-data</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="code-tag"><span class="dot"></span> Request Parameters</div>
+          <table class="param-table">
+            <thead><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pname">file</span></td><td><span class="ptype">file</span></td><td><span class="preq yes">Yes</span></td><td>待转换的文件，支持 PDF / PNG / JPG / WebP / TIFF。多页 PDF/TIFF 自动按页处理。</td></tr>
+              <tr><td><span class="pname">options.format</span></td><td><span class="ptype">string</span></td><td><span class="preq no">No</span></td><td>输出格式，默认 <code>markdown</code>。可选 <code>markdown</code> / <code>markdown-raw</code>（不含 HTML 标签）。</td></tr>
+              <tr><td><span class="pname">options.ocr</span></td><td><span class="ptype">boolean</span></td><td><span class="preq no">No</span></td><td>是否强制 OCR，默认 <code>false</code>。对扫描件建议设为 <code>true</code>。</td></tr>
+              <tr><td><span class="pname">options.lang</span></td><td><span class="ptype">string</span></td><td><span class="preq no">No</span></td><td>OCR 语言，默认 <code>auto</code> 自动识别。可指定如 <code>zh</code>、<code>en</code>、<code>ja</code> 等 52 种语言。</td></tr>
+              <tr><td><span class="pname">options.tables</span></td><td><span class="ptype">boolean</span></td><td><span class="preq no">No</span></td><td>是否抽取表格为 Markdown 表格语法，默认 <code>true</code>。</td></tr>
+              <tr><td><span class="pname">options.math</span></td><td><span class="ptype">boolean</span></td><td><span class="preq no">No</span></td><td>是否将公式转为 LaTeX，默认 <code>false</code>。Pro 及以上套餐可用。</td></tr>
+              <tr><td><span class="pname">webhook_url</span></td><td><span class="ptype">string</span></td><td><span class="preq no">No</span></td><td>任务完成后的回调地址，必须为 HTTPS。详见 <a href="#webhooks" style="color:var(--ember-2)">Webhooks</a>。</td></tr>
+            </tbody>
+          </table>
+
+          <div class="code-tag"><span class="dot"></span> Request Example</div>
+          <div class="code-block" data-codegroup="convert-req">
+            <div class="code-tabs">
+              <button class="code-tab active" data-lang="curl"><span class="tdot"></span>cURL</button>
+              <button class="code-tab" data-lang="python"><span class="tdot"></span>Python</button>
+              <button class="code-tab" data-lang="javascript"><span class="tdot"></span>JavaScript</button>
+              <button class="code-tab" data-lang="go"><span class="tdot"></span>Go</button>
+              <span class="code-lang-meta">multipart</span>
+              <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+            </div>
+            <div class="code-body">
+              <pre class="code-pane active" data-lang="curl"><code><span class="tok-com"># 上传 PDF 并启动转换任务</span>
+<span class="tok-fn">curl</span> -X POST https://api.papertomd.com/v1/convert \
+  -H <span class="tok-str">"Authorization: Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span> \
+  -F <span class="tok-str">"file=@./report.pdf"</span> \
+  -F <span class="tok-str">'options={"format":"markdown","ocr":true,"lang":"auto","tables":true}'</span> \
+  -F <span class="tok-str">"webhook_url=https://yourapp.com/hooks/papertomd"</span></code></pre>
+              <pre class="code-pane" data-lang="python"><code><span class="tok-key">import</span> requests
+
+resp = requests.post(
+    <span class="tok-str">"https://api.papertomd.com/v1/convert"</span>,
+    headers={<span class="tok-str">"Authorization"</span>: <span class="tok-str">"Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>},
+    files={<span class="tok-str">"file"</span>: <span class="tok-fn">open</span>(<span class="tok-str">"report.pdf"</span>, <span class="tok-str">"rb"</span>)},
+    data={
+        <span class="tok-str">"options"</span>: <span class="tok-str">'{"format":"markdown","ocr":true,"lang":"auto","tables":true}'</span>,
+        <span class="tok-str">"webhook_url"</span>: <span class="tok-str">"https://yourapp.com/hooks/papertomd"</span>,
+    },
+)
+<span class="tok-fn">print</span>(resp.<span class="tok-fn">json</span>())</code></pre>
+              <pre class="code-pane" data-lang="javascript"><code><span class="tok-key">const</span> form = <span class="tok-key">new</span> <span class="tok-fn">FormData</span>();
+form.<span class="tok-fn">append</span>(<span class="tok-str">'file'</span>, fileInput.files[0]);
+form.<span class="tok-fn">append</span>(<span class="tok-str">'options'</span>, JSON.<span class="tok-fn">stringify</span>({
+  format: <span class="tok-str">'markdown'</span>, ocr: <span class="tok-bool">true</span>, lang: <span class="tok-str">'auto'</span>, tables: <span class="tok-bool">true</span>
+}));
+form.<span class="tok-fn">append</span>(<span class="tok-str">'webhook_url'</span>, <span class="tok-str">'https://yourapp.com/hooks/papertomd'</span>);
+
+<span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">'https://api.papertomd.com/v1/convert'</span>, {
+  method: <span class="tok-str">'POST'</span>,
+  headers: { Authorization: <span class="tok-str">'Bearer ptmd_live_3f8a2b9c1e6d4a7f'</span> },
+  body: form,
+});
+console.<span class="tok-fn">log</span>(<span class="tok-key">await</span> res.<span class="tok-fn">json</span>());</code></pre>
+              <pre class="code-pane" data-lang="go"><code><span class="tok-key">var</span> buf bytes.Buffer
+w := multipart.<span class="tok-fn">NewWriter</span>(&buf)
+part, _ := w.<span class="tok-fn">CreateFormFile</span>(<span class="tok-str">"file"</span>, <span class="tok-str">"report.pdf"</span>)
+io.<span class="tok-fn">Copy</span>(part, file)
+w.<span class="tok-fn">WriteField</span>(<span class="tok-str">"options"</span>, <span class="tok-str">`{"format":"markdown","ocr":true,"lang":"auto","tables":true}`</span>)
+w.<span class="tok-fn">WriteField</span>(<span class="tok-str">"webhook_url"</span>, <span class="tok-str">"https://yourapp.com/hooks/papertomd"</span>)
+w.<span class="tok-fn">Close</span>()
+
+req, _ := http.<span class="tok-fn">NewRequest</span>(<span class="tok-str">"POST"</span>, <span class="tok-str">"https://api.papertomd.com/v1/convert"</span>, &buf)
+req.Header.<span class="tok-fn">Set</span>(<span class="tok-str">"Authorization"</span>, <span class="tok-str">"Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>)
+req.Header.<span class="tok-fn">Set</span>(<span class="tok-str">"Content-Type"</span>, w.<span class="tok-fn">FormDataContentType</span>())
+resp, _ := http.DefaultClient.<span class="tok-fn">Do</span>(req)</code></pre>
+            </div>
+          </div>
+
+          <div class="code-tag"><span class="dot green"></span> Response Example · 202 Accepted</div>
+          <div class="code-block">
+            <div class="code-tabs">
+              <button class="code-tab active"><span class="tdot"></span>JSON</button>
+              <span class="code-lang-meta">202 · application/json</span>
+              <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+            </div>
+            <div class="code-body">
+              <pre class="code-pane active json-pane"><code></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /v1/status/{id} -->
+      <h3 class="doc-h2" id="ep-status">GET /v1/status/{id} <a href="#ep-status" class="anchor-link">#</a></h3>
+      <p class="doc-p">查询指定转换任务的当前状态与进度。建议轮询间隔 <strong>≥ 2 秒</strong>，或直接使用 Webhook 接收完成通知。</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method get">GET</span>
+          <span class="ep-path">/v1/status/<span class="param">{id}</span></span>
+          <span class="ep-desc">同步 · application/json</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="code-tag"><span class="dot"></span> Path Parameters</div>
+          <table class="param-table">
+            <thead><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pname">id</span></td><td><span class="ptype">string</span></td><td><span class="preq yes">Yes</span></td><td>任务 ID，由 <code>POST /v1/convert</code> 返回，格式如 <code>conv_8f3a2b1c9d4e7f6a</code>。</td></tr>
+            </tbody>
+          </table>
+
+          <table class="param-table" style="margin-top:18px">
+            <thead><tr><th>status 值</th><th>含义</th><th>progress</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pname">queued</span></td><td>排队中，等待处理槽位</td><td>0</td></tr>
+              <tr><td><span class="pname">processing</span></td><td>转换中</td><td>0–99</td></tr>
+              <tr><td><span class="pname">completed</span></td><td>成功完成，可下载</td><td>100</td></tr>
+              <tr><td><span class="pname">failed</span></td><td>转换失败，见 error 字段</td><td>—</td></tr>
+              <tr><td><span class="pname">expired</span></td><td>结果已过期（默认保留 1 小时）</td><td>—</td></tr>
+            </tbody>
+          </table>
+
+          <div class="code-tag"><span class="dot"></span> Request Example</div>
+          <div class="code-block" data-codegroup="status-req">
+            <div class="code-tabs">
+              <button class="code-tab active" data-lang="curl"><span class="tdot"></span>cURL</button>
+              <button class="code-tab" data-lang="python"><span class="tdot"></span>Python</button>
+              <button class="code-tab" data-lang="javascript"><span class="tdot"></span>JavaScript</button>
+              <button class="code-tab" data-lang="go"><span class="tdot"></span>Go</button>
+              <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+            </div>
+            <div class="code-body">
+              <pre class="code-pane active" data-lang="curl"><code><span class="tok-com"># 查询任务状态</span>
+<span class="tok-fn">curl</span> https://api.papertomd.com/v1/status/conv_8f3a2b1c9d4e7f6a \
+  -H <span class="tok-str">"Authorization: Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span></code></pre>
+              <pre class="code-pane" data-lang="python"><code>resp = requests.<span class="tok-fn">get</span>(
+    <span class="tok-str">"https://api.papertomd.com/v1/status/conv_8f3a2b1c9d4e7f6a"</span>,
+    headers={<span class="tok-str">"Authorization"</span>: <span class="tok-str">"Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>},
+)
+<span class="tok-fn">print</span>(resp.<span class="tok-fn">json</span>()[<span class="tok-str">"status"</span>])</code></pre>
+              <pre class="code-pane" data-lang="javascript"><code><span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(
+  <span class="tok-str">'https://api.papertomd.com/v1/status/conv_8f3a2b1c9d4e7f6a'</span>,
+  { headers: { Authorization: <span class="tok-str">'Bearer ptmd_live_3f8a2b9c1e6d4a7f'</span> } }
+);
+console.<span class="tok-fn">log</span>((<span class="tok-key">await</span> res.<span class="tok-fn">json</span>()).status);</code></pre>
+              <pre class="code-pane" data-lang="go"><code>req, _ := http.<span class="tok-fn">NewRequest</span>(<span class="tok-str">"GET"</span>,
+    <span class="tok-str">"https://api.papertomd.com/v1/status/conv_8f3a2b1c9d4e7f6a"</span>, <span class="tok-bool">nil</span>)
+req.Header.<span class="tok-fn">Set</span>(<span class="tok-str">"Authorization"</span>, <span class="tok-str">"Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>)
+resp, _ := http.DefaultClient.<span class="tok-fn">Do</span>(req)
+<span class="tok-com">// 解析 JSON 省略</span></code></pre>
+            </div>
+          </div>
+
+          <div class="code-tag"><span class="dot green"></span> Response Example · 200 OK</div>
+          <div class="code-block">
+            <div class="code-tabs">
+              <button class="code-tab active"><span class="tdot"></span>JSON</button>
+              <span class="code-lang-meta">200 · application/json</span>
+              <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+            </div>
+            <div class="code-body">
+              <pre class="code-pane active json-pane"><code></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /v1/download/{id} -->
+      <h3 class="doc-h2" id="ep-download">GET /v1/download/{id} <a href="#ep-download" class="anchor-link">#</a></h3>
+      <p class="doc-p">下载转换完成后的 Markdown 结果。响应体为纯文本（<code>text/markdown; charset=utf-8</code>），可通过 <code>?format=zip</code> 参数获取包含图片资源的 ZIP 包。</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method get">GET</span>
+          <span class="ep-path">/v1/download/<span class="param">{id}</span></span>
+          <span class="ep-desc">同步 · text/markdown</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="code-tag"><span class="dot"></span> Query Parameters</div>
+          <table class="param-table">
+            <thead><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pname">format</span></td><td><span class="ptype">string</span></td><td><span class="preq no">No</span></td><td>输出格式：<code>markdown</code>（默认，纯文本）或 <code>zip</code>（含图片）。</td></tr>
+            </tbody>
+          </table>
+
+          <div class="callout warn">
+            <span class="ct-title">过期策略</span>
+            转换结果默认保留 <strong>1 小时</strong>，过期后调用将返回 <code>404 not_found</code>。如需长期存储，请在收到结果后立即下载并保存至自有存储。
+          </div>
+
+          <div class="code-tag"><span class="dot"></span> Request Example</div>
+          <div class="code-block" data-codegroup="download-req">
+            <div class="code-tabs">
+              <button class="code-tab active" data-lang="curl"><span class="tdot"></span>cURL</button>
+              <button class="code-tab" data-lang="python"><span class="tdot"></span>Python</button>
+              <button class="code-tab" data-lang="javascript"><span class="tdot"></span>JavaScript</button>
+              <button class="code-tab" data-lang="go"><span class="tdot"></span>Go</button>
+              <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+            </div>
+            <div class="code-body">
+              <pre class="code-pane active" data-lang="curl"><code><span class="tok-com"># 下载 Markdown 纯文本</span>
+<span class="tok-fn">curl</span> https://api.papertomd.com/v1/download/conv_8f3a2b1c9d4e7f6a \
+  -H <span class="tok-str">"Authorization: Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span> \
+  -o result.md
+
+<span class="tok-com"># 下载含图片的 ZIP 包</span>
+<span class="tok-fn">curl</span> <span class="tok-str">"https://api.papertomd.com/v1/download/conv_8f3a2b1c9d4e7f6a?format=zip"</span> \
+  -H <span class="tok-str">"Authorization: Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span> \
+  -o result.zip</code></pre>
+              <pre class="code-pane" data-lang="python"><code>resp = requests.<span class="tok-fn">get</span>(
+    <span class="tok-str">"https://api.papertomd.com/v1/download/conv_8f3a2b1c9d4e7f6a"</span>,
+    headers={<span class="tok-str">"Authorization"</span>: <span class="tok-str">"Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>},
+)
+<span class="tok-com"># 直接写入文件</span>
+<span class="tok-fn">open</span>(<span class="tok-str">"result.md"</span>, <span class="tok-str">"wb"</span>).<span class="tok-fn">write</span>(resp.content)</code></pre>
+              <pre class="code-pane" data-lang="javascript"><code><span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(
+  <span class="tok-str">'https://api.papertomd.com/v1/download/conv_8f3a2b1c9d4e7f6a'</span>,
+  { headers: { Authorization: <span class="tok-str">'Bearer ptmd_live_3f8a2b9c1e6d4a7f'</span> } }
+);
+<span class="tok-key">const</span> markdown = <span class="tok-key">await</span> res.<span class="tok-fn">text</span>();
+console.<span class="tok-fn">log</span>(markdown);</code></pre>
+              <pre class="code-pane" data-lang="go"><code>req, _ := http.<span class="tok-fn">NewRequest</span>(<span class="tok-str">"GET"</span>,
+    <span class="tok-str">"https://api.papertomd.com/v1/download/conv_8f3a2b1c9d4e7f6a"</span>, <span class="tok-bool">nil</span>)
+req.Header.<span class="tok-fn">Set</span>(<span class="tok-str">"Authorization"</span>, <span class="tok-str">"Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>)
+
+resp, _ := http.DefaultClient.<span class="tok-fn">Do</span>(req)
+<span class="tok-key">defer</span> resp.Body.<span class="tok-fn">Close</span>()
+out, _ := os.<span class="tok-fn">Create</span>(<span class="tok-str">"result.md"</span>)
+<span class="tok-key">defer</span> out.<span class="tok-fn">Close</span>()
+io.<span class="tok-fn">Copy</span>(out, resp.Body)</code></pre>
+            </div>
+          </div>
+
+          <div class="code-tag"><span class="dot green"></span> Response Headers</div>
+          <div class="code-block">
+            <div class="code-tabs">
+              <button class="code-tab active"><span class="tdot"></span>Headers</button>
+              <span class="code-lang-meta">200 · text/markdown</span>
+              <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+            </div>
+            <div class="code-body">
+              <pre class="code-pane active"><code><span class="tok-prop">Content-Type</span><span class="tok-punc">:</span> <span class="tok-str">text/markdown; charset=utf-8</span>
+<span class="tok-prop">Content-Disposition</span><span class="tok-punc">:</span> <span class="tok-str">attachment; filename="result.md"</span>
+<span class="tok-prop">Content-Length</span><span class="tok-punc">:</span> <span class="tok-num">18204</span>
+<span class="tok-prop">X-Conversion-Pages</span><span class="tok-punc">:</span> <span class="tok-num">24</span>
+<span class="tok-prop">X-Conversion-Tables</span><span class="tok-punc">:</span> <span class="tok-num">7</span></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /v1/batch -->
+      <h3 class="doc-h2" id="ep-batch">POST /v1/batch <a href="#ep-batch" class="anchor-link">#</a></h3>
+      <p class="doc-p">批量提交转换任务。单次最多 <strong>100 个文件</strong>，总大小上限 <strong>500 MB</strong>。批量任务共享一份转换选项，每个文件独立计费、独立返回结果。</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method post">POST</span>
+          <span class="ep-path">/v1/batch</span>
+          <span class="ep-desc">异步 · multipart/form-data</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="code-tag"><span class="dot"></span> Request Parameters</div>
+          <table class="param-table">
+            <thead><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pname">files[]</span></td><td><span class="ptype">file[]</span></td><td><span class="preq yes">Yes</span></td><td>多个文件，字段名统一为 <code>files[]</code>，最多 100 个。</td></tr>
+              <tr><td><span class="pname">options</span></td><td><span class="ptype">string</span></td><td><span class="preq no">No</span></td><td>JSON 字符串，对所有文件生效，字段同 <code>/v1/convert</code>。</td></tr>
+              <tr><td><span class="pname">webhook_url</span></td><td><span class="ptype">string</span></td><td><span class="preq no">No</span></td><td>每个子任务完成都会触发回调，payload 含 <code>batch_id</code>。</td></tr>
+            </tbody>
+          </table>
+
+          <div class="code-tag"><span class="dot"></span> Request Example</div>
+          <div class="code-block" data-codegroup="batch-req">
+            <div class="code-tabs">
+              <button class="code-tab active" data-lang="curl"><span class="tdot"></span>cURL</button>
+              <button class="code-tab" data-lang="python"><span class="tdot"></span>Python</button>
+              <button class="code-tab" data-lang="javascript"><span class="tdot"></span>JavaScript</button>
+              <button class="code-tab" data-lang="go"><span class="tdot"></span>Go</button>
+              <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+            </div>
+            <div class="code-body">
+              <pre class="code-pane active" data-lang="curl"><code><span class="tok-com"># 批量上传多个文件</span>
+<span class="tok-fn">curl</span> -X POST https://api.papertomd.com/v1/batch \
+  -H <span class="tok-str">"Authorization: Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span> \
+  -F <span class="tok-str">"files[]=@./doc1.pdf"</span> \
+  -F <span class="tok-str">"files[]=@./doc2.pdf"</span> \
+  -F <span class="tok-str">"files[]=@./scan.png"</span> \
+  -F <span class="tok-str">'options={"format":"markdown","ocr":true,"lang":"auto"}'</span></code></pre>
+              <pre class="code-pane" data-lang="python"><code><span class="tok-key">import</span> glob
+
+files = [(<span class="tok-str">"files[]"</span>, <span class="tok-fn">open</span>(p, <span class="tok-str">"rb"</span>)) <span class="tok-key">for</span> p <span class="tok-key">in</span> glob.<span class="tok-fn">glob</span>(<span class="tok-str">"./docs/*.pdf"</span>)]
+resp = requests.post(
+    <span class="tok-str">"https://api.papertomd.com/v1/batch"</span>,
+    headers={<span class="tok-str">"Authorization"</span>: <span class="tok-str">"Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>},
+    files=files,
+    data={<span class="tok-str">"options"</span>: <span class="tok-str">'{"format":"markdown","ocr":true,"lang":"auto"}'</span>},
+)
+<span class="tok-fn">print</span>(resp.<span class="tok-fn">json</span>()[<span class="tok-str">"batch_id"</span>])</code></pre>
+              <pre class="code-pane" data-lang="javascript"><code><span class="tok-key">const</span> form = <span class="tok-key">new</span> <span class="tok-fn">FormData</span>();
+fileList.<span class="tok-fn">forEach</span>(f => form.<span class="tok-fn">append</span>(<span class="tok-str">'files[]'</span>, f));
+form.<span class="tok-fn">append</span>(<span class="tok-str">'options'</span>, JSON.<span class="tok-fn">stringify</span>({ format: <span class="tok-str">'markdown'</span>, ocr: <span class="tok-bool">true</span>, lang: <span class="tok-str">'auto'</span> }));
+
+<span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">'https://api.papertomd.com/v1/batch'</span>, {
+  method: <span class="tok-str">'POST'</span>,
+  headers: { Authorization: <span class="tok-str">'Bearer ptmd_live_3f8a2b9c1e6d4a7f'</span> },
+  body: form,
+});</code></pre>
+              <pre class="code-pane" data-lang="go"><code><span class="tok-key">var</span> buf bytes.Buffer
+w := multipart.<span class="tok-fn">NewWriter</span>(&buf)
+<span class="tok-key">for</span> _, name := <span class="tok-key">range</span> files {
+  f, _ := os.<span class="tok-fn">Open</span>(name)
+  part, _ := w.<span class="tok-fn">CreateFormFile</span>(<span class="tok-str">"files[]"</span>, name)
+  io.<span class="tok-fn">Copy</span>(part, f)
+  f.<span class="tok-fn">Close</span>()
+}
+w.<span class="tok-fn">WriteField</span>(<span class="tok-str">"options"</span>, <span class="tok-str">`{"format":"markdown","ocr":true,"lang":"auto"}`</span>)
+w.<span class="tok-fn">Close</span>()
+
+req, _ := http.<span class="tok-fn">NewRequest</span>(<span class="tok-str">"POST"</span>, <span class="tok-str">"https://api.papertomd.com/v1/batch"</span>, &buf)
+req.Header.<span class="tok-fn">Set</span>(<span class="tok-str">"Authorization"</span>, <span class="tok-str">"Bearer ptmd_live_3f8a2b9c1e6d4a7f"</span>)
+req.Header.<span class="tok-fn">Set</span>(<span class="tok-str">"Content-Type"</span>, w.<span class="tok-fn">FormDataContentType</span>())</code></pre>
+            </div>
+          </div>
+
+          <div class="code-tag"><span class="dot green"></span> Response Example · 202 Accepted</div>
+          <div class="code-block">
+            <div class="code-tabs">
+              <button class="code-tab active"><span class="tdot"></span>JSON</button>
+              <span class="code-lang-meta">202 · application/json</span>
+              <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+            </div>
+            <div class="code-body">
+              <pre class="code-pane active json-pane"><code></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Webhooks ===== -->
+    <section class="doc-section" id="webhooks" data-toc-title="Webhooks">
+      <span class="sec-eyebrow"><span class="num">04</span> · 回调</span>
+      <h2 class="doc-h1">Webhooks</h2>
+      <p class="doc-p">Webhook 可让你无需轮询即可接收任务完成通知。在 <code>POST /v1/convert</code> 或 <code>POST /v1/batch</code> 中传入 <code>webhook_url</code>，任务结束时我们会向该地址发起 <strong>POST</strong> 请求。</p>
+
+      <ul class="doc-ul">
+        <li class="doc-li"><strong>重试策略</strong>：失败（非 2xx）后将按 30s / 2min / 10min / 30min 间隔重试，最多 4 次。</li>
+        <li class="doc-li"><strong>签名校验</strong>：每个请求携带 <code>PaperToMD-Signature</code> 头，值为 <code>sha256=HMAC(webhook_secret, body)</code>，务必校验以防伪造。</li>
+        <li class="doc-li"><strong>超时</strong>：你的服务需在 <strong>10 秒</strong>内返回 2xx，否则视为失败。</li>
+      </ul>
+
+      <h3 class="doc-h2">支持的事件类型 <a href="#webhooks" class="anchor-link">#</a></h3>
+      <table class="doc-table">
+        <thead><tr><th>event</th><th>触发时机</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mono">conversion.completed</span></td><td>任务成功完成</td><td>payload.data 中含 download_url</td></tr>
+          <tr><td><span class="mono">conversion.failed</span></td><td>任务转换失败</td><td>payload.data 中含 error 字段</td></tr>
+          <tr><td><span class="mono">batch.completed</span></td><td>批量任务全部结束</td><td>含汇总统计 succeeded / failed</td></tr>
+        </tbody>
+      </table>
+
+      <div class="code-tag"><span class="dot green"></span> Webhook Payload Example</div>
+      <div class="code-block">
+        <div class="code-tabs">
+          <button class="code-tab active"><span class="tdot"></span>JSON</button>
+          <span class="code-lang-meta">POST · your webhook</span>
+          <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+        </div>
+        <div class="code-body">
+          <pre class="code-pane active json-pane"><code></code></pre>
+        </div>
+      </div>
+
+      <div class="code-tag"><span class="dot"></span> 签名校验示例</div>
+      <div class="code-block" data-codegroup="verify">
+        <div class="code-tabs">
+          <button class="code-tab active" data-lang="python"><span class="tdot"></span>Python</button>
+          <button class="code-tab" data-lang="javascript"><span class="tdot"></span>JavaScript</button>
+          <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+        </div>
+        <div class="code-body">
+          <pre class="code-pane active" data-lang="python"><code><span class="tok-key">import</span> hmac, hashlib
+
+<span class="tok-key">def</span> <span class="tok-fn">verify</span>(signature_header, raw_body, secret):
+    <span class="tok-com"># signature_header 格式：sha256=4f8a2b9c1e6d4a7f...</span>
+    expected = <span class="tok-str">"sha256="</span> + hmac.<span class="tok-fn">new</span>(
+        secret.<span class="tok-fn">encode</span>(), raw_body, hashlib.sha256
+    ).<span class="tok-fn">hexdigest</span>()
+    <span class="tok-key">return</span> hmac.<span class="tok-fn">compare_digest</span>(expected, signature_header)
+
+<span class="tok-com"># Flask 示例</span>
+<span class="tok-key">@app</span>.post(<span class="tok-str">"/hooks/papertomd"</span>)
+<span class="tok-key">def</span> <span class="tok-fn">hook</span>():
+    sig = request.headers.<span class="tok-fn">get</span>(<span class="tok-str">"PaperToMD-Signature"</span>, <span class="tok-str">""</span>)
+    <span class="tok-key">if not</span> <span class="tok-fn">verify</span>(sig, request.data, WEBHOOK_SECRET):
+        <span class="tok-key">return</span> <span class="tok-str">""</span>, 401
+    payload = request.<span class="tok-fn">get_json</span>()
+    <span class="tok-key">if</span> payload[<span class="tok-str">"event"</span>] == <span class="tok-str">"conversion.completed"</span>:
+        <span class="tok-fn">handle_completed</span>(payload[<span class="tok-str">"data"</span>])
+    <span class="tok-key">return</span> <span class="tok-str">""</span>, 200</code></pre>
+          <pre class="code-pane" data-lang="javascript"><code><span class="tok-key">import</span> crypto <span class="tok-key">from</span> <span class="tok-str">'crypto'</span>;
+
+<span class="tok-key">function</span> <span class="tok-fn">verify</span>(sigHeader, rawBody, secret) {
+  <span class="tok-com">// sigHeader 格式：sha256=4f8a2b9c1e6d4a7f...</span>
+  <span class="tok-key">const</span> expected = <span class="tok-str">'sha256='</span> + crypto
+    .<span class="tok-fn">createHmac</span>(<span class="tok-str">'sha256'</span>, secret)
+    .<span class="tok-fn">update</span>(rawBody)
+    .<span class="tok-fn">digest</span>(<span class="tok-str">'hex'</span>);
+  <span class="tok-key">return</span> crypto.timingSafeEqual(
+    Buffer.<span class="tok-fn">from</span>(expected), Buffer.<span class="tok-fn">from</span>(sigHeader)
+  );
+}
+
+<span class="tok-com">// Express 示例（需用 raw body）</span>
+app.<span class="tok-fn">post</span>(<span class="tok-str">'/hooks/papertomd'</span>, <span class="tok-fn">express.raw</span>({ type: <span class="tok-str">'*/*'</span> }), (req, res) => {
+  <span class="tok-key">if</span> (!<span class="tok-fn">verify</span>(req.headers[<span class="tok-str">'papertomd-signature'</span>], req.body, SECRET))
+    <span class="tok-key">return</span> res.<span class="tok-fn">status</span>(401).<span class="tok-fn">end</span>();
+  <span class="tok-key">const</span> payload = JSON.<span class="tok-fn">parse</span>(req.body);
+  <span class="tok-key">if</span> (payload.event === <span class="tok-str">'conversion.completed'</span>)
+    <span class="tok-fn">handleCompleted</span>(payload.data);
+  res.<span class="tok-fn">status</span>(200).<span class="tok-fn">end</span>();
+});</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Rate Limits ===== -->
+    <section class="doc-section" id="rate-limits" data-toc-title="Rate Limits">
+      <span class="sec-eyebrow"><span class="num">05</span> · 限流</span>
+      <h2 class="doc-h1">Rate Limits</h2>
+      <p class="doc-p">速率限制按 <strong>API Key</strong> 维度计算，采用滑动窗口算法。超限将返回 <code>429 rate_limited</code>。所有响应都包含限流信息头，建议根据这些头动态调节请求频率。</p>
+
+      <h3 class="doc-h2">套餐限额 <a href="#rate-limits" class="anchor-link">#</a></h3>
+      <table class="doc-table">
+        <thead><tr><th>套餐</th><th>请求/分钟</th><th>请求/天</th><th>并发任务</th><th>月度配额</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge-pill warn">Free</span></td><td class="mono">5</td><td class="mono">100</td><td class="mono">1</td><td class="mono">1 conversion</td></tr>
+          <tr><td><span class="badge-pill ok">Pro</span></td><td class="mono">60</td><td class="mono">5,000</td><td class="mono">5</td><td class="mono">500 pages</td></tr>
+          <tr><td><span class="badge-pill ok">API</span></td><td class="mono">300</td><td class="mono">50,000</td><td class="mono">20</td><td class="mono">2,000 pages</td></tr>
+          <tr><td><span class="badge-pill err">Enterprise</span></td><td class="mono">∞</td><td class="mono">∞</td><td class="mono">100</td><td class="mono">定制</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="doc-h2">响应头 <a href="#rate-limits" class="anchor-link">#</a></h3>
+      <div class="code-block">
+        <div class="code-tabs">
+          <button class="code-tab active"><span class="tdot"></span>Headers</button>
+          <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+        </div>
+        <div class="code-body">
+          <pre class="code-pane active"><code><span class="tok-prop">X-RateLimit-Limit</span><span class="tok-punc">:</span> <span class="tok-num">60</span>              <span class="tok-com"># 当前窗口上限</span>
+<span class="tok-prop">X-RateLimit-Remaining</span><span class="tok-punc">:</span> <span class="tok-num">42</span>          <span class="tok-com"># 剩余可用</span>
+<span class="tok-prop">X-RateLimit-Reset</span><span class="tok-punc">:</span> <span class="tok-num">1753449600</span>       <span class="tok-com"># 窗口重置 Unix 时间戳</span>
+<span class="tok-prop">X-RateLimit-Policy</span><span class="tok-punc">:</span> <span class="tok-num">60</span><span class="tok-punc">;</span>w<span class="tok-punc">=</span><span class="tok-num">60</span>        <span class="tok-com"># 60 次 / 60 秒窗口</span></code></pre>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="ct-title">限流最佳实践</span>
+        指数退避重试：首次 429 后等待 1s，再次失败等待 2s / 4s / 8s，最多重试 5 次。务必读取 <code>Retry-After</code> 头获取建议等待秒数。
+      </div>
+    </section>
+
+    <!-- ===== Error Codes ===== -->
+    <section class="doc-section" id="errors" data-toc-title="Error Codes">
+      <span class="sec-eyebrow"><span class="num">06</span> · 错误</span>
+      <h2 class="doc-h1">Error Codes</h2>
+      <p class="doc-p">所有错误响应统一为以下 JSON 结构。HTTP 状态码与 <code>error.code</code> 一一对应，便于程序化处理。</p>
+
+      <div class="code-block">
+        <div class="code-tabs">
+          <button class="code-tab active"><span class="tdot"></span>Error Schema</button>
+          <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+        </div>
+        <div class="code-body">
+          <pre class="code-pane active json-pane"><code></code></pre>
+        </div>
+      </div>
+
+      <h3 class="doc-h2">错误码一览 <a href="#errors" class="anchor-link">#</a></h3>
+      <table class="doc-table">
+        <thead><tr><th>HTTP</th><th>code</th><th>含义</th><th>处理建议</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge-pill warn">400</span></td><td class="mono">bad_request</td><td>请求参数错误或缺失</td><td>检查请求体格式与必填字段</td></tr>
+          <tr><td><span class="badge-pill err">401</span></td><td class="mono">unauthorized</td><td>API Key 无效或缺失</td><td>检查 Authorization 头格式</td></tr>
+          <tr><td><span class="badge-pill err">403</span></td><td class="mono">forbidden</td><td>无权访问该资源</td><td>确认套餐是否支持该功能</td></tr>
+          <tr><td><span class="badge-pill err">404</span></td><td class="mono">not_found</td><td>资源不存在或已过期</td><td>检查 id 是否正确、结果是否已过期</td></tr>
+          <tr><td><span class="badge-pill warn">409</span></td><td class="mono">conflict</td><td>资源状态冲突</td><td>幂等键重复使用时常见</td></tr>
+          <tr><td><span class="badge-pill warn">413</span></td><td class="mono">payload_too_large</td><td>文件超过大小限制</td><td>单文件 ≤ 50MB，批量 ≤ 500MB</td></tr>
+          <tr><td><span class="badge-pill warn">415</span></td><td class="mono">unsupported_media_type</td><td>不支持的文件格式</td><td>仅支持 PDF/PNG/JPG/WebP/TIFF</td></tr>
+          <tr><td><span class="badge-pill warn">422</span></td><td class="mono">validation_error</td><td>请求格式正确但语义错误</td><td>详见 error.details 字段</td></tr>
+          <tr><td><span class="badge-pill err">429</span></td><td class="mono">rate_limited</td><td>请求频率超限</td><td>读取 Retry-After 头退避重试</td></tr>
+          <tr><td><span class="badge-pill err">500</span></td><td class="mono">server_error</td><td>服务器内部错误</td><td>重试 2-3 次，仍失败请联系支持</td></tr>
+          <tr><td><span class="badge-pill err">503</span></td><td class="mono">service_unavailable</td><td>服务暂时不可用</td><td>维护或过载，1 分钟后重试</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== SDKs ===== -->
+    <section class="doc-section" id="sdks" data-toc-title="SDKs">
+      <span class="sec-eyebrow"><span class="num">07</span> · SDK</span>
+      <h2 class="doc-h1">SDKs</h2>
+      <p class="doc-p">官方 SDK 封装了认证、重试、文件流等细节，比直接调用 REST 更省心。所有 SDK 均开源，欢迎在 GitHub 提交 Issue 与 PR。</p>
+
+      <div class="sdk-grid">
+        <div class="sdk-card">
+          <div class="sdk-head">
+            <div class="sdk-logo">Py</div>
+            <div class="sdk-name">Python</div>
+            <div class="sdk-ver">v1.4.2</div>
+          </div>
+          <div class="sdk-install">pip install papertomd</div>
+        </div>
+        <div class="sdk-card">
+          <div class="sdk-head">
+            <div class="sdk-logo">JS</div>
+            <div class="sdk-name">JavaScript</div>
+            <div class="sdk-ver">v2.1.0</div>
+          </div>
+          <div class="sdk-install">npm i @papertomd/sdk</div>
+        </div>
+        <div class="sdk-card">
+          <div class="sdk-head">
+            <div class="sdk-logo">Go</div>
+            <div class="sdk-name">Go</div>
+            <div class="sdk-ver">v1.2.0</div>
+          </div>
+          <div class="sdk-install">go get github.com/papertomd/go</div>
+        </div>
+        <div class="sdk-card">
+          <div class="sdk-head">
+            <div class="sdk-logo">Rb</div>
+            <div class="sdk-name">Ruby</div>
+            <div class="sdk-ver">v0.9.1</div>
+          </div>
+          <div class="sdk-install">gem install papertomd</div>
+        </div>
+        <div class="sdk-card">
+          <div class="sdk-head">
+            <div class="sdk-logo">Rs</div>
+            <div class="sdk-name">Rust</div>
+            <div class="sdk-ver">v0.4.0</div>
+          </div>
+          <div class="sdk-install">cargo add papertomd</div>
+        </div>
+        <div class="sdk-card">
+          <div class="sdk-head">
+            <div class="sdk-logo">PH</div>
+            <div class="sdk-name">PHP</div>
+            <div class="sdk-ver">v1.0.3</div>
+          </div>
+          <div class="sdk-install">composer req papertomd/sdk</div>
+        </div>
+      </div>
+
+      <div class="code-tag"><span class="dot"></span> Python SDK 示例</div>
+      <div class="code-block">
+        <div class="code-tabs">
+          <button class="code-tab active"><span class="tdot"></span>Python</button>
+          <span class="code-lang-meta">papertomd v1.4.2</span>
+          <button class="code-copy"><span class="c-ic c-copy"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"/></svg></span><span class="c-ic c-check"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span><span class="c-label">Copy</span></button>
+        </div>
+        <div class="code-body">
+          <pre class="code-pane active"><code><span class="tok-key">from</span> papertomd <span class="tok-key">import</span> Client
+
+client = <span class="tok-fn">Client</span>(api_key=<span class="tok-str">"ptmd_live_3f8a2b9c1e6d4a7f"</span>)
+
+<span class="tok-com"># 一行完成转换（同步等待结果）</span>
+result = client.convert.<span class="tok-fn">file</span>(
+    <span class="tok-str">"report.pdf"</span>,
+    ocr=<span class="tok-bool">True</span>,
+    lang=<span class="tok-str">"auto"</span>,
+)
+<span class="tok-fn">print</span>(result.markdown)          <span class="tok-com"># → Markdown 文本</span>
+<span class="tok-fn">print</span>(result.tables_count)     <span class="tok-com"># → 7</span>
+
+<span class="tok-com"># 异步 + Webhook</span>
+task = client.convert.<span class="tok-fn">file_async</span>(
+    <span class="tok-str">"report.pdf"</span>,
+    webhook_url=<span class="tok-str">"https://yourapp.com/hooks/papertomd"</span>,
+)
+<span class="tok-fn">print</span>(task.id)                  <span class="tok-com"># → conv_8f3a2b1c9d4e7f6a</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 右侧目录（当前页锚点） -->
+  <aside class="toc">
+    <div class="toc-label">On this page</div>
+    <nav class="toc-list" id="tocList">
+      <!-- 由 JS 动态生成 -->
+    </nav>
+  </aside>
+</div>
+
+<!-- 移动端侧边栏切换 + 遮罩 -->
+<div class="scrim" id="scrim" onclick="closeSidebar()"></div>
+<button class="side-toggle" id="sideToggle" aria-label="切换目录">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M3 12h18M3 18h18"/></svg>
+</button>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <a href="design-d.html" class="foot-brand-mark">Paper<span class="dot">.</span></a>
+      <span class="foot-brand-tag">to MD</span>
+    </div>
+    <div class="foot-links">
+      <a href="design-d.html">Home</a>
+      <a href="upload.html">Convert</a>
+      <a href="pricing-detail.html">Pricing</a>
+      <a href="api-docs.html">API</a>
+    </div>
+    <div class="foot-copy">© 2025 Paper to MD. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   1. 顶部导航栏：滚动状态 + 进度条
+   ============================================================ */
+function updateNav() {
+  const nav = document.getElementById('nav');
+  const progress = document.getElementById('navProgress');
+  const scrollY = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+  nav.classList.toggle('scrolled', scrollY > 20);
+  if (progress) progress.style.width = pct + '%';
+}
+function toggleNav() {
+  document.getElementById('navToggle').classList.toggle('open');
+  openSidebar();
+}
+window.addEventListener('scroll', updateNav, { passive: true });
+window.addEventListener('load', updateNav);
+
+/* ============================================================
+   2. 移动端侧边栏开关
+   ============================================================ */
+function openSidebar() {
+  const sb = document.getElementById('sidebar');
+  const scrim = document.getElementById('scrim');
+  if (window.innerWidth <= 900) {
+    sb.classList.add('open');
+    scrim.classList.add('show');
+  }
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('scrim').classList.remove('show');
+}
+document.getElementById('sideToggle').addEventListener('click', openSidebar);
+// 点击侧边栏链接后，移动端自动收起
+document.querySelectorAll('.side-link').forEach(a => {
+  a.addEventListener('click', () => { if (window.innerWidth <= 900) closeSidebar(); });
+});
+
+/* ============================================================
+   3. 代码 Tab 切换（同组内切换语言）
+   ============================================================ */
+document.querySelectorAll('.code-block').forEach(block => {
+  const tabs = block.querySelectorAll('.code-tab');
+  const panes = block.querySelectorAll('.code-pane');
+  // 仅当 tab 带有 data-lang 时才作为语言切换（避免单语言块的 tab）
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const lang = tab.dataset.lang;
+      if (!lang) return; // 单语言块（如纯 JSON / Headers）不切换
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      panes.forEach(p => {
+        p.classList.toggle('active', p.dataset.lang === lang);
+      });
+    });
+  });
+});
+
+/* ============================================================
+   4. 一键复制（含勾选动画）
+   ============================================================ */
+document.querySelectorAll('.code-copy').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const block = btn.closest('.code-block');
+    const activePane = block.querySelector('.code-pane.active');
+    if (!activePane) return;
+    const text = activePane.innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      // 兼容降级方案
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+    const label = btn.querySelector('.c-label');
+    const original = label ? label.textContent : '';
+    btn.classList.add('copied');
+    if (label) label.textContent = 'Copied';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      if (label) label.textContent = original || 'Copy';
+    }, 1800);
+  });
+});
+
+/* ============================================================
+   5. JSON 语法高亮
+   ============================================================ */
+function highlightJSON(jsonStr) {
+  // 转义 HTML 特殊字符，避免注入与渲染错误
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return esc(jsonStr).replace(
+    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)/g,
+    (match) => {
+      let cls = 'tok-num';
+      if (/^"/.test(match)) {
+        cls = /:\s*$/.test(match) ? 'tok-key' : 'tok-str';
+      } else if (/true|false/.test(match)) {
+        cls = 'tok-bool';
+      } else if (/null/.test(match)) {
+        cls = 'tok-null';
+      }
+      return '<span class="' + cls + '">' + match + '</span>';
+    }
+  ).replace(/([{}\[\],])/g, '<span class="tok-punc">$1</span>');
+}
+
+// 真实 JSON 响应数据示例
+const jsonSamples = [
+  // POST /v1/convert 响应
+  {
+    id: "conv_8f3a2b1c9d4e7f6a",
+    status: "processing",
+    created_at: "2025-07-25T08:30:42Z",
+    estimated_duration: 12,
+    pages: 24,
+    options: { format: "markdown", ocr: true, lang: "auto", tables: true },
+    webhook_url: "https://yourapp.com/hooks/papertomd"
+  },
+  // GET /v1/status 响应
+  {
+    id: "conv_8f3a2b1c9d4e7f6a",
+    status: "completed",
+    progress: 100,
+    created_at: "2025-07-25T08:30:42Z",
+    completed_at: "2025-07-25T08:30:54Z",
+    duration_ms: 12034,
+    pages: 24,
+    result: {
+      markdown_chars: 18204,
+      tables_extracted: 7,
+      images_extracted: 3,
+      download_url: "/v1/download/conv_8f3a2b1c9d4e7f6a",
+      expires_at: "2025-07-25T09:30:54Z"
+    }
+  },
+  // POST /v1/batch 响应
+  {
+    batch_id: "batch_2c7f4e1a9b3d8f6e",
+    status: "queued",
+    total_files: 3,
+    created_at: "2025-07-25T08:35:00Z",
+    files: [
+      { id: "conv_a1b2c3d4e5f6a7b8", filename: "doc1.pdf", status: "queued" },
+      { id: "conv_c9d0e1f2a3b4c5d6", filename: "doc2.pdf", status: "queued" },
+      { id: "conv_e7f8a9b0c1d2e3f4", filename: "scan.png", status: "queued" }
+    ]
+  },
+  // Webhook payload
+  {
+    event: "conversion.completed",
+    timestamp: "2025-07-25T08:30:54Z",
+    data: {
+      id: "conv_8f3a2b1c9d4e7f6a",
+      batch_id: null,
+      status: "completed",
+      duration_ms: 12034,
+      pages: 24,
+      download_url: "/v1/download/conv_8f3a2b1c9d4e7f6a"
+    },
+    signature: "sha256=4f8a2b9c1e6d4a7f8e9c0b3a5d2e1f7a..."
+  },
+  // Error schema
+  {
+    error: {
+      code: "validation_error",
+      message: "options.lang must be one of: auto, zh, en, ja, ...",
+      details: [
+        { field: "options.lang", issue: "unsupported_value", received: "klingon" }
+      ],
+      request_id: "req_7f3a2b1c9d4e8f6a"
+    }
+  }
+];
+
+// 渲染所有 JSON 块
+document.querySelectorAll('.json-pane').forEach((pane, idx) => {
+  const sample = jsonSamples[idx];
+  if (sample) {
+    pane.querySelector('code').innerHTML = highlightJSON(JSON.stringify(sample, null, 2));
+  }
+});
+
+/* ============================================================
+   6. 滚动监听：侧边栏当前章节高亮 + 右侧 TOC 联动
+   ============================================================ */
+const sideLinks = document.querySelectorAll('.side-link');
+const docSections = document.querySelectorAll('.doc-section');
+
+// 为右侧 TOC 动态生成当前章节的子标题锚点
+const tocList = document.getElementById('tocList');
+function buildTOCFor(activeSection) {
+  tocList.innerHTML = '';
+  if (!activeSection) return;
+  // 收集该 section 内的 doc-h2 子标题作为锚点
+  const heads = activeSection.querySelectorAll('.doc-h2');
+  heads.forEach(h => {
+    if (!h.id) return;
+    const a = document.createElement('a');
+    a.className = 'toc-link';
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim();
+    a.dataset.tocTarget = h.id;
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById(h.id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    tocList.appendChild(a);
+  });
+  // 若该 section 没有 doc-h2，则用 section 自身标题占位
+  if (heads.length === 0 && activeSection.id) {
+    const title = activeSection.dataset.tocTitle || activeSection.id;
+    const a = document.createElement('a');
+    a.className = 'toc-link active';
+    a.textContent = title;
+    tocList.appendChild(a);
+  }
+}
+
+/* ============================================================
+   7. IntersectionObserver：章节进入视口时更新高亮与 TOC
+   ============================================================ */
+let activeTocId = null;
+const sectionObserver = new IntersectionObserver((entries) => {
+  // 选择当前最靠近视口顶部的可见 section
+  let best = null, bestRatio = 0;
+  entries.forEach(e => {
+    if (e.isIntersecting && e.intersectionRatio > bestRatio) {
+      best = e.target; bestRatio = e.intersectionRatio;
+    }
+  });
+  if (!best) return;
+  const id = best.id;
+  if (id === activeTocId) return;
+  activeTocId = id;
+
+  // 左侧侧边栏高亮（主项 + 子项）
+  sideLinks.forEach(link => {
+    link.classList.toggle('active', link.dataset.sec === id);
+  });
+  // 若激活的是端点子项，则同时高亮父级 Endpoints
+  const subLink = document.querySelector('.side-sub[data-sec="' + id + '"]');
+  if (subLink) {
+    const parent = document.querySelector('.side-link[data-sec="endpoints"]');
+    if (parent) parent.classList.add('active');
+  }
+
+  // 右侧 TOC 重建为当前 section 的子标题
+  buildTOCFor(best);
+}, { rootMargin: '-80px 0px -60% 0px', threshold: [0, 0.1, 0.3] });
+
+docSections.forEach(sec => sectionObserver.observe(sec));
+
+/* ============================================================
+   8. 右侧 TOC 当前子标题高亮（细化 scroll-spy）
+   ============================================================ */
+const tocTargets = document.querySelectorAll('.doc-h2');
+const tocHeadObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      document.querySelectorAll('.toc-link').forEach(link => {
+        link.classList.toggle('active', link.dataset.tocTarget === id);
+      });
+    }
+  });
+}, { rootMargin: '-80px 0px -75% 0px', threshold: 0 });
+tocTargets.forEach(h => { if (h.id) tocHeadObserver.observe(h); });
+
+/* ============================================================
+   9. 章节内容 reveal 动画
+   ============================================================ */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.doc-hero, .doc-section, .endpoint, .sdk-card').forEach(el => {
+  el.classList.add('reveal');
+  revealObserver.observe(el);
+});
+
+/* ============================================================
+   10. 锚点链接平滑滚动（兼容 #hash 跳转）
+   ============================================================ */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function (e) {
+    const href = this.getAttribute('href');
+    if (!href || href === '#') return;
+    const target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // 更新 URL hash 但不触发默认跳转
+      history.replaceState(null, '', href);
+    }
+  });
+});
+
+/* ============================================================
+   11. 初始化：默认构建第一个 section 的 TOC
+   ============================================================ */
+window.addEventListener('load', () => {
+  updateNav();
+  const first = document.querySelector('.doc-section');
+  if (first) buildTOCFor(first);
+});
+</script>
+
+</body>
+</html>
