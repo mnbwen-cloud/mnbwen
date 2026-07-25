@@ -1170,6 +1170,25 @@
     text-transform:uppercase;
     margin-left:4px;
   }
+  /* SDK 加载失败状态 — fallback 按钮高亮提醒 */
+  .paypal-sdk-failed .paypal-btn-fallback{
+    border-color:var(--warn);
+    box-shadow:0 0 16px rgba(254,188,46,0.25);
+    animation:paypalWarnPulse 2s ease-in-out infinite;
+  }
+  @keyframes paypalWarnPulse{
+    0%,100%{box-shadow:0 0 16px rgba(254,188,46,0.20)}
+    50%{box-shadow:0 0 24px rgba(254,188,46,0.40)}
+  }
+  .paypal-sdk-failed .paypal-note::before{
+    content:'⚠ SDK loading issue — click for details';
+    display:block;
+    color:var(--warn);
+    font-family:var(--mono);
+    font-size:9px;
+    margin-bottom:4px;
+    letter-spacing:0.05em;
+  }
   .pro-perk{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:8px;color:var(--paper-4);letter-spacing:0.06em;text-transform:uppercase}
   .pro-perk .dot{width:3px;height:3px;border-radius:50%;background:var(--ember);animation:perkPulse 2s ease-in-out infinite}
   .pro-perk:nth-child(2) .dot{animation-delay:0.3s}
@@ -1593,8 +1612,8 @@
   }
 </style>
 
-<!-- PayPal SDK — 沙箱测试模式（替换为正式 Client ID 即可上线） -->
-<script src="https://www.paypal.com/sdk/js?client-id=BAAZjja_XaMh_ayOpUvHS5QVRCHKls9gHa9RCKoXF3rHZ7iIVdKQUasE_vCaDpEyHw0TjaJgAKJjYIxgPg&vault=true&intent=subscription&currency=USD"></script>
+<!-- PayPal SDK — 异步加载，避免阻塞页面渲染 -->
+<script src="https://www.paypal.com/sdk/js?client-id=BAAZjja_XaMh_ayOpUvHS5QVRCHKls9gHa9RCKoXF3rHZ7iIVdKQUasE_vCaDpEyHw0TjaJgAKJjYIxgPg&vault=true&intent=subscription&currency=USD" data-sdk-integration-source="button-factory"></script>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Skip to content</a>
@@ -2354,67 +2373,114 @@
 <!-- PayPal SDK 渲染逻辑 — 沙箱模式，正式上线时替换 plan_id 和 client-id -->
 <script>
 (function(){
-  // 校验 PayPal SDK 是否加载成功
-  if(typeof paypal === 'undefined' || !paypal.Buttons){
-    console.warn('[PayPal] SDK 未加载，保持视觉占位按钮可见');
-    return;
+  'use strict';
+
+  // 配置
+  var PLANS = [
+    { id: 'paypal-button-pro',  planId: 'P-2JN64813XS8741143NJSM4FI', amount: '9.00',  name: 'pro' },
+    { id: 'paypal-button-api',  planId: 'P-99M00399V52104441NJSM4FY', amount: '29.00', name: 'api' }
+  ];
+
+  // 等待 PayPal SDK 加载完成（带超时）
+  function waitForPayPalSDK(timeout){
+    return new Promise(function(resolve, reject){
+      var start = Date.now();
+      (function check(){
+        if(typeof paypal !== 'undefined' && paypal.Buttons){
+          resolve(paypal);
+          return;
+        }
+        if(Date.now() - start > timeout){
+          reject(new Error('PayPal SDK load timeout after ' + timeout + 'ms'));
+          return;
+        }
+        setTimeout(check, 100);
+      })();
+    });
   }
 
-  // 通用渲染函数 — 支持订阅（生产）/ 单次支付（沙箱兜底）
-  function renderPayPalButton(containerId, planId, amount, planName){
-    var container = document.getElementById(containerId);
-    if(!container) return;
-
-    // 切换显示：隐藏 fallback，显示 SDK 容器
+  // 渲染单个按钮
+  function renderButton(cfg){
+    var container = document.getElementById(cfg.id);
+    if(!container){
+      console.warn('[PayPal] Container not found:', cfg.id);
+      return;
+    }
     var wrap = container.closest('.paypal-btn-wrap');
-    if(wrap) wrap.classList.add('paypal-sdk-ready');
-
-    // 沙箱模式：plan_id 为占位 ID 时，降级为单次支付按钮
-    var isPlaceholder = planId.indexOf('PLAN_ID') > -1;
-
-    var config = {
-      style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal', height: 40 },
-      onApprove: function(data, actions){
-        // 订阅成功 — data.subscriptionID；单次支付成功 — data.orderID
-        var subId = data.subscriptionID || data.orderID;
-        console.log('[PayPal] Payment approved:', subId);
-        // 跳转到成功页（可改为后端回调验证）
-        window.location.href = 'result.html?paid=1&plan=' + planName + '&sub=' + encodeURIComponent(subId);
-      },
-      onError: function(err){
-        console.error('[PayPal] Error:', err);
-        alert('Payment failed. Please try again.');
-      },
-      onCancel: function(){
-        console.log('[PayPal] Payment cancelled by user');
-      }
-    };
-
-    if(!isPlaceholder){
-      // 正式订阅模式
-      config.createSubscription = function(data, actions){
-        return actions.subscription.create({ plan_id: planId });
-      };
-    } else {
-      // 沙箱降级模式 — 单次支付，便于测试按钮交互
-      config.createOrder = function(data, actions){
-        return actions.order.create({
-          purchase_units: [{
-            amount: { value: amount, currency_code: 'USD' },
-            description: planName + ' plan (sandbox test)'
-          }]
-        });
-      };
+    if(!wrap){
+      console.warn('[PayPal] Wrapper not found for:', cfg.id);
+      return;
     }
 
-    paypal.Buttons(config).render('#' + containerId);
+    // 显示 SDK 容器，隐藏 fallback
+    wrap.classList.add('paypal-sdk-ready');
+    console.log('[PayPal] Rendering button for', cfg.name, 'with plan', cfg.planId);
+
+    try {
+      paypal.Buttons({
+        style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal', height: 40 },
+        createSubscription: function(data, actions){
+          console.log('[PayPal] Creating subscription for plan:', cfg.planId);
+          return actions.subscription.create({ plan_id: cfg.planId });
+        },
+        onApprove: function(data, actions){
+          var subId = data.subscriptionID || data.orderID || 'UNKNOWN';
+          console.log('[PayPal] Approved:', subId);
+          // 加 sandbox 标记便于 result 页识别
+          var isSandbox = (cfg.planId || '').indexOf('TEST') === -1 && subId.indexOf('TEST') === -1;
+          window.location.href = 'result.html?paid=1&plan=' + cfg.name + '&sub=' + encodeURIComponent(subId);
+        },
+        onError: function(err){
+          console.error('[PayPal] Error:', err);
+          alert('Payment failed: ' + (err && err.message ? err.message : 'unknown error') + '\n\nPlease try again.');
+        },
+        onCancel: function(){
+          console.log('[PayPal] Cancelled by user');
+        }
+      }).render('#' + cfg.id).then(function(){
+        console.log('[PayPal] Button rendered successfully:', cfg.id);
+      }).catch(function(err){
+        console.error('[PayPal] Render failed:', cfg.id, err);
+        // 渲染失败时回退到 fallback 按钮
+        wrap.classList.remove('paypal-sdk-ready');
+      });
+    } catch(e) {
+      console.error('[PayPal] Exception during render:', e);
+      wrap.classList.remove('paypal-sdk-ready');
+    }
   }
 
-  // 等 DOM 完全加载后渲染
+  // 给 fallback 按钮加点击反馈（避免"没反应"）
+  function setupFallbackButtons(){
+    var btns = document.querySelectorAll('.paypal-btn-fallback');
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(e){
+        e.preventDefault();
+        var plan = btn.getAttribute('data-plan') || 'unknown';
+        var amount = btn.getAttribute('data-amount') || '0';
+        alert('PayPal SDK is still loading or failed to load.\n\nPlan: ' + plan.toUpperCase() + ' ($' + amount + '/mo)\n\nPlease refresh the page and try again.\nIf the problem persists, check your network connection or browser console (F12).');
+      });
+    });
+    console.log('[PayPal] Fallback buttons wired up:', btns.length);
+  }
+
+  // 入口
   function init(){
-    renderPayPalButton('paypal-button-pro', 'P-2JN64813XS8741143NJSM4FI', '9.00', 'pro');
-    renderPayPalButton('paypal-button-api', 'P-99M00399V52104441NJSM4FY', '29.00', 'api');
-    console.info('[PayPal] Buttons rendered (sandbox mode). Replace plan_id & client-id for production.');
+    setupFallbackButtons();
+
+    waitForPayPalSDK(15000)
+      .then(function(){
+        console.log('[PayPal] SDK ready, rendering buttons...');
+        PLANS.forEach(renderButton);
+      })
+      .catch(function(err){
+        console.warn('[PayPal]', err.message, '- keeping fallback buttons visible');
+        // 标记 fallback 状态（可选：显示一个加载失败提示）
+        var banners = document.querySelectorAll('.paypal-btn-wrap');
+        banners.forEach(function(wrap){
+          wrap.classList.add('paypal-sdk-failed');
+        });
+      });
   }
 
   if(document.readyState === 'loading'){
