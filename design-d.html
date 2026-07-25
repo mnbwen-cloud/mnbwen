@@ -136,317 +136,186 @@
   .hero-meta .dot{width:6px;height:6px;border-radius:50%;background:var(--moss);box-shadow:0 0 8px var(--success-soft)}
 
   /* ============================================
-     HERO PAPER STACK — CLEAR PAGE-TURN ANIMATION
+     HERO GLASS STACK — FROSTED GLASS DOCUMENT PAGES
      ============================================ */
   .hero-visual{position:relative;height:440px;display:flex;align-items:center;justify-content:center;perspective:1500px}
-  
-  /* The book stack container */
-  .paper-stack{
-    position: relative;
-    width: 280px;
-    height: 360px;
-    transform-style: preserve-3d;
-    transform: rotateX(8deg) rotateY(-12deg);
-    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 磨玻璃文件堆叠容器 */
+  .glass-stack{
+    position:relative;
+    width:260px;
+    height:340px;
+    transform-style:preserve-3d;
+    transform:rotateX(12deg) rotateY(-15deg);
+    transition:transform 0.8s cubic-bezier(0.22,1,0.36,1);
   }
-  .hero-visual:hover .paper-stack{
-    transform: rotateX(5deg) rotateY(-8deg) translateY(-8px);
+  .hero-visual:hover .glass-stack{
+    transform:rotateX(6deg) rotateY(-8deg) translateY(-6px);
   }
 
-  /* Base of the stack — the "block" of papers */
-  .paper-base{
-    position: absolute;
-    bottom: 0;
-    left: 10px;
-    right: 0;
-    height: 100%;
-    background: linear-gradient(135deg, #E8E1D4, #D4CDC0);
-    border-radius: 4px;
-    box-shadow: 
-      12px 12px 40px rgba(0,0,0,0.4),
-      inset -4px 0 8px rgba(0,0,0,0.08),
-      inset 0 -4px 8px rgba(0,0,0,0.05);
-    z-index: 1;
+  /* 单页磨玻璃文件 */
+  .glass-page{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:6px;
+    padding:22px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    transform-style:preserve-3d;
+    transition:transform 0.7s cubic-bezier(0.22,1,0.36,1),box-shadow 0.7s cubic-bezier(0.22,1,0.36,1);
+    /* 磨玻璃质感核心 */
+    background:linear-gradient(135deg,rgba(255,255,255,0.10) 0%,rgba(255,255,255,0.04) 50%,rgba(255,255,255,0.07) 100%);
+    backdrop-filter:blur(14px) saturate(1.2);
+    -webkit-backdrop-filter:blur(14px) saturate(1.2);
+    border:1px solid rgba(255,255,255,0.12);
+    box-shadow:0 8px 32px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.10),inset 0 -1px 0 rgba(0,0,0,0.06);
+    overflow:hidden;
   }
-  .paper-base::before{
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 6px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.4), transparent);
-    border-radius: 4px 4px 0 0;
+  .glass-page::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;
+    height:50%;
+    background:linear-gradient(180deg,rgba(255,255,255,0.06) 0%,transparent 100%);
+    border-radius:6px 6px 0 0;
+    pointer-events:none;
   }
-  .paper-base::after{
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 10px;
-    background: linear-gradient(90deg, rgba(0,0,0,0.1), transparent);
-    border-radius: 4px 0 0 4px;
-  }
-
-  /* Individual pages that flip */
-  .paper-page{
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: var(--paper);
-    border-radius: 3px;
-    box-shadow: 
-      0 2px 8px rgba(0,0,0,0.12),
-      inset 0 0 0 1px rgba(0,0,0,0.03);
-    transform-origin: left center;
-    transform-style: preserve-3d;
-    backface-visibility: visible;
-    padding: 20px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  .glass-page::after{
+    content:'';
+    position:absolute;
+    top:0;left:0;
+    width:3px;height:100%;
+    background:linear-gradient(180deg,rgba(255,91,46,0.25),rgba(255,91,46,0.05),rgba(255,91,46,0.15));
+    border-radius:6px 0 0 6px;
+    pointer-events:none;
   }
 
-  /* Page front and back faces */
-  .paper-page .page-front,
-  .paper-page .page-back{
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    border-radius: 3px;
-    padding: 20px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  /* 每页的发光层 */
+  .gp-glow{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:80%;height:60%;
+    background:radial-gradient(ellipse,rgba(255,91,46,0.08),transparent 70%);
+    filter:blur(20px);
+    pointer-events:none;
+    opacity:0;
+    transition:opacity 0.6s var(--ease);
   }
-  .paper-page .page-front{
-    background: var(--paper);
-    z-index: 2;
+  .hero-visual:hover .gp-glow{opacity:1}
+
+  /* 文件内容线条 */
+  .gp-content{position:relative;z-index:2;display:flex;flex-direction:column;gap:5px}
+  .gp-title-line{height:10px;width:60%;background:linear-gradient(90deg,rgba(255,255,255,0.25),rgba(255,255,255,0.10));border-radius:2px;margin-bottom:6px}
+  .gp-line{height:5px;background:rgba(255,255,255,0.10);border-radius:2px;opacity:0.7}
+  .gp-line.short{width:35%}
+  .gp-line.med{width:60%}
+  .gp-line.long{width:85%}
+  .gp-line.h2{height:7px;width:45%;background:rgba(255,91,46,0.20);opacity:0.8;margin-top:6px}
+  .gp-line.accent{background:rgba(255,91,46,0.25);width:50%}
+  .gp-line.quote{width:70%;margin-left:14px;border-left:2px solid var(--ember);border-radius:0 2px 2px 0;height:5px;background:rgba(255,255,255,0.06)}
+  .gp-code{margin-top:4px;padding:6px 8px;background:rgba(0,0,0,0.25);border-radius:3px;border-left:2px solid var(--ember);display:flex;flex-direction:column;gap:4px}
+  .gp-code-line{height:4px;background:rgba(255,91,46,0.30);border-radius:1px;width:80%}
+  .gp-code-line.short{width:45%}
+
+  /* 文件格式标签 */
+  .gp-tag{
+    position:absolute;
+    top:10px;right:12px;
+    font-family:var(--mono);
+    font-size:8px;
+    color:rgba(255,255,255,0.35);
+    letter-spacing:0.08em;
+    z-index:3;
+    transition:all 0.4s var(--ease);
   }
-  .paper-page .page-back{
-    background: linear-gradient(270deg, #EDE6D9, #E0D9CC);
-    transform: rotateY(180deg);
-    box-shadow: inset 3px 0 6px rgba(0,0,0,0.06);
-  }
-  .paper-page .page-back::before{
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 12px;
-    background: linear-gradient(90deg, rgba(0,0,0,0.08), transparent);
-    border-radius: 0 3px 3px 0;
+  .gp-tag.accent{
+    color:var(--ember);
+    background:rgba(255,91,46,0.15);
+    padding:3px 8px;
+    border-radius:3px;
+    border:1px solid rgba(255,91,46,0.30);
   }
 
-  /* Page content lines */
-  .pp-line{
-    height: 6px;
-    background: var(--paper-3);
-    border-radius: 2px;
-    opacity: 0.6;
+  /* 折角效果 */
+  .gp-corner-fold{
+    position:absolute;
+    bottom:0;right:0;
+    width:0;height:0;
+    border-style:solid;
+    border-width:0 0 16px 16px;
+    border-color:transparent transparent rgba(255,255,255,0.08) transparent;
+    transition:border-width 0.5s var(--ease);
   }
-  .pp-line.title{height: 12px; width: 65%; background: var(--paper-5); opacity: 0.8; margin-bottom: 4px}
-  .pp-line.h2{height: 8px; width: 45%; background: var(--paper-4); opacity: 0.7; margin-top: 4px}
-  .pp-line.short{width: 35%}
-  .pp-line.med{width: 60%}
-  .pp-line.long{width: 85%}
-  .pp-line.code{font-family: var(--mono); height: 8px; background: rgba(255,91,46,0.2); width: 70%; border-radius: 2px; margin-left: 12px}
-  .pp-line.code-tag{background: rgba(255,91,46,0.35); width: 25%}
-  .pp-line.quote{width: 70%; margin-left: 16px; border-left: 3px solid var(--ember); border-radius: 0 2px 2px 0; height: 6px; background: var(--paper-2)}
+  .hero-visual:hover .gp-corner-fold{border-width:0 0 22px 22px}
 
-  /* ============================================
-     CLEAN SEQUENTIAL PAGE-FLIP ANIMATION
-     — Strict one-at-a-time page turns —
-     Total cycle: 14s
-     
-     0.0s - 1.0s:   All closed (pause)
-     1.0s - 2.2s:   Page 1 flips over
-     2.2s - 3.2s:   Pause
-     3.2s - 4.4s:   Page 2 flips over
-     4.4s - 5.4s:   Pause
-     5.4s - 6.6s:   Page 3 flips over
-     6.6s - 7.6s:   Pause
-     7.6s - 8.8s:   Page 4 flips over
-     8.8s - 11.5s:  Pause (show Markdown result)
-     11.5s - 12.5s: All snap back (reset)
-     12.5s - 14.0s: Pause (ready for next cycle)
-     ============================================ */
-
-  /* Page 1 — top page (flips first) */
-  .page-1{
-    z-index: 10;
-    animation: cleanFlip1 14s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  /* === 5页文件的堆叠位置和浮动动画 === */
+  /* 顶层 - 封面页 */
+  .gp-1{
+    z-index:10;
+    transform:translate(0,0) rotateZ(0deg);
+    animation:glassFloat1 6s ease-in-out infinite;
   }
-  .page-1 .page-front .pp-line:nth-child(1){margin-top: 8px}
-
-  @keyframes cleanFlip1{
-    0%, 7.1%{
-      transform: rotateY(0deg);
-      z-index: 10;
-    }
-    15.7%{
-      transform: rotateY(-178deg);
-      z-index: 10;
-    }
-    15.7%, 82.1%{
-      transform: rotateY(-178deg);
-      z-index: 2;
-    }
-    89.3%, 100%{
-      transform: rotateY(0deg);
-      z-index: 10;
-    }
+  /* 第二层 */
+  .gp-2{
+    z-index:9;
+    transform:translate(8px,6px) rotateZ(1.5deg);
+    animation:glassFloat2 7s ease-in-out infinite 0.5s;
+  }
+  /* 第三层 */
+  .gp-3{
+    z-index:8;
+    transform:translate(-6px,12px) rotateZ(-1deg);
+    animation:glassFloat3 8s ease-in-out infinite 1s;
+  }
+  /* 第四层 */
+  .gp-4{
+    z-index:7;
+    transform:translate(10px,18px) rotateZ(2deg);
+    animation:glassFloat4 6.5s ease-in-out infinite 1.5s;
+  }
+  /* 底层 - Markdown结果 */
+  .gp-5{
+    z-index:6;
+    transform:translate(-4px,24px) rotateZ(-1.5deg);
+    animation:glassFloat5 7.5s ease-in-out infinite 2s;
+    background:linear-gradient(135deg,rgba(255,91,46,0.08) 0%,rgba(255,255,255,0.04) 50%,rgba(255,91,46,0.06) 100%);
+    border-color:rgba(255,91,46,0.20);
+    box-shadow:0 8px 32px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.10),0 0 24px rgba(255,91,46,0.10);
   }
 
-  /* Page 2 — flips second */
-  .page-2{
-    z-index: 9;
-    top: 4px;
-    left: 4px;
-    animation: cleanFlip2 14s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  @keyframes glassFloat1{
+    0%,100%{transform:translate(0,0) rotateZ(0deg)}
+    50%{transform:translate(-2px,-4px) rotateZ(-0.5deg)}
+  }
+  @keyframes glassFloat2{
+    0%,100%{transform:translate(8px,6px) rotateZ(1.5deg)}
+    50%{transform:translate(6px,2px) rotateZ(2deg)}
+  }
+  @keyframes glassFloat3{
+    0%,100%{transform:translate(-6px,12px) rotateZ(-1deg)}
+    50%{transform:translate(-8px,8px) rotateZ(-1.5deg)}
+  }
+  @keyframes glassFloat4{
+    0%,100%{transform:translate(10px,18px) rotateZ(2deg)}
+    50%{transform:translate(8px,14px) rotateZ(1.5deg)}
+  }
+  @keyframes glassFloat5{
+    0%,100%{transform:translate(-4px,24px) rotateZ(-1.5deg)}
+    50%{transform:translate(-6px,20px) rotateZ(-2deg)}
   }
 
-  @keyframes cleanFlip2{
-    0%, 22.8%{
-      transform: rotateY(0deg);
-      z-index: 9;
-    }
-    31.4%{
-      transform: rotateY(-176deg);
-      z-index: 9;
-    }
-    31.4%, 82.1%{
-      transform: rotateY(-176deg);
-      z-index: 2;
-    }
-    89.3%, 100%{
-      transform: rotateY(0deg);
-      z-index: 9;
-    }
+  /* 悬停时文件扇形展开 */
+  .hero-visual:hover .gp-1{transform:translate(-20px,-10px) rotateZ(-8deg)}
+  .hero-visual:hover .gp-2{transform:translate(-10px,-5px) rotateZ(-4deg)}
+  .hero-visual:hover .gp-3{transform:translate(0,0) rotateZ(0deg)}
+  .hero-visual:hover .gp-4{transform:translate(10px,-5px) rotateZ(4deg)}
+  .hero-visual:hover .gp-5{
+    transform:translate(20px,-10px) rotateZ(8deg) scale(1.05);
+    box-shadow:0 16px 48px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12),0 0 40px rgba(255,91,46,0.25);
   }
-
-  /* Page 3 — flips third */
-  .page-3{
-    z-index: 8;
-    top: 8px;
-    left: 8px;
-    animation: cleanFlip3 14s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-  }
-
-  @keyframes cleanFlip3{
-    0%, 38.5%{
-      transform: rotateY(0deg);
-      z-index: 8;
-    }
-    47.1%{
-      transform: rotateY(-174deg);
-      z-index: 8;
-    }
-    47.1%, 82.1%{
-      transform: rotateY(-174deg);
-      z-index: 2;
-    }
-    89.3%, 100%{
-      transform: rotateY(0deg);
-      z-index: 8;
-    }
-  }
-
-  /* Page 4 — flips fourth (last paper page) */
-  .page-4{
-    z-index: 7;
-    top: 12px;
-    left: 12px;
-    animation: cleanFlip4 14s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-  }
-
-  @keyframes cleanFlip4{
-    0%, 54.2%{
-      transform: rotateY(0deg);
-      z-index: 7;
-    }
-    62.8%{
-      transform: rotateY(-172deg);
-      z-index: 7;
-    }
-    62.8%, 82.1%{
-      transform: rotateY(-172deg);
-      z-index: 2;
-    }
-    89.3%, 100%{
-      transform: rotateY(0deg);
-      z-index: 7;
-    }
-  }
-
-  /* Page 5 — Markdown result (revealed at end) */
-  .page-5{
-    z-index: 6;
-    top: 16px;
-    left: 16px;
-    background: #FAF7F2;
-    animation: resultGlow 14s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-  }
-
-  @keyframes resultGlow{
-    0%, 60%{
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      transform: translateY(0);
-    }
-    68%, 82%{
-      box-shadow: 0 14px 36px rgba(0,0,0,0.3), 0 0 70px rgba(255,91,46,0.2);
-      transform: translateY(-5px);
-    }
-    100%{
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      transform: translateY(0);
-    }
-  }
-
-  /* Page back sides — what you see when flipped */
-  .paper-page-back{
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(270deg, #E0D9CC, #D4CDC0);
-    border-radius: 0 3px 3px 0;
-    transform: rotateY(180deg);
-    backface-visibility: hidden;
-    box-shadow: inset 2px 0 6px rgba(0,0,0,0.08);
-  }
-
-  /* The page curl / shadow during flip */
-  .page-flip-shadow{
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 20px;
-    background: linear-gradient(90deg, rgba(0,0,0,0.1), transparent);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-
-  /* Markdown content styling for the bottom page */
-  .md-content{display:flex;flex-direction:column;gap:4px;width:100%}
-  .md-h{font-family:var(--serif);font-weight:600;color:var(--ink-3);font-size:13px}
-  .md-h.h1{font-size:16px; border-bottom:2px solid var(--paper-3); padding-bottom:4px; margin-bottom:4px}
-  .md-text{font-size:10px;color:var(--ink-4);line-height:1.5}
-  .md-code{font-family:var(--mono);font-size:9px;background:var(--ink-3);color:var(--ember-2);padding:3px 6px;border-radius:2px;margin:2px 0}
-  .md-code-block{font-family:var(--mono);font-size:9px;background:var(--ink-4);color:var(--paper-3);padding:6px 8px;border-radius:2px;margin:2px 0;border-left:2px solid var(--ember)}
-  .md-list{font-size:10px;color:var(--ink-4);padding-left:14px}
-  .md-list li{margin:2px 0}
-  .md-quote{font-size:10px;color:var(--ink-4);border-left:3px solid var(--ember);padding-left:8px;font-style:italic;margin:4px 0}
 
   /* Hero background decorative image — semi-transparent ambient layer */
   .hero-bg-image{
@@ -507,49 +376,6 @@
   @keyframes badgeSheen{
     0%,60%{transform: translateX(-100%)}
     80%,100%{transform: translateX(100%)}
-  }
-
-  /* Page back decoration — document number and decorative lines */
-  .paper-page .page-back{
-    position: relative;
-    overflow: hidden;
-  }
-  .paper-page .page-back .back-page-num{
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-family: var(--mono);
-    font-size: 28px;
-    font-weight: 700;
-    color: rgba(0,0,0,0.06);
-    letter-spacing: 0.1em;
-  }
-  .paper-page .page-back .back-lines{
-    position: absolute;
-    top: 30px;
-    left: 16px;
-    right: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    opacity: 0.25;
-  }
-  .paper-page .page-back .back-lines span{
-    height: 3px;
-    background: var(--paper-3);
-    border-radius: 2px;
-  }
-  .paper-page .page-back .back-lines span.s1{width: 60%}
-  .paper-page .page-back .back-lines span.s2{width: 80%}
-  .paper-page .page-back .back-lines span.s3{width: 45%}
-  .paper-page .page-back .back-spine{
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 1px;
-    height: 100%;
-    background: linear-gradient(180deg, transparent, rgba(0,0,0,0.08), transparent);
   }
 
   /* Conversion flow indicator — Hero bottom-right corner */
@@ -804,6 +630,28 @@
   @keyframes barGrow5{0%,100%{height:50%}50%{height:65%}}
   @keyframes barGrow6{0%,100%{height:85%}50%{height:95%}}
 
+  /* Footnote visualization */
+  .vis-footnote{width:78%;font-family:var(--mono);font-size:9px;text-align:left;position:relative}
+  .fn-doc-line{display:flex;align-items:flex-start;gap:2px;margin-bottom:6px;opacity:0;transform:translateX(-8px);transition:all 0.5s cubic-bezier(0.22,1,0.36,1)}
+  .craft-card:hover .fn-doc-line{opacity:1;transform:translateX(0)}
+  .craft-card:hover .fn-doc-line:nth-child(1){transition-delay:0.1s}
+  .craft-card:hover .fn-doc-line:nth-child(2){transition-delay:0.2s}
+  .craft-card:hover .fn-doc-line:nth-child(3){transition-delay:0.3s}
+  .fn-text-line{flex:1;height:5px;background:var(--paper-3);border-radius:2px;opacity:0.5}
+  .fn-text-line.short{width:55%;flex:none}
+  .fn-text-line.med{width:75%;flex:none}
+  .fn-sup{font-family:var(--serif);font-size:8px;color:var(--ember);font-weight:700;line-height:1;flex-shrink:0;transform:translateY(-3px);transition:all 0.4s var(--ease)}
+  .craft-card:hover .fn-sup{transform:translateY(-3px) scale(1.3);text-shadow:0 0 8px var(--ember-glow)}
+  .fn-divider{height:1px;background:var(--line-2);margin:8px 0 6px;transform:scaleX(0);transform-origin:left;transition:transform 0.5s var(--ease) 0.4s}
+  .craft-card:hover .fn-divider{transform:scaleX(1)}
+  .fn-entry{display:flex;align-items:center;gap:6px;margin-bottom:4px;opacity:0;transform:translateY(6px);transition:all 0.4s var(--ease)}
+  .craft-card:hover .fn-entry{opacity:1;transform:translateY(0)}
+  .craft-card:hover .fn-entry:nth-child(5){transition-delay:0.55s}
+  .craft-card:hover .fn-entry:nth-child(6){transition-delay:0.65s}
+  .fn-entry .fn-num{font-family:var(--serif);font-size:7px;color:var(--ember);font-weight:700;flex-shrink:0}
+  .fn-entry-text{flex:1;height:4px;background:var(--paper-4);border-radius:2px;opacity:0.4}
+  .fn-entry-text.short{width:50%;flex:none}
+
   /* GALLERY */
   .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;perspective:1500px;padding:20px 0;position:relative;grid-auto-rows:1fr}
   .gallery-card{display:flex;flex-direction:column}
@@ -847,168 +695,310 @@
   .gallery-stage{aspect-ratio:4/3;position:relative;display:flex;align-items:center;justify-content:center;padding:20px 12px;perspective:1000px;overflow:visible}
   .gallery-stage::before{content:'';position:absolute;inset:12px;background-image:linear-gradient(rgba(255,91,46,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,91,46,0.03) 1px,transparent 1px);background-size:20px 20px;animation:gridDrift 20s linear infinite;border-radius:4px;border:1px solid var(--line)}
 
-  /* Gallery card — 3D flip effect (original ↔ Markdown result) */
-  .gallery-paper{
-    width:55%;
-    aspect-ratio:1/1.35;
-    background:var(--paper);
-    border-radius:3px 6px 6px 3px;
-    box-shadow:0 16px 40px -8px rgba(0,0,0,0.7),-2px 0 0 rgba(0,0,0,0.12),0 0 0 1px rgba(255,91,46,0.1);
-    padding:14px 12px;
-    display:flex;
-    flex-direction:column;
-    gap:4px;
-    transform:rotateY(-12deg) rotateX(6deg) rotateZ(-3deg);
-    transition:transform 0.7s cubic-bezier(0.22,1,0.36,1),box-shadow 0.7s cubic-bezier(0.22,1,0.36,1);
+  /* ============================================
+     GALLERY ELEMENTS — Three non-file visual elements
+     1. Neural Network (Research Paper)
+     2. Data Chart (Financial Report)
+     3. Code Terminal (API Spec)
+     ============================================ */
+  .gallery-element{
     position:relative;
+    width:80%;
+    aspect-ratio:1/1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:rotateY(-8deg) rotateX(4deg);
+    transition:transform 0.7s cubic-bezier(0.22,1,0.36,1);
     z-index:3;
     transform-style:preserve-3d;
-    cursor: pointer;
   }
-  .gallery-paper::before{
+  .gallery-card:hover .gallery-element{
+    transform:rotateY(0deg) rotateX(0deg) translateY(-4px);
+  }
+
+  /* ---------- 1. NEURAL NETWORK (Research) ---------- */
+  .neural-net{
+    position:relative;
+    width:100%;
+    height:100%;
+  }
+  .nn-node{
+    position:absolute;
+    width:14px;height:14px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,var(--ember-3),var(--ember) 70%);
+    box-shadow:0 0 12px var(--ember-glow),inset 0 1px 1px rgba(255,255,255,0.4);
+    transform:scale(0);
+    transition:transform 0.5s var(--ease-spring);
+    z-index:3;
+  }
+  .gallery-card:hover .nn-node{transform:scale(1)}
+  .gallery-card .nn-node.n1{top:18%;left:12%;transition-delay:0.1s}
+  .gallery-card .nn-node.n2{top:42%;left:8%;transition-delay:0.18s}
+  .gallery-card .nn-node.n3{top:70%;left:14%;transition-delay:0.26s}
+  .gallery-card .nn-node.n4{top:14%;left:42%;transition-delay:0.34s}
+  .gallery-card .nn-node.n5{top:38%;left:44%;transition-delay:0.42s;background:radial-gradient(circle at 30% 30%,#FFB89A,var(--ember-2) 70%);width:16px;height:16px}
+  .gallery-card .nn-node.n6{top:64%;left:42%;transition-delay:0.50s}
+  .gallery-card .nn-node.n7{top:80%;left:46%;transition-delay:0.58s}
+  .gallery-card .nn-node.n8{top:22%;left:74%;transition-delay:0.66s}
+  .gallery-card .nn-node.n9{top:48%;left:78%;transition-delay:0.74s}
+  .gallery-card .nn-node.n10{top:74%;left:72%;transition-delay:0.82s}
+  .nn-node::after{
     content:'';
     position:absolute;
-    top:0;left:0;
-    width:3px;height:100%;
-    background:linear-gradient(180deg,rgba(0,0,0,0.1),rgba(0,0,0,0.05),rgba(0,0,0,0.1));
-    border-radius:3px 0 0 3px;
-    z-index:6;
+    inset:-4px;
+    border-radius:50%;
+    border:1px solid var(--ember-glow);
+    opacity:0;
+    animation:nnPulse 2s ease-in-out infinite;
   }
-  .gallery-paper::after{
+  .gallery-card .nn-node.n5::after{animation-delay:0.5s;opacity:1}
+  .gallery-card:hover .nn-node::after{opacity:1}
+  @keyframes nnPulse{
+    0%,100%{transform:scale(1);opacity:0}
+    50%{transform:scale(1.6);opacity:0.7}
+  }
+  .nn-link{
+    position:absolute;
+    height:1px;
+    background:linear-gradient(90deg,rgba(255,91,46,0.5),rgba(255,91,46,0.05));
+    transform-origin:left center;
+    opacity:0;
+    transition:opacity 0.5s var(--ease);
+    z-index:2;
+  }
+  .gallery-card:hover .nn-link{opacity:0.65}
+  .nn-link.flow{
+    background:linear-gradient(90deg,transparent 0%,var(--ember) 50%,transparent 100%);
+    background-size:200% 100%;
+    animation:nnFlow 2.4s linear infinite;
+    opacity:0;
+  }
+  .gallery-card:hover .nn-link.flow{opacity:0.9}
+  @keyframes nnFlow{
+    0%{background-position:-200% 0}
+    100%{background-position:200% 0}
+  }
+
+  /* ---------- 2. DATA CHART (Finance) ---------- */
+  .data-chart{
+    position:relative;
+    width:100%;
+    height:100%;
+    padding:8% 10% 14% 14%;
+    display:flex;
+    flex-direction:column;
+  }
+  .dc-grid{
+    position:absolute;
+    inset:8% 10% 14% 14%;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,0.05) 1px,transparent 1px);
+    background-size:25% 33.3%;
+    z-index:1;
+  }
+  .dc-axis{
+    position:absolute;
+    background:rgba(255,255,255,0.18);
+    z-index:2;
+  }
+  .dc-axis.x{bottom:14%;left:14%;right:10%;height:1px}
+  .dc-axis.y{top:8%;bottom:14%;left:14%;width:1px}
+  .dc-bars{
+    position:relative;
+    flex:1;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-around;
+    gap:6%;
+    z-index:3;
+  }
+  .dc-bar{
+    flex:1;
+    background:linear-gradient(180deg,var(--ember-3),var(--ember) 60%,var(--ember-2));
+    border-radius:2px 2px 0 0;
+    height:0;
+    box-shadow:0 0 10px var(--ember-glow),inset 0 1px 0 rgba(255,255,255,0.25);
+    transform-origin:bottom;
+    transition:height 0.9s cubic-bezier(0.22,1,0.36,1);
+    position:relative;
+  }
+  .gallery-card:hover .dc-bar.b1{height:42%;transition-delay:0.15s}
+  .gallery-card:hover .dc-bar.b2{height:68%;transition-delay:0.25s}
+  .gallery-card:hover .dc-bar.b3{height:55%;transition-delay:0.35s}
+  .gallery-card:hover .dc-bar.b4{height:88%;transition-delay:0.45s}
+  .gallery-card:hover .dc-bar.b5{height:74%;transition-delay:0.55s}
+  .dc-bar::after{
     content:'';
     position:absolute;
-    bottom:8px;right:10px;
+    top:-4px;left:0;right:0;
+    height:2px;
+    background:var(--ember-3);
+    border-radius:2px 2px 0 0;
+    box-shadow:0 0 8px var(--ember-3);
+    opacity:0;
+    transition:opacity 0.4s var(--ease) 0.8s;
+  }
+  .gallery-card:hover .dc-bar::after{opacity:1}
+  .dc-line{
+    position:absolute;
+    left:14%;right:10%;
+    top:8%;bottom:14%;
+    pointer-events:none;
+    z-index:4;
+  }
+  .dc-line svg{width:100%;height:100%;overflow:visible}
+  .dc-line path{
+    fill:none;
+    stroke:var(--paper);
+    stroke-width:1.5;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    stroke-dasharray:300;
+    stroke-dashoffset:300;
+    filter:drop-shadow(0 0 4px var(--ember-glow));
+    transition:stroke-dashoffset 1.2s var(--ease) 0.4s;
+  }
+  .gallery-card:hover .dc-line path{stroke-dashoffset:0}
+  .dc-point{
+    fill:var(--paper);
+    stroke:var(--ember);
+    stroke-width:1.5;
+    opacity:0;
+    transition:opacity 0.3s var(--ease);
+  }
+  .gallery-card:hover .dc-point{opacity:1;transition-delay:1.4s}
+  .dc-label{
+    position:absolute;
+    bottom:-14px;
+    left:50%;
+    transform:translateX(-50%);
     font-family:var(--mono);
     font-size:7px;
-    color:rgba(0,0,0,0.2);
+    color:var(--paper-4);
+    letter-spacing:0.05em;
+  }
+  .dc-trend{
+    position:absolute;
+    top:6%;right:10%;
+    font-family:var(--mono);
+    font-size:9px;
+    color:var(--moss);
+    background:var(--success-soft);
+    padding:2px 6px;
+    border-radius:3px;
+    opacity:0;
+    transform:translateY(-4px);
+    transition:all 0.4s var(--ease) 0.9s;
     z-index:5;
-    transition:opacity 0.4s var(--ease);
   }
-  .gallery-card:hover .gallery-paper{
-    transform:rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.15) translateY(-6px);
-    box-shadow:0 30px 60px -8px rgba(0,0,0,0.8),-2px 0 0 rgba(0,0,0,0.12),0 0 40px rgba(255,91,46,0.25);
-    z-index:10;
-  }
+  .gallery-card:hover .dc-trend{opacity:1;transform:translateY(0)}
+  .dc-trend::before{content:'▲ '}
 
-  /* Page corner fold */
-  .gallery-paper .page-fold{
+  /* ---------- 3. CODE TERMINAL (API) ---------- */
+  .code-terminal{
+    position:relative;
+    width:100%;
+    height:100%;
+    background:linear-gradient(180deg,#131110 0%,#0A0908 100%);
+    border:1px solid var(--line-2);
+    border-radius:6px;
+    box-shadow:0 16px 40px -8px rgba(0,0,0,0.7),0 0 0 1px rgba(255,91,46,0.08);
+    overflow:hidden;
+    transform:perspective(800px) rotateY(-6deg) rotateX(3deg);
+    transition:transform 0.7s cubic-bezier(0.22,1,0.36,1);
+    display:flex;
+    flex-direction:column;
+  }
+  .gallery-card:hover .code-terminal{
+    transform:perspective(800px) rotateY(0deg) rotateX(0deg);
+  }
+  .ct-header{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 12px;
+    background:rgba(0,0,0,0.3);
+    border-bottom:1px solid var(--line);
+    flex-shrink:0;
+  }
+  .ct-dot{
+    width:8px;height:8px;
+    border-radius:50%;
+    transition:transform 0.3s var(--ease);
+  }
+  .gallery-card:hover .ct-dot.d1{transform:scale(1.1);background:#FF5B2E}
+  .gallery-card:hover .ct-dot.d2{transform:scale(1.1);background:#FEBC2E;transition-delay:0.1s}
+  .gallery-card:hover .ct-dot.d3{transform:scale(1.1);background:#7BAE6F;transition-delay:0.2s}
+  .ct-dot.d1{background:rgba(255,91,46,0.4)}
+  .ct-dot.d2{background:rgba(254,188,46,0.4)}
+  .ct-dot.d3{background:rgba(123,174,111,0.4)}
+  .ct-title{
+    flex:1;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:8px;
+    color:var(--paper-4);
+    letter-spacing:0.08em;
+  }
+  .ct-body{
+    flex:1;
+    padding:10px 12px;
+    font-family:var(--mono);
+    font-size:8px;
+    line-height:1.6;
+    color:var(--paper-3);
+    position:relative;
+    overflow:hidden;
+  }
+  .ct-line{
+    opacity:0;
+    transform:translateX(-8px);
+    transition:all 0.3s var(--ease);
+    white-space:nowrap;
+  }
+  .gallery-card:hover .ct-line{opacity:1;transform:translateX(0)}
+  .gallery-card:hover .ct-line.l1{transition-delay:0.15s}
+  .gallery-card:hover .ct-line.l2{transition-delay:0.25s}
+  .gallery-card:hover .ct-line.l3{transition-delay:0.35s}
+  .gallery-card:hover .ct-line.l4{transition-delay:0.45s}
+  .gallery-card:hover .ct-line.l5{transition-delay:0.55s}
+  .gallery-card:hover .ct-line.l6{transition-delay:0.65s}
+  .gallery-card:hover .ct-line.l7{transition-delay:0.75s}
+  .gallery-card:hover .ct-line.l8{transition-delay:0.85s}
+  .ct-prompt{color:var(--ember);margin-right:6px}
+  .ct-keyword{color:#FF9A6D}
+  .ct-string{color:var(--moss)}
+  .ct-comment{color:var(--paper-5);font-style:italic}
+  .ct-num{color:#FEBC2E}
+  .ct-cursor{
+    display:inline-block;
+    width:5px;height:9px;
+    background:var(--ember);
+    vertical-align:middle;
+    margin-left:2px;
+    opacity:0;
+    animation:ctBlink 1s steps(2) infinite;
+  }
+  .gallery-card:hover .ct-cursor{opacity:1;animation-delay:1s}
+  @keyframes ctBlink{0%,50%{opacity:1}51%,100%{opacity:0}}
+  .ct-glow{
     position:absolute;
-    bottom:0;right:0;
-    width:20px;height:20px;
-    background:linear-gradient(135deg,transparent 50%,var(--paper-2) 50%);
-    border-radius:0 0 6px 0;
-    transition:all 0.6s cubic-bezier(0.22,1,0.36,1);
-    z-index:7;
-    transform-origin:bottom right;
-  }
-  .gallery-paper .page-fold::before{
-    content:'';
-    position:absolute;
-    top:0;left:0;
-    width:100%;height:100%;
-    background:linear-gradient(135deg,transparent 50%,rgba(0,0,0,0.06) 50%);
-    border-radius:0 0 6px 0;
-  }
-  .gallery-card:hover .gallery-paper .page-fold{
-    width:28px;height:28px;
-  }
-
-  /* Gallery document preview image — overlaid on paper */
-  .gallery-doc-image{
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 3px 6px 6px 3px;
-    background-size: cover;
-    background-position: top center;
-    opacity: 0.85;
-    transition: opacity 0.6s var(--ease), transform 0.7s cubic-bezier(0.22,1,0.36,1), filter 0.6s var(--ease);
-    filter:grayscale(0.2) contrast(0.95);
-  }
-  .gallery-card:hover .gallery-doc-image{
-    opacity: 0.12;
-    transform: scale(1.06) translateX(2px);
-    filter:grayscale(0.6) blur(0.5px);
-  }
-
-  /* Flipping page layers */
-  .gallery-page-flip{
-    position:absolute;
-    top:0;left:0;
-    width:100%;height:100%;
-    border-radius:3px 6px 6px 3px;
-    background:var(--paper);
-    transform-origin:left center;
-    transform-style:preserve-3d;
-    transition:transform 0.8s cubic-bezier(0.22,1,0.36,1);
-    z-index:5;
+    bottom:-30%;left:-10%;
+    width:60%;height:60%;
+    background:radial-gradient(ellipse,var(--ember-glow),transparent 70%);
+    filter:blur(20px);
+    opacity:0;
+    transition:opacity 0.6s var(--ease) 0.3s;
     pointer-events:none;
   }
-  .gallery-page-flip.page-1{
-    transition-delay:0.05s;
-    background:linear-gradient(90deg,var(--paper) 0%,var(--paper) 95%,var(--paper-2) 100%);
-  }
-  .gallery-page-flip.page-2{
-    transition-delay:0.1s;
-    background:linear-gradient(90deg,var(--paper) 0%,var(--paper) 96%,var(--paper-2) 100%);
-  }
-  .gallery-page-flip.page-3{
-    transition-delay:0.15s;
-    background:linear-gradient(90deg,var(--paper) 0%,var(--paper) 97%,var(--paper-2) 100%);
-  }
-  .gallery-card:hover .gallery-page-flip.page-1{
-    transform:rotateY(-140deg);
-  }
-  .gallery-card:hover .gallery-page-flip.page-2{
-    transform:rotateY(-120deg);
-  }
-  .gallery-card:hover .gallery-page-flip.page-3{
-    transform:rotateY(-100deg);
-  }
+  .gallery-card:hover .ct-glow{opacity:0.6}
 
-  /* Gallery Markdown result layer — shown on hover */
-  .gallery-md-overlay{
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 3px 6px 6px 3px;
-    background: #FAF7F2;
-    padding: 14px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    opacity: 0;
-    transform: rotateY(-30deg) translateX(-8px);
-    transform-origin: left center;
-    transition: opacity 0.5s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1);
-    backface-visibility: hidden;
-    z-index: 4;
-    transition-delay: 0.2s;
-  }
-  .gallery-card:hover .gallery-md-overlay{
-    opacity: 1;
-    transform: rotateY(0deg) translateX(0);
-    transition-delay: 0.35s;
-  }
-  .gallery-md-overlay .md-h{font-family:var(--serif);font-weight:600;color:var(--ink-3);font-size:11px;opacity:0;transform:translateY(6px);transition:all 0.4s var(--ease)}
-  .gallery-card:hover .gallery-md-overlay .md-h{opacity:1;transform:translateY(0);transition-delay:0.5s}
-  .gallery-md-overlay .md-h.h1{font-size:13px; border-bottom:1px solid var(--paper-3); padding-bottom:3px; margin-bottom:2px}
-  .gallery-md-overlay .md-text{font-size:8px;color:var(--ink-4);line-height:1.4;opacity:0;transform:translateY(6px);transition:all 0.4s var(--ease)}
-  .gallery-card:hover .gallery-md-overlay .md-text{opacity:1;transform:translateY(0);transition-delay:0.55s}
-  .gallery-md-overlay .md-code-block{font-family:var(--mono);font-size:7px;background:var(--ink-4);color:var(--paper-3);padding:4px 6px;border-radius:2px;border-left:2px solid var(--ember);opacity:0;transform:translateY(6px);transition:all 0.4s var(--ease)}
-  .gallery-card:hover .gallery-md-overlay .md-code-block{opacity:1;transform:translateY(0);transition-delay:0.6s}
-  .gallery-md-overlay .md-list{font-size:8px;color:var(--ink-4);padding-left:12px;opacity:0;transform:translateY(6px);transition:all 0.4s var(--ease)}
-  .gallery-card:hover .gallery-md-overlay .md-list{opacity:1;transform:translateY(0);transition-delay:0.65s}
-  .gallery-md-overlay .md-list li{margin:1px 0}
-
-  .gp-line{height:5px;background:var(--paper-3);border-radius:2px;opacity:0.5;position:relative;z-index:2}
-  .gp-line.title{height:10px;width:60%;background:var(--paper-5);opacity:0.8;margin-bottom:3px}
-  .gp-line.h2{height:7px;width:40%;background:var(--paper-4);opacity:0.7;margin-top:3px}
-  .gp-line.short{width:30%}
-  .gp-line.med{width:55%}
-  .gp-line.long{width:80%}
+  /* Gallery Markdown result layer — shown on hover (kept for card click target) */
+  .gallery-md-overlay{display:none}
+  .gp-line{display:none}
   .gallery-info{padding:16px 20px 20px;border-top:1px solid var(--line);position:relative;z-index:2;display:flex;flex-direction:column;flex-grow:1}
   .gallery-info h4{font-family:var(--serif);font-size:16px;font-weight:500;margin-bottom:4px;color:var(--paper);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;min-height:24px;flex-shrink:0}
   .gallery-info p{font-size:12px;color:var(--paper-3);line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px;flex-shrink:0}
@@ -1552,109 +1542,82 @@
       <div class="hero-particle hp-3"></div>
       <div class="hero-particle hp-4"></div>
 
-      <div class="paper-stack">
-        <!-- Base block of papers -->
-        <div class="paper-base"></div>
-
-        <!-- Page 5 (bottom, Markdown result) -->
-        <div class="paper-page page-5">
-          <div class="md-content">
-            <div class="md-h h1">Q3 Operations Report</div>
-            <div class="md-h">Overview</div>
-            <div class="md-text">This report summarizes key metrics...</div>
-            <div class="md-text">showing a <strong>23% increase</strong> in...</div>
-            <div class="md-h">Key Metrics</div>
-            <ul class="md-list">
-              <li>Revenue: $2.4M (+18%)</li>
-              <li>Users: 12,480 (+32%)</li>
-            </ul>
-            <div class="md-code-block">const growth = calcRevenue();
-return growth * 1.23;</div>
+      <div class="glass-stack">
+        <!-- 底层文件 (Markdown 结果) -->
+        <div class="glass-page gp-5">
+          <div class="gp-glow"></div>
+          <div class="gp-content">
+            <div class="gp-title-line"></div>
+            <div class="gp-line accent"></div>
+            <div class="gp-line"></div>
+            <div class="gp-line short"></div>
+            <div class="gp-code">
+              <div class="gp-code-line"></div>
+              <div class="gp-code-line short"></div>
+            </div>
           </div>
+          <div class="gp-tag">MD</div>
         </div>
 
-        <!-- Page 4 -->
-        <div class="paper-page page-4">
-          <div class="page-front">
-            <div class="pp-line title"></div>
-            <div class="pp-line long"></div>
-            <div class="pp-line med"></div>
-            <div class="pp-line h2"></div>
-            <div class="pp-line short"></div>
-            <div class="pp-line long"></div>
-            <div class="pp-line med"></div>
-            <div class="pp-line h2"></div>
-            <div class="pp-line short"></div>
-            <div class="pp-line code-tag"></div>
-            <div class="pp-line code"></div>
+        <!-- 中层文件 -->
+        <div class="glass-page gp-4">
+          <div class="gp-glow"></div>
+          <div class="gp-content">
+            <div class="gp-title-line"></div>
+            <div class="gp-line long"></div>
+            <div class="gp-line med"></div>
+            <div class="gp-line h2"></div>
+            <div class="gp-line short"></div>
+            <div class="gp-line long"></div>
+            <div class="gp-line med"></div>
           </div>
-          <div class="page-back">
-            <span class="back-page-num">P. 4</span>
-            <div class="back-lines"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
-            <div class="back-spine"></div>
-          </div>
+          <div class="gp-tag">PDF</div>
         </div>
 
-        <!-- Page 3 -->
-        <div class="paper-page page-3">
-          <div class="page-front">
-            <div class="pp-line title"></div>
-            <div class="pp-line long"></div>
-            <div class="pp-line med"></div>
-            <div class="pp-line short"></div>
-            <div class="pp-line long"></div>
-            <div class="pp-line quote"></div>
-            <div class="pp-line med"></div>
-            <div class="pp-line h2"></div>
-            <div class="pp-line short"></div>
-            <div class="pp-line long"></div>
+        <!-- 中层文件 -->
+        <div class="glass-page gp-3">
+          <div class="gp-glow"></div>
+          <div class="gp-content">
+            <div class="gp-title-line"></div>
+            <div class="gp-line med"></div>
+            <div class="gp-line long"></div>
+            <div class="gp-line h2"></div>
+            <div class="gp-line quote"></div>
+            <div class="gp-line med"></div>
+            <div class="gp-line short"></div>
           </div>
-          <div class="page-back">
-            <span class="back-page-num">P. 3</span>
-            <div class="back-lines"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
-            <div class="back-spine"></div>
-          </div>
+          <div class="gp-tag">DOC</div>
         </div>
 
-        <!-- Page 2 -->
-        <div class="paper-page page-2">
-          <div class="page-front">
-            <div class="pp-line title"></div>
-            <div class="pp-line med"></div>
-            <div class="pp-line long"></div>
-            <div class="pp-line short"></div>
-            <div class="pp-line med"></div>
-            <div class="pp-line h2"></div>
-            <div class="pp-line long"></div>
-            <div class="pp-line med"></div>
-            <div class="pp-line short"></div>
+        <!-- 上层文件 -->
+        <div class="glass-page gp-2">
+          <div class="gp-glow"></div>
+          <div class="gp-content">
+            <div class="gp-title-line"></div>
+            <div class="gp-line short"></div>
+            <div class="gp-line med"></div>
+            <div class="gp-line long"></div>
+            <div class="gp-line h2"></div>
+            <div class="gp-line med"></div>
+            <div class="gp-line short"></div>
           </div>
-          <div class="page-back">
-            <span class="back-page-num">P. 2</span>
-            <div class="back-lines"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
-            <div class="back-spine"></div>
-          </div>
+          <div class="gp-tag">TXT</div>
         </div>
 
-        <!-- Page 1 (top, PDF cover) -->
-        <div class="paper-page page-1">
-          <div class="page-front">
-            <div class="pp-line title"></div>
-            <div class="pp-line short" style="margin-top:8px"></div>
-            <div class="pp-line h2"></div>
-            <div class="pp-line long"></div>
-            <div class="pp-line med"></div>
-            <div class="pp-line short"></div>
-            <div class="pp-line long"></div>
-            <div class="pp-line med"></div>
-            <div class="pp-line h2" style="margin-top:8px"></div>
-            <div class="pp-line short"></div>
+        <!-- 顶层文件 (封面) -->
+        <div class="glass-page gp-1">
+          <div class="gp-glow"></div>
+          <div class="gp-content">
+            <div class="gp-title-line"></div>
+            <div class="gp-line short" style="margin-top:6px"></div>
+            <div class="gp-line h2"></div>
+            <div class="gp-line long"></div>
+            <div class="gp-line med"></div>
+            <div class="gp-line short"></div>
+            <div class="gp-line long"></div>
           </div>
-          <div class="page-back">
-            <span class="back-page-num">P. 1</span>
-            <div class="back-lines"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
-            <div class="back-spine"></div>
-          </div>
+          <div class="gp-tag accent">PDF→MD</div>
+          <div class="gp-corner-fold"></div>
         </div>
       </div>
 
@@ -1696,17 +1659,15 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f1.title">Tables rebuilt, not guessed.</h3>
         <p data-i18n="feat.f1.desc">Complex multi-row and multi-column tables are reconstructed as proper Markdown with aligned pipes.</p>
         <div class="craft-vis">
-          <div class="doc-file">
-            <div class="doc-folder-tab"></div>
-            <div class="doc-page-lines">
-              <div class="doc-line title"></div>
-              <div class="doc-line sub"></div>
-            </div>
-            <div class="doc-table-highlight">
-              <span></span><span></span><span></span>
-            </div>
-            <div class="doc-page-number">p.01</div>
-            <div class="doc-corner-fold"></div>
+          <div class="vis-table">
+            <table>
+              <thead><tr><th>Metric</th><th>Q1</th><th>Q2</th></tr></thead>
+              <tbody>
+                <tr><td>Revenue</td><td>$1.2M</td><td>$1.8M</td></tr>
+                <tr><td>Growth</td><td>12%</td><td>18%</td></tr>
+                <tr><td>Users</td><td>8.2k</td><td>12.4k</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -1718,22 +1679,14 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f2.title">Code blocks that compile.</h3>
         <p data-i18n="feat.f2.desc">Indentation, syntax, inline code — all preserved so your snippets work the first time.</p>
         <div class="craft-vis">
-          <div class="doc-file">
-            <div class="doc-folder-tab"></div>
-            <div class="doc-page-lines">
-              <div class="doc-line title"></div>
-              <div class="doc-line short"></div>
-            </div>
-            <div class="doc-code-block">
-              <div class="code-line"></div>
-              <div class="code-line"></div>
-              <div class="code-line"></div>
-              <div class="code-line"></div>
-              <div class="code-line"></div>
-              <div class="code-line"></div>
-            </div>
-            <div class="doc-page-number">p.02</div>
-            <div class="doc-corner-fold"></div>
+          <div class="vis-cube">
+            <div class="face f1">code</div>
+            <div class="face f2">md</div>
+            <div class="face f3">pdf</div>
+            <div class="face f4">txt</div>
+            <div class="face f5">img</div>
+            <div class="face f6">doc</div>
+            <div class="cube-glow"></div>
           </div>
         </div>
       </div>
@@ -1745,20 +1698,16 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f3.title">Math, not mayhem.</h3>
         <p data-i18n="feat.f3.desc">Formulas are recognized and rendered as LaTeX, not mangled text. Integrals, fractions, Greek letters — all correct.</p>
         <div class="craft-vis">
-          <div class="doc-file">
-            <div class="doc-folder-tab"></div>
-            <div class="doc-page-lines">
-              <div class="doc-line title"></div>
-              <div class="doc-line med"></div>
-              <div class="doc-line long"></div>
-            </div>
-            <div class="doc-math-symbols">
-              <div class="doc-math m1">∫ f(x) dx</div>
-              <div class="doc-math m2">E = mc²</div>
-              <div class="doc-math m3">√(a²+b²)</div>
-            </div>
-            <div class="doc-page-number">p.03</div>
-            <div class="doc-corner-fold"></div>
+          <div class="vis-math">
+            <div class="math-glow"></div>
+            <div class="math-eq e1">∫ f(x) dx</div>
+            <div class="math-eq e2">α + β = γ</div>
+            <div class="math-eq e3">E = mc²</div>
+            <div class="math-eq e4">√(a²+b²)</div>
+            <div class="math-symbol s1">∑ ∞</div>
+            <div class="math-symbol s2">π ∂</div>
+            <div class="math-symbol s3">∇</div>
+            <div class="math-symbol s4">≈</div>
           </div>
         </div>
       </div>
@@ -1770,22 +1719,25 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f4.title">52 languages, one engine.</h3>
         <p data-i18n="feat.f4.desc">English, Chinese, Japanese, 한국어, العربية, and 47 more — all with equal accuracy.</p>
         <div class="craft-vis">
-          <div class="doc-file">
-            <div class="doc-folder-tab"></div>
-            <div class="doc-page-lines">
-              <div class="doc-line title"></div>
-              <div class="doc-line short"></div>
+          <div class="vis-orb">
+            <div class="orb-outer-glow"></div>
+            <div class="vis-orb-ring r1">
+              <span class="lang-chip">EN</span>
+              <span class="lang-chip chip-right">Français</span>
+              <span class="lang-chip chip-bot">Русский</span>
+              <span class="lang-chip chip-left">Português</span>
             </div>
-            <div class="doc-lang-badges">
-              <span class="doc-lang-badge accent">EN</span>
-              <span class="doc-lang-badge">中文</span>
-              <span class="doc-lang-badge">日本語</span>
-              <span class="doc-lang-badge">한국어</span>
-              <span class="doc-lang-badge">العربية</span>
-              <span class="doc-lang-badge">Français</span>
+            <div class="vis-orb-ring r2">
+              <span class="lang-chip">Chinese</span>
+              <span class="lang-chip chip-right">Deutsch</span>
+              <span class="lang-chip chip-bot">العربية</span>
             </div>
-            <div class="doc-page-number">p.04</div>
-            <div class="doc-corner-fold"></div>
+            <div class="vis-orb-ring r3">
+              <span class="lang-chip">Japanese</span>
+              <span class="lang-chip chip-right">Español</span>
+              <span class="lang-chip chip-bot">한국어</span>
+            </div>
+            <div class="vis-orb-core"><span>52</span></div>
           </div>
         </div>
       </div>
@@ -1797,22 +1749,13 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f5.title">Footnotes, found.</h3>
         <p data-i18n="feat.f5.desc">Endnotes, superscripts, references — correctly extracted and linked back to their anchors.</p>
         <div class="craft-vis">
-          <div class="doc-file">
-            <div class="doc-folder-tab"></div>
-            <div class="doc-page-lines">
-              <div class="doc-line title"></div>
-            </div>
-            <div class="doc-footnote-marks">
-              <div class="doc-fn-line"><div class="line"></div><span class="doc-fn-mark">¹</span></div>
-              <div class="doc-fn-line"><div class="line"></div><span class="doc-fn-mark">²</span></div>
-              <div class="doc-fn-line"><div class="line med"></div><span class="doc-fn-mark">³</span></div>
-            </div>
-            <div class="doc-fn-area">
-              <div class="fn-item"><span class="fn-num">¹</span><div class="fn-text"></div></div>
-              <div class="fn-item"><span class="fn-num">²</span><div class="fn-text" style="width:60%"></div></div>
-            </div>
-            <div class="doc-page-number">p.05</div>
-            <div class="doc-corner-fold"></div>
+          <div class="vis-footnote">
+            <div class="fn-doc-line"><span class="fn-text-line"></span><span class="fn-sup">¹</span></div>
+            <div class="fn-doc-line"><span class="fn-text-line short"></span><span class="fn-sup">²</span></div>
+            <div class="fn-doc-line"><span class="fn-text-line med"></span><span class="fn-sup">³</span></div>
+            <div class="fn-divider"></div>
+            <div class="fn-entry"><span class="fn-num">¹</span><span class="fn-entry-text"></span></div>
+            <div class="fn-entry"><span class="fn-num">²</span><span class="fn-entry-text short"></span></div>
           </div>
         </div>
       </div>
@@ -1824,22 +1767,18 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f6.title">Batch, not one-by-one.</h3>
         <p data-i18n="feat.f6.desc">Drop a whole folder. 10 files or 500 — our API handles it with consistent quality.</p>
         <div class="craft-vis">
-          <div class="doc-file">
-            <div class="doc-folder-tab"></div>
-            <div class="doc-page-lines">
-              <div class="doc-line title"></div>
-              <div class="doc-line med"></div>
+          <div class="vis-bars-wrap">
+            <div class="vis-bars">
+              <div class="vis-bar"><span class="vis-bar-label">30</span></div>
+              <div class="vis-bar"><span class="vis-bar-label">55</span></div>
+              <div class="vis-bar"><span class="vis-bar-label">40</span></div>
+              <div class="vis-bar"><span class="vis-bar-label">75</span></div>
+              <div class="vis-bar"><span class="vis-bar-label">50</span></div>
+              <div class="vis-bar"><span class="vis-bar-label">85</span></div>
             </div>
-            <div class="doc-bars">
-              <div class="doc-bar"></div>
-              <div class="doc-bar"></div>
-              <div class="doc-bar"></div>
-              <div class="doc-bar"></div>
-              <div class="doc-bar"></div>
-              <div class="doc-bar"></div>
-            </div>
-            <div class="doc-page-number">p.06</div>
-            <div class="doc-corner-fold"></div>
+            <svg class="vis-trend" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points="8,56 25,36 42,48 58,20 75,40 92,12" fill="none" stroke="#FF7A4D" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.85" vector-effect="non-scaling-stroke"/>
+            </svg>
           </div>
         </div>
       </div>
@@ -1862,31 +1801,27 @@ return growth * 1.23;</div>
     <div class="gallery">
       <div class="gallery-card reveal">
         <div class="gallery-stage">
-          <div class="gallery-paper">
-            <div class="gallery-doc-image" style="background-image: url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=academic%20research%20paper%20page%20with%20charts%20and%20text%20clean%20minimal&image_size=portrait_4_3')"></div>
-            <div class="page-fold"></div>
-            <div class="gp-line title"></div>
-            <div class="gp-line long"></div>
-            <div class="gp-line med"></div>
-            <div class="gp-line h2"></div>
-            <div class="gp-line short"></div>
-            <div class="gp-line long"></div>
-            <div class="gp-line med"></div>
-            <div class="gallery-page-flip page-1"></div>
-            <div class="gallery-page-flip page-2"></div>
-            <div class="gallery-page-flip page-3"></div>
-            <div class="gallery-md-overlay">
-              <div class="md-h h1">Deep Learning Survey</div>
-              <div class="md-h">Abstract</div>
-              <div class="md-text">This paper presents a comprehensive survey of deep learning architectures and their applications...</div>
-              <div class="md-h">Key Findings</div>
-              <ul class="md-list">
-                <li>Transformer models achieve SOTA</li>
-                <li>Attention mechanisms improve by 23%</li>
-              </ul>
-              <div class="md-code-block">model = Transformer(
-  d_model=512, nhead=8
-)</div>
+          <div class="gallery-element">
+            <div class="neural-net">
+              <!-- Connection lines (behind nodes) -->
+              <div class="nn-link" style="top:24%;left:18%;width:30%;transform:rotate(-8deg)"></div>
+              <div class="nn-link" style="top:48%;left:15%;width:32%;transform:rotate(-6deg)"></div>
+              <div class="nn-link" style="top:76%;left:20%;width:28%;transform:rotate(10deg)"></div>
+              <div class="nn-link" style="top:20%;left:46%;width:32%;transform:rotate(8deg)"></div>
+              <div class="nn-link flow" style="top:45%;left:48%;width:34%;transform:rotate(-2deg)"></div>
+              <div class="nn-link" style="top:71%;left:46%;width:32%;transform:rotate(6deg)"></div>
+              <div class="nn-link" style="top:84%;left:50%;width:28%;transform:rotate(-12deg)"></div>
+              <!-- Nodes -->
+              <div class="nn-node n1"></div>
+              <div class="nn-node n2"></div>
+              <div class="nn-node n3"></div>
+              <div class="nn-node n4"></div>
+              <div class="nn-node n5"></div>
+              <div class="nn-node n6"></div>
+              <div class="nn-node n7"></div>
+              <div class="nn-node n8"></div>
+              <div class="nn-node n9"></div>
+              <div class="nn-node n10"></div>
             </div>
           </div>
         </div>
@@ -1900,31 +1835,29 @@ return growth * 1.23;</div>
 
       <div class="gallery-card reveal reveal-delay-1">
         <div class="gallery-stage">
-          <div class="gallery-paper">
-            <div class="gallery-doc-image" style="background-image: url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=financial%20report%20document%20with%20tables%20and%20graphs%20clean&image_size=portrait_4_3')"></div>
-            <div class="page-fold"></div>
-            <div class="gp-line title"></div>
-            <div class="gp-line short"></div>
-            <div class="gp-line med"></div>
-            <div class="gp-line long"></div>
-            <div class="gp-line h2"></div>
-            <div class="gp-line short"></div>
-            <div class="gp-line med"></div>
-            <div class="gallery-page-flip page-1"></div>
-            <div class="gallery-page-flip page-2"></div>
-            <div class="gallery-page-flip page-3"></div>
-            <div class="gallery-md-overlay">
-              <div class="md-h h1">Q3 Financial Report</div>
-              <div class="md-h">Revenue Summary</div>
-              <div class="md-text">Total revenue reached $2.4M in Q3, representing an 18% increase year-over-year.</div>
-              <div class="md-h">| Metric | Q2 | Q3 |</div>
-              <ul class="md-list">
-                <li>Revenue: $2.4M (+18%)</li>
-                <li>EBITDA: $890K (+24%)</li>
-              </ul>
-              <div class="md-code-block"># Quarterly Summary
-**Growth:** 18% YoY
-**Margin:** 37.1%</div>
+          <div class="gallery-element">
+            <div class="data-chart">
+              <div class="dc-grid"></div>
+              <div class="dc-axis x"></div>
+              <div class="dc-axis y"></div>
+              <div class="dc-trend">+18% YoY</div>
+              <div class="dc-bars">
+                <div class="dc-bar b1"><span class="dc-label">Q1</span></div>
+                <div class="dc-bar b2"><span class="dc-label">Q2</span></div>
+                <div class="dc-bar b3"><span class="dc-label">Q3</span></div>
+                <div class="dc-bar b4"><span class="dc-label">Q4</span></div>
+                <div class="dc-bar b5"><span class="dc-label">Q5</span></div>
+              </div>
+              <div class="dc-line">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <path d="M 5 70 L 25 55 L 50 62 L 75 28 L 95 38"/>
+                  <circle class="dc-point" cx="5" cy="70" r="2"/>
+                  <circle class="dc-point" cx="25" cy="55" r="2"/>
+                  <circle class="dc-point" cx="50" cy="62" r="2"/>
+                  <circle class="dc-point" cx="75" cy="28" r="2.5"/>
+                  <circle class="dc-point" cx="95" cy="38" r="2"/>
+                </svg>
+              </div>
             </div>
           </div>
         </div>
@@ -1938,35 +1871,24 @@ return growth * 1.23;</div>
 
       <div class="gallery-card reveal reveal-delay-2">
         <div class="gallery-stage">
-          <div class="gallery-paper">
-            <div class="gallery-doc-image" style="background-image: url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=technical%20specification%20document%20with%20code%20blocks%20clean&image_size=portrait_4_3')"></div>
-            <div class="page-fold"></div>
-            <div class="gp-line title"></div>
-            <div class="gp-line med"></div>
-            <div class="gp-line long"></div>
-            <div class="gp-line short"></div>
-            <div class="gp-line h2"></div>
-            <div class="gp-line long"></div>
-            <div class="gp-line med"></div>
-            <div class="gallery-page-flip page-1"></div>
-            <div class="gallery-page-flip page-2"></div>
-            <div class="gallery-page-flip page-3"></div>
-            <div class="gallery-md-overlay">
-              <div class="md-h h1">API v2.0 Specification</div>
-              <div class="md-h">Endpoints</div>
-              <div class="md-text">The REST API provides programmatic access to all document processing features.</div>
-              <div class="md-code-block">POST /v1/convert
-Content-Type: multipart/form-data
-
-{
-  "file": <binary>,
-  "format": "markdown"
-}</div>
-              <div class="md-h">Rate Limits</div>
-              <ul class="md-list">
-                <li>Pro: 100 req/min</li>
-                <li>API: 500 req/min</li>
-              </ul>
+          <div class="gallery-element">
+            <div class="code-terminal">
+              <div class="ct-header">
+                <span class="ct-dot d1"></span>
+                <span class="ct-dot d2"></span>
+                <span class="ct-dot d3"></span>
+                <span class="ct-title">api-spec.sh — bash</span>
+              </div>
+              <div class="ct-body">
+                <div class="ct-glow"></div>
+                <div class="ct-line l1"><span class="ct-comment"># Convert PDF via API</span></div>
+                <div class="ct-line l2"><span class="ct-prompt">$</span><span class="ct-keyword">curl</span> -X POST \</div>
+                <div class="ct-line l3">&nbsp;&nbsp;https://api.ptm.io/v1/convert \</div>
+                <div class="ct-line l4">&nbsp;&nbsp;-H <span class="ct-string">"Auth: Bearer sk-..."</span> \</div>
+                <div class="ct-line l5">&nbsp;&nbsp;-F <span class="ct-string">"file=@paper.pdf"</span> \</div>
+                <div class="ct-line l6">&nbsp;&nbsp;-F <span class="ct-string">"format=markdown"</span></div>
+                <div class="ct-line l7"><span class="ct-prompt">&gt;</span> <span class="ct-string">"ok"</span> · <span class="ct-num">200</span> · <span class="ct-num">412</span>ms<span class="ct-cursor"></span></div>
+              </div>
             </div>
           </div>
         </div>
