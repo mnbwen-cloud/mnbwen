@@ -641,15 +641,85 @@
   .sec-sub{font-size:16px;color:var(--paper-3);max-width:520px;margin:0 auto;line-height:1.7}
 
   /* CRAFT CARDS */
-  .craft-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-  .craft-card{border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,var(--ink-2),var(--ink));padding:24px;position:relative;transition:all 0.5s cubic-bezier(0.22,1,0.36,1);transform-style:preserve-3d;overflow:hidden}
+  .craft-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;grid-auto-rows:1fr}
+  .craft-card{border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,var(--ink-2),var(--ink));padding:24px;position:relative;transition:all 0.5s cubic-bezier(0.22,1,0.36,1);transform-style:preserve-3d;overflow:hidden;display:flex;flex-direction:column}
   .craft-card:hover{border-color:var(--line-3);transform:translateY(-6px);box-shadow:0 24px 60px -20px rgba(0,0,0,0.6),0 0 0 1px rgba(255,91,46,0.1)}
   .craft-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ember),transparent);transform:scaleX(0);transform-origin:center;transition:transform 0.6s var(--ease);z-index:5}
   .craft-card:hover::before{transform:scaleX(1)}
-  .craft-num{font-family:var(--mono);font-size:10px;color:var(--paper-5);letter-spacing:0.18em;margin-bottom:12px;display:block}
-  .craft-card h3{font-family:var(--serif);font-size:20px;font-weight:500;margin-bottom:8px;color:var(--paper);letter-spacing:-0.01em;line-height:1.2;font-variation-settings:'opsz' 144}
-  .craft-card p{font-size:13px;color:var(--paper-3);line-height:1.6;margin-bottom:16px}
-  .craft-vis{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--ink-3);border:1px solid var(--line);position:relative;overflow:hidden;margin-bottom:4px}
+  .craft-num{font-family:var(--mono);font-size:10px;color:var(--paper-5);letter-spacing:0.18em;margin-bottom:12px;display:block;flex-shrink:0}
+  .craft-card h3{font-family:var(--serif);font-size:20px;font-weight:500;margin-bottom:8px;color:var(--paper);letter-spacing:-0.01em;line-height:1.25;font-variation-settings:'opsz' 144;flex-shrink:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:50px}
+  .craft-card p{font-size:13px;color:var(--paper-3);line-height:1.6;margin-bottom:16px;flex-shrink:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:62px}
+  .craft-vis{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--ink-3);border:1px solid var(--line);position:relative;overflow:hidden;margin-top:auto;flex-shrink:0}
+
+  /* Document file visual — refined paper document style */
+  .doc-file{position:relative;width:58%;aspect-ratio:3/4;background:linear-gradient(180deg,var(--paper-2) 0%,var(--paper-3) 100%);border-radius:3px 6px 6px 3px;box-shadow:0 8px 24px rgba(0,0,0,0.4),-2px 0 0 rgba(0,0,0,0.15);transform:perspective(600px) rotateY(-8deg) rotateX(2deg);transition:transform 0.6s cubic-bezier(0.22,1,0.36,1);transform-style:preserve-3d}
+  .craft-card:hover .doc-file{transform:perspective(700px) rotateY(-2deg) rotateX(1deg) translateY(-4px) scale(1.04);box-shadow:0 16px 40px rgba(0,0,0,0.5),-2px 0 0 rgba(0,0,0,0.15),0 0 30px var(--ember-glow)}
+  .doc-file::before{content:'';position:absolute;top:0;left:0;bottom:0;width:14px;background:repeating-linear-gradient(180deg,transparent 0,transparent 8px,rgba(0,0,0,0.08) 8px,rgba(0,0,0,0.08) 10px);border-right:1px solid rgba(0,0,0,0.1);border-radius:3px 0 0 3px}
+  .doc-file::after{content:'';position:absolute;top:0;right:0;bottom:0;width:1px;background:rgba(0,0,0,0.06)}
+  .doc-folder-tab{position:absolute;top:-10px;right:16px;width:28px;height:10px;background:linear-gradient(180deg,var(--ember),var(--ember-2));border-radius:3px 3px 0 0;box-shadow:0 -2px 8px var(--ember-glow);opacity:0.9;z-index:2}
+  .doc-page-lines{position:absolute;top:12%;left:18%;right:10%;bottom:10%}
+  .doc-line{height:3px;background:rgba(0,0,0,0.12);border-radius:1px;margin-bottom:5px;transition:all 0.4s var(--ease)}
+  .doc-line.title{height:5px;width:75%;background:rgba(0,0,0,0.2);margin-bottom:8px}
+  .doc-line.sub{height:3px;width:50%;background:rgba(0,0,0,0.15);margin-bottom:10px}
+  .doc-line.long{width:100%}
+  .doc-line.med{width:80%}
+  .doc-line.short{width:45%}
+  .doc-page-number{position:absolute;bottom:6%;right:8%;font-family:var(--mono);font-size:7px;color:rgba(0,0,0,0.25);letter-spacing:0.05em}
+  .doc-corner-fold{position:absolute;bottom:0;right:0;width:0;height:0;border-style:solid;border-width:0 0 14px 14px;border-color:transparent transparent rgba(0,0,0,0.1) transparent;transition:all 0.5s var(--ease)}
+  .craft-card:hover .doc-corner-fold{border-width:0 0 18px 18px;border-color:transparent transparent rgba(0,0,0,0.15) transparent}
+
+  /* Document type-specific accent elements */
+  .doc-table-highlight{position:absolute;top:30%;left:18%;right:10%;height:32px;background:linear-gradient(180deg,rgba(255,91,46,0.15),rgba(255,91,46,0.05));border:1px solid rgba(255,91,46,0.3);border-radius:2px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;overflow:hidden;opacity:0;transform:scaleX(0.8);transform-origin:left;transition:all 0.6s cubic-bezier(0.22,1,0.36,1) 0.1s}
+  .craft-card:hover .doc-table-highlight{opacity:1;transform:scaleX(1)}
+  .doc-table-highlight span{background:rgba(255,91,46,0.08);display:block}
+
+  .doc-code-block{position:absolute;top:28%;left:18%;right:10%;bottom:25%;background:rgba(0,0,0,0.85);border-radius:2px;padding:6px 8px;opacity:0;transform:translateY(6px) scale(0.96);transition:all 0.5s cubic-bezier(0.22,1,0.36,1) 0.1s;overflow:hidden}
+  .craft-card:hover .doc-code-block{opacity:1;transform:translateY(0) scale(1)}
+  .doc-code-block .code-line{height:2px;background:var(--ember-2);border-radius:1px;margin-bottom:3px;opacity:0.8}
+  .doc-code-block .code-line:nth-child(2){width:70%;background:var(--paper-2)}
+  .doc-code-block .code-line:nth-child(3){width:85%;background:var(--paper-3)}
+  .doc-code-block .code-line:nth-child(4){width:50%;background:var(--ember)}
+  .doc-code-block .code-line:nth-child(5){width:90%;background:var(--paper-2)}
+  .doc-code-block .code-line:nth-child(6){width:60%;background:var(--paper-3)}
+
+  .doc-math-symbols{position:absolute;inset:0;pointer-events:none}
+  .doc-math{position:absolute;font-family:var(--serif);font-style:italic;color:var(--ember);opacity:0;transition:all 0.6s cubic-bezier(0.22,1,0.36,1);font-weight:500}
+  .craft-card:hover .doc-math{opacity:0.85}
+  .doc-math.m1{font-size:14px;top:22%;left:22%;transform:translate(-20px,10px) rotate(-8deg)}
+  .craft-card:hover .doc-math.m1{transform:translate(0,0) rotate(-3deg);transition-delay:0.1s}
+  .doc-math.m2{font-size:11px;top:40%;right:18%;color:var(--ember-3);transform:translate(10px,-8px) rotate(5deg)}
+  .craft-card:hover .doc-math.m2{transform:translate(0,0) rotate(2deg);transition-delay:0.2s}
+  .doc-math.m3{font-size:10px;bottom:25%;left:28%;color:var(--paper-5);transform:translate(-8px,8px);font-family:var(--mono);font-style:normal}
+  .craft-card:hover .doc-math.m3{transform:translate(0,0);transition-delay:0.3s;opacity:0.7}
+
+  .doc-lang-badges{position:absolute;top:18%;left:18%;right:10%;display:flex;flex-wrap:wrap;gap:4px;opacity:0;transform:translateY(4px);transition:all 0.5s cubic-bezier(0.22,1,0.36,1) 0.1s}
+  .craft-card:hover .doc-lang-badges{opacity:1;transform:translateY(0)}
+  .doc-lang-badge{font-family:var(--mono);font-size:6px;color:var(--paper);background:var(--ink-3);border:1px solid var(--line-2);padding:2px 5px;border-radius:2px;letter-spacing:0.03em;white-space:nowrap}
+  .doc-lang-badge.accent{background:var(--ember);border-color:var(--ember);color:var(--paper)}
+
+  .doc-footnote-marks{position:absolute;top:35%;left:18%;right:10%}
+  .doc-fn-line{display:flex;align-items:flex-start;gap:2px;margin-bottom:5px}
+  .doc-fn-line .line{flex:1;height:3px;background:rgba(0,0,0,0.12);border-radius:1px}
+  .doc-fn-mark{font-family:var(--serif);font-size:6px;color:var(--ember);font-weight:600;line-height:1;flex-shrink:0;opacity:0;transform:scale(0.6);transition:all 0.4s var(--ease)}
+  .craft-card:hover .doc-fn-mark{opacity:1;transform:scale(1)}
+  .craft-card:hover .doc-fn-mark:nth-child(2){transition-delay:0.15s}
+  .craft-card:hover .doc-fn-mark:nth-child(3){transition-delay:0.25s}
+  .doc-fn-area{position:absolute;bottom:10%;left:18%;right:10%;border-top:1px solid rgba(0,0,0,0.1);padding-top:5px;opacity:0;transition:all 0.5s var(--ease) 0.3s}
+  .craft-card:hover .doc-fn-area{opacity:1}
+  .doc-fn-area .fn-item{display:flex;gap:4px;margin-bottom:2px}
+  .doc-fn-area .fn-num{font-family:var(--serif);font-size:5px;color:var(--ember);flex-shrink:0}
+  .doc-fn-area .fn-text{flex:1;height:2px;background:rgba(0,0,0,0.1);border-radius:1px}
+
+  .doc-bars{position:absolute;bottom:12%;left:18%;right:10%;height:35%;display:flex;align-items:flex-end;gap:4px;opacity:0;transform:scaleY(0.7);transform-origin:bottom;transition:all 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.1s}
+  .craft-card:hover .doc-bars{opacity:1;transform:scaleY(1)}
+  .doc-bar{flex:1;background:linear-gradient(180deg,var(--ember),rgba(255,91,46,0.3));border-radius:2px 2px 0 0;animation:docBarGrow 1.2s cubic-bezier(0.34,1.56,0.64,1) both}
+  .craft-card:hover .doc-bar:nth-child(1){animation-delay:0.1s;height:35%}
+  .craft-card:hover .doc-bar:nth-child(2){animation-delay:0.2s;height:60%}
+  .craft-card:hover .doc-bar:nth-child(3){animation-delay:0.3s;height:45%}
+  .craft-card:hover .doc-bar:nth-child(4){animation-delay:0.4s;height:80%}
+  .craft-card:hover .doc-bar:nth-child(5){animation-delay:0.5s;height:55%}
+  .craft-card:hover .doc-bar:nth-child(6){animation-delay:0.6s;height:90%}
+  @keyframes docBarGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
   .craft-vis::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,91,46,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,91,46,0.03) 1px,transparent 1px);background-size:20px 20px;animation:gridDrift 20s linear infinite}
   @keyframes gridDrift{0%{background-position:0 0}100%{background-position:20px 20px}}
 
@@ -735,7 +805,8 @@
   @keyframes barGrow6{0%,100%{height:85%}50%{height:95%}}
 
   /* GALLERY */
-  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;perspective:1500px;padding:20px 0;position:relative}
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;perspective:1500px;padding:20px 0;position:relative;grid-auto-rows:1fr}
+  .gallery-card{display:flex;flex-direction:column}
 
   /* Gallery decorative connecting line — flowing light between cards */
   .gallery::before{
@@ -781,8 +852,8 @@
     width:55%;
     aspect-ratio:1/1.35;
     background:var(--paper);
-    border-radius:3px;
-    box-shadow:0 16px 40px -8px rgba(0,0,0,0.7),0 0 0 1px rgba(255,91,46,0.1);
+    border-radius:3px 6px 6px 3px;
+    box-shadow:0 16px 40px -8px rgba(0,0,0,0.7),-2px 0 0 rgba(0,0,0,0.12),0 0 0 1px rgba(255,91,46,0.1);
     padding:14px 12px;
     display:flex;
     flex-direction:column;
@@ -794,10 +865,52 @@
     transform-style:preserve-3d;
     cursor: pointer;
   }
+  .gallery-paper::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;
+    width:3px;height:100%;
+    background:linear-gradient(180deg,rgba(0,0,0,0.1),rgba(0,0,0,0.05),rgba(0,0,0,0.1));
+    border-radius:3px 0 0 3px;
+    z-index:6;
+  }
+  .gallery-paper::after{
+    content:'';
+    position:absolute;
+    bottom:8px;right:10px;
+    font-family:var(--mono);
+    font-size:7px;
+    color:rgba(0,0,0,0.2);
+    z-index:5;
+    transition:opacity 0.4s var(--ease);
+  }
   .gallery-card:hover .gallery-paper{
-    transform:rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.2) translateY(-6px);
-    box-shadow:0 30px 60px -8px rgba(0,0,0,0.8),0 0 40px rgba(255,91,46,0.2);
+    transform:rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.15) translateY(-6px);
+    box-shadow:0 30px 60px -8px rgba(0,0,0,0.8),-2px 0 0 rgba(0,0,0,0.12),0 0 40px rgba(255,91,46,0.25);
     z-index:10;
+  }
+
+  /* Page corner fold */
+  .gallery-paper .page-fold{
+    position:absolute;
+    bottom:0;right:0;
+    width:20px;height:20px;
+    background:linear-gradient(135deg,transparent 50%,var(--paper-2) 50%);
+    border-radius:0 0 6px 0;
+    transition:all 0.6s cubic-bezier(0.22,1,0.36,1);
+    z-index:7;
+    transform-origin:bottom right;
+  }
+  .gallery-paper .page-fold::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:linear-gradient(135deg,transparent 50%,rgba(0,0,0,0.06) 50%);
+    border-radius:0 0 6px 0;
+  }
+  .gallery-card:hover .gallery-paper .page-fold{
+    width:28px;height:28px;
   }
 
   /* Gallery document preview image — overlaid on paper */
@@ -806,15 +919,52 @@
     top: 0; left: 0;
     width: 100%;
     height: 100%;
-    border-radius: 3px;
+    border-radius: 3px 6px 6px 3px;
     background-size: cover;
     background-position: top center;
     opacity: 0.85;
-    transition: opacity 0.5s var(--ease), transform 0.6s var(--ease);
+    transition: opacity 0.6s var(--ease), transform 0.7s cubic-bezier(0.22,1,0.36,1), filter 0.6s var(--ease);
+    filter:grayscale(0.2) contrast(0.95);
   }
   .gallery-card:hover .gallery-doc-image{
-    opacity: 0.2;
-    transform: scale(1.05);
+    opacity: 0.12;
+    transform: scale(1.06) translateX(2px);
+    filter:grayscale(0.6) blur(0.5px);
+  }
+
+  /* Flipping page layers */
+  .gallery-page-flip{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    border-radius:3px 6px 6px 3px;
+    background:var(--paper);
+    transform-origin:left center;
+    transform-style:preserve-3d;
+    transition:transform 0.8s cubic-bezier(0.22,1,0.36,1);
+    z-index:5;
+    pointer-events:none;
+  }
+  .gallery-page-flip.page-1{
+    transition-delay:0.05s;
+    background:linear-gradient(90deg,var(--paper) 0%,var(--paper) 95%,var(--paper-2) 100%);
+  }
+  .gallery-page-flip.page-2{
+    transition-delay:0.1s;
+    background:linear-gradient(90deg,var(--paper) 0%,var(--paper) 96%,var(--paper-2) 100%);
+  }
+  .gallery-page-flip.page-3{
+    transition-delay:0.15s;
+    background:linear-gradient(90deg,var(--paper) 0%,var(--paper) 97%,var(--paper-2) 100%);
+  }
+  .gallery-card:hover .gallery-page-flip.page-1{
+    transform:rotateY(-140deg);
+  }
+  .gallery-card:hover .gallery-page-flip.page-2{
+    transform:rotateY(-120deg);
+  }
+  .gallery-card:hover .gallery-page-flip.page-3{
+    transform:rotateY(-100deg);
   }
 
   /* Gallery Markdown result layer — shown on hover */
@@ -823,28 +973,34 @@
     top: 0; left: 0;
     width: 100%;
     height: 100%;
-    border-radius: 3px;
+    border-radius: 3px 6px 6px 3px;
     background: #FAF7F2;
     padding: 14px 12px;
     display: flex;
     flex-direction: column;
     gap: 4px;
     opacity: 0;
-    transform: rotateY(-90deg);
+    transform: rotateY(-30deg) translateX(-8px);
     transform-origin: left center;
-    transition: opacity 0.4s var(--ease), transform 0.6s cubic-bezier(0.22,1,0.36,1);
+    transition: opacity 0.5s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1);
     backface-visibility: hidden;
     z-index: 4;
+    transition-delay: 0.2s;
   }
   .gallery-card:hover .gallery-md-overlay{
     opacity: 1;
-    transform: rotateY(0deg);
+    transform: rotateY(0deg) translateX(0);
+    transition-delay: 0.35s;
   }
-  .gallery-md-overlay .md-h{font-family:var(--serif);font-weight:600;color:var(--ink-3);font-size:11px}
+  .gallery-md-overlay .md-h{font-family:var(--serif);font-weight:600;color:var(--ink-3);font-size:11px;opacity:0;transform:translateY(6px);transition:all 0.4s var(--ease)}
+  .gallery-card:hover .gallery-md-overlay .md-h{opacity:1;transform:translateY(0);transition-delay:0.5s}
   .gallery-md-overlay .md-h.h1{font-size:13px; border-bottom:1px solid var(--paper-3); padding-bottom:3px; margin-bottom:2px}
-  .gallery-md-overlay .md-text{font-size:8px;color:var(--ink-4);line-height:1.4}
-  .gallery-md-overlay .md-code-block{font-family:var(--mono);font-size:7px;background:var(--ink-4);color:var(--paper-3);padding:4px 6px;border-radius:2px;border-left:2px solid var(--ember)}
-  .gallery-md-overlay .md-list{font-size:8px;color:var(--ink-4);padding-left:12px}
+  .gallery-md-overlay .md-text{font-size:8px;color:var(--ink-4);line-height:1.4;opacity:0;transform:translateY(6px);transition:all 0.4s var(--ease)}
+  .gallery-card:hover .gallery-md-overlay .md-text{opacity:1;transform:translateY(0);transition-delay:0.55s}
+  .gallery-md-overlay .md-code-block{font-family:var(--mono);font-size:7px;background:var(--ink-4);color:var(--paper-3);padding:4px 6px;border-radius:2px;border-left:2px solid var(--ember);opacity:0;transform:translateY(6px);transition:all 0.4s var(--ease)}
+  .gallery-card:hover .gallery-md-overlay .md-code-block{opacity:1;transform:translateY(0);transition-delay:0.6s}
+  .gallery-md-overlay .md-list{font-size:8px;color:var(--ink-4);padding-left:12px;opacity:0;transform:translateY(6px);transition:all 0.4s var(--ease)}
+  .gallery-card:hover .gallery-md-overlay .md-list{opacity:1;transform:translateY(0);transition-delay:0.65s}
   .gallery-md-overlay .md-list li{margin:1px 0}
 
   .gp-line{height:5px;background:var(--paper-3);border-radius:2px;opacity:0.5;position:relative;z-index:2}
@@ -853,9 +1009,10 @@
   .gp-line.short{width:30%}
   .gp-line.med{width:55%}
   .gp-line.long{width:80%}
-  .gallery-info{padding:16px 20px 20px;border-top:1px solid var(--line);position:relative;z-index:2}
-  .gallery-info h4{font-family:var(--serif);font-size:16px;font-weight:500;margin-bottom:4px;color:var(--paper)}
-  .gallery-info p{font-size:12px;color:var(--paper-3);line-height:1.5;margin-bottom:10px}
+  .gallery-info{padding:16px 20px 20px;border-top:1px solid var(--line);position:relative;z-index:2;display:flex;flex-direction:column;flex-grow:1}
+  .gallery-info h4{font-family:var(--serif);font-size:16px;font-weight:500;margin-bottom:4px;color:var(--paper);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;min-height:24px;flex-shrink:0}
+  .gallery-info p{font-size:12px;color:var(--paper-3);line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px;flex-shrink:0}
+  .gallery-view-link{margin-top:auto}
 
   /* Gallery View Result link */
   .gallery-view-link{
@@ -1539,15 +1696,17 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f1.title">Tables rebuilt, not guessed.</h3>
         <p data-i18n="feat.f1.desc">Complex multi-row and multi-column tables are reconstructed as proper Markdown with aligned pipes.</p>
         <div class="craft-vis">
-          <div class="vis-table">
-            <table>
-              <thead><tr><th>Metric</th><th>Q1</th><th>Q2</th></tr></thead>
-              <tbody>
-                <tr><td>Revenue</td><td>$1.2M</td><td>$1.8M</td></tr>
-                <tr><td>Growth</td><td>12%</td><td>18%</td></tr>
-                <tr><td>Users</td><td>8.2k</td><td>12.4k</td></tr>
-              </tbody>
-            </table>
+          <div class="doc-file">
+            <div class="doc-folder-tab"></div>
+            <div class="doc-page-lines">
+              <div class="doc-line title"></div>
+              <div class="doc-line sub"></div>
+            </div>
+            <div class="doc-table-highlight">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="doc-page-number">p.01</div>
+            <div class="doc-corner-fold"></div>
           </div>
         </div>
       </div>
@@ -1559,14 +1718,22 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f2.title">Code blocks that compile.</h3>
         <p data-i18n="feat.f2.desc">Indentation, syntax, inline code — all preserved so your snippets work the first time.</p>
         <div class="craft-vis">
-          <div class="vis-cube">
-            <div class="face f1">code</div>
-            <div class="face f2">md</div>
-            <div class="face f3">pdf</div>
-            <div class="face f4">txt</div>
-            <div class="face f5">img</div>
-            <div class="face f6">doc</div>
-            <div class="cube-glow"></div>
+          <div class="doc-file">
+            <div class="doc-folder-tab"></div>
+            <div class="doc-page-lines">
+              <div class="doc-line title"></div>
+              <div class="doc-line short"></div>
+            </div>
+            <div class="doc-code-block">
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+              <div class="code-line"></div>
+            </div>
+            <div class="doc-page-number">p.02</div>
+            <div class="doc-corner-fold"></div>
           </div>
         </div>
       </div>
@@ -1578,16 +1745,20 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f3.title">Math, not mayhem.</h3>
         <p data-i18n="feat.f3.desc">Formulas are recognized and rendered as LaTeX, not mangled text. Integrals, fractions, Greek letters — all correct.</p>
         <div class="craft-vis">
-          <div class="vis-math">
-            <div class="math-glow"></div>
-            <div class="math-eq e1">∫ f(x) dx</div>
-            <div class="math-eq e2">α + β = γ</div>
-            <div class="math-eq e3">E = mc²</div>
-            <div class="math-eq e4">√(a²+b²)</div>
-            <div class="math-symbol s1">∑ ∞</div>
-            <div class="math-symbol s2">π ∂</div>
-            <div class="math-symbol s3">∇</div>
-            <div class="math-symbol s4">≈</div>
+          <div class="doc-file">
+            <div class="doc-folder-tab"></div>
+            <div class="doc-page-lines">
+              <div class="doc-line title"></div>
+              <div class="doc-line med"></div>
+              <div class="doc-line long"></div>
+            </div>
+            <div class="doc-math-symbols">
+              <div class="doc-math m1">∫ f(x) dx</div>
+              <div class="doc-math m2">E = mc²</div>
+              <div class="doc-math m3">√(a²+b²)</div>
+            </div>
+            <div class="doc-page-number">p.03</div>
+            <div class="doc-corner-fold"></div>
           </div>
         </div>
       </div>
@@ -1599,25 +1770,22 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f4.title">52 languages, one engine.</h3>
         <p data-i18n="feat.f4.desc">English, Chinese, Japanese, 한국어, العربية, and 47 more — all with equal accuracy.</p>
         <div class="craft-vis">
-          <div class="vis-orb">
-            <div class="orb-outer-glow"></div>
-            <div class="vis-orb-ring r1">
-              <span class="lang-chip">EN</span>
-              <span class="lang-chip chip-right">Français</span>
-              <span class="lang-chip chip-bot">Русский</span>
-              <span class="lang-chip chip-left">Português</span>
+          <div class="doc-file">
+            <div class="doc-folder-tab"></div>
+            <div class="doc-page-lines">
+              <div class="doc-line title"></div>
+              <div class="doc-line short"></div>
             </div>
-            <div class="vis-orb-ring r2">
-              <span class="lang-chip">Chinese</span>
-              <span class="lang-chip chip-right">Deutsch</span>
-              <span class="lang-chip chip-bot">العربية</span>
+            <div class="doc-lang-badges">
+              <span class="doc-lang-badge accent">EN</span>
+              <span class="doc-lang-badge">中文</span>
+              <span class="doc-lang-badge">日本語</span>
+              <span class="doc-lang-badge">한국어</span>
+              <span class="doc-lang-badge">العربية</span>
+              <span class="doc-lang-badge">Français</span>
             </div>
-            <div class="vis-orb-ring r3">
-              <span class="lang-chip">Japanese</span>
-              <span class="lang-chip chip-right">Español</span>
-              <span class="lang-chip chip-bot">한국어</span>
-            </div>
-            <div class="vis-orb-core"><span>52</span></div>
+            <div class="doc-page-number">p.04</div>
+            <div class="doc-corner-fold"></div>
           </div>
         </div>
       </div>
@@ -1629,13 +1797,22 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f5.title">Footnotes, found.</h3>
         <p data-i18n="feat.f5.desc">Endnotes, superscripts, references — correctly extracted and linked back to their anchors.</p>
         <div class="craft-vis">
-          <div style="font-family:var(--mono);font-size:11px;color:var(--paper-3);text-align:left;width:80%;line-height:2">
-            <div>Some text here.¹</div>
-            <div>More content.²</div>
-            <div style="border-top:1px solid var(--line-2);margin-top:6px;padding-top:6px;font-size:10px;color:var(--paper-4)">
-              ¹ First footnote<br>
-              ² Second note
+          <div class="doc-file">
+            <div class="doc-folder-tab"></div>
+            <div class="doc-page-lines">
+              <div class="doc-line title"></div>
             </div>
+            <div class="doc-footnote-marks">
+              <div class="doc-fn-line"><div class="line"></div><span class="doc-fn-mark">¹</span></div>
+              <div class="doc-fn-line"><div class="line"></div><span class="doc-fn-mark">²</span></div>
+              <div class="doc-fn-line"><div class="line med"></div><span class="doc-fn-mark">³</span></div>
+            </div>
+            <div class="doc-fn-area">
+              <div class="fn-item"><span class="fn-num">¹</span><div class="fn-text"></div></div>
+              <div class="fn-item"><span class="fn-num">²</span><div class="fn-text" style="width:60%"></div></div>
+            </div>
+            <div class="doc-page-number">p.05</div>
+            <div class="doc-corner-fold"></div>
           </div>
         </div>
       </div>
@@ -1647,16 +1824,22 @@ return growth * 1.23;</div>
         <h3 data-i18n="feat.f6.title">Batch, not one-by-one.</h3>
         <p data-i18n="feat.f6.desc">Drop a whole folder. 10 files or 500 — our API handles it with consistent quality.</p>
         <div class="craft-vis">
-          <div class="vis-bars">
-            <div class="vis-bar"><span class="vis-bar-label">30</span></div>
-            <div class="vis-bar"><span class="vis-bar-label">55</span></div>
-            <div class="vis-bar"><span class="vis-bar-label">40</span></div>
-            <div class="vis-bar"><span class="vis-bar-label">75</span></div>
-            <div class="vis-bar"><span class="vis-bar-label">50</span></div>
-            <div class="vis-bar"><span class="vis-bar-label">85</span></div>
-            <svg class="vis-trend" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
-              <polyline points="8,56 25,36 42,48 58,20 75,40 92,12" fill="none" stroke="#FF7A4D" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.85" vector-effect="non-scaling-stroke"/>
-            </svg>
+          <div class="doc-file">
+            <div class="doc-folder-tab"></div>
+            <div class="doc-page-lines">
+              <div class="doc-line title"></div>
+              <div class="doc-line med"></div>
+            </div>
+            <div class="doc-bars">
+              <div class="doc-bar"></div>
+              <div class="doc-bar"></div>
+              <div class="doc-bar"></div>
+              <div class="doc-bar"></div>
+              <div class="doc-bar"></div>
+              <div class="doc-bar"></div>
+            </div>
+            <div class="doc-page-number">p.06</div>
+            <div class="doc-corner-fold"></div>
           </div>
         </div>
       </div>
@@ -1681,6 +1864,7 @@ return growth * 1.23;</div>
         <div class="gallery-stage">
           <div class="gallery-paper">
             <div class="gallery-doc-image" style="background-image: url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=academic%20research%20paper%20page%20with%20charts%20and%20text%20clean%20minimal&image_size=portrait_4_3')"></div>
+            <div class="page-fold"></div>
             <div class="gp-line title"></div>
             <div class="gp-line long"></div>
             <div class="gp-line med"></div>
@@ -1688,6 +1872,9 @@ return growth * 1.23;</div>
             <div class="gp-line short"></div>
             <div class="gp-line long"></div>
             <div class="gp-line med"></div>
+            <div class="gallery-page-flip page-1"></div>
+            <div class="gallery-page-flip page-2"></div>
+            <div class="gallery-page-flip page-3"></div>
             <div class="gallery-md-overlay">
               <div class="md-h h1">Deep Learning Survey</div>
               <div class="md-h">Abstract</div>
@@ -1715,6 +1902,7 @@ return growth * 1.23;</div>
         <div class="gallery-stage">
           <div class="gallery-paper">
             <div class="gallery-doc-image" style="background-image: url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=financial%20report%20document%20with%20tables%20and%20graphs%20clean&image_size=portrait_4_3')"></div>
+            <div class="page-fold"></div>
             <div class="gp-line title"></div>
             <div class="gp-line short"></div>
             <div class="gp-line med"></div>
@@ -1722,6 +1910,9 @@ return growth * 1.23;</div>
             <div class="gp-line h2"></div>
             <div class="gp-line short"></div>
             <div class="gp-line med"></div>
+            <div class="gallery-page-flip page-1"></div>
+            <div class="gallery-page-flip page-2"></div>
+            <div class="gallery-page-flip page-3"></div>
             <div class="gallery-md-overlay">
               <div class="md-h h1">Q3 Financial Report</div>
               <div class="md-h">Revenue Summary</div>
@@ -1749,6 +1940,7 @@ return growth * 1.23;</div>
         <div class="gallery-stage">
           <div class="gallery-paper">
             <div class="gallery-doc-image" style="background-image: url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=technical%20specification%20document%20with%20code%20blocks%20clean&image_size=portrait_4_3')"></div>
+            <div class="page-fold"></div>
             <div class="gp-line title"></div>
             <div class="gp-line med"></div>
             <div class="gp-line long"></div>
@@ -1756,6 +1948,9 @@ return growth * 1.23;</div>
             <div class="gp-line h2"></div>
             <div class="gp-line long"></div>
             <div class="gp-line med"></div>
+            <div class="gallery-page-flip page-1"></div>
+            <div class="gallery-page-flip page-2"></div>
+            <div class="gallery-page-flip page-3"></div>
             <div class="gallery-md-overlay">
               <div class="md-h h1">API v2.0 Specification</div>
               <div class="md-h">Endpoints</div>
