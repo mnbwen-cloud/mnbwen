@@ -1148,6 +1148,28 @@
     letter-spacing:0.1em;
     text-transform:uppercase;
   }
+  /* PayPal SDK 渲染容器 — 默认占位高度避免布局抖动 */
+  .paypal-sdk-container{
+    width:100%;
+    min-height:42px;
+    display:none;
+  }
+  /* SDK 加载成功后显示容器，隐藏 fallback 视觉按钮 */
+  .paypal-sdk-ready .paypal-sdk-container{display:block}
+  .paypal-sdk-ready .paypal-btn-fallback{display:none}
+  /* 沙箱模式标记 */
+  .paypal-sandbox-tag{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:7px;
+    color:var(--warn);
+    background:var(--warn-soft);
+    padding:1px 5px;
+    border-radius:2px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    margin-left:4px;
+  }
   .pro-perk{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:8px;color:var(--paper-4);letter-spacing:0.06em;text-transform:uppercase}
   .pro-perk .dot{width:3px;height:3px;border-radius:50%;background:var(--ember);animation:perkPulse 2s ease-in-out infinite}
   .pro-perk:nth-child(2) .dot{animation-delay:0.3s}
@@ -1570,6 +1592,9 @@
     .hero-cta .btn-primary,.hero-cta .btn-secondary{width:100%;max-width:280px}
   }
 </style>
+
+<!-- PayPal SDK — 沙箱测试模式（替换为正式 Client ID 即可上线） -->
+<script src="https://www.paypal.com/sdk/js?client-id=sb&vault=true&intent=subscription&currency=USD"></script>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Skip to content</a>
@@ -2045,7 +2070,10 @@
           </div>
           <div class="paypal-divider"><span data-i18n="price.orPayWith">or pay with</span></div>
           <div class="paypal-btn-wrap">
-            <a href="#" class="paypal-btn" data-plan="pro" data-amount="9.00" data-period="monthly">
+            <!-- PayPal SDK 渲染容器（加载成功后自动替换为真实按钮） -->
+            <div id="paypal-button-pro" class="paypal-sdk-container" data-plan="pro" data-plan-id="P-PRO_PLAN_ID" data-amount="9.00"></div>
+            <!-- SDK 未加载时的视觉占位（fallback） -->
+            <a href="#" class="paypal-btn paypal-btn-fallback" data-plan="pro" data-amount="9.00" data-period="monthly">
               <span class="pp-logo"><span class="pp-p">Pay</span><span class="pp-pay">Pal</span></span>
               <span class="pp-text" data-i18n="price.subscribePro">Subscribe $9/mo</span>
             </a>
@@ -2076,7 +2104,8 @@
           <a href="pricing-detail.html" class="price-btn"><span class="btn-text" data-i18n="price.startApi">Start API trial</span></a>
           <div class="paypal-divider"><span data-i18n="price.orPayWith">or pay with</span></div>
           <div class="paypal-btn-wrap">
-            <a href="#" class="paypal-btn" data-plan="api" data-amount="29.00" data-period="monthly">
+            <div id="paypal-button-api" class="paypal-sdk-container" data-plan="api" data-plan-id="P-API_PLAN_ID" data-amount="29.00"></div>
+            <a href="#" class="paypal-btn paypal-btn-fallback" data-plan="api" data-amount="29.00" data-period="monthly">
               <span class="pp-logo"><span class="pp-p">Pay</span><span class="pp-pay">Pal</span></span>
               <span class="pp-text" data-i18n="price.subscribeApi">Subscribe $29/mo</span>
             </a>
@@ -2320,6 +2349,80 @@
 </button>
 <script>
 (function(){var btn=document.getElementById('scrollTopBtn');if(!btn)return;window.addEventListener('scroll',function(){if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}},{passive:true})})();
+</script>
+
+<!-- PayPal SDK 渲染逻辑 — 沙箱模式，正式上线时替换 plan_id 和 client-id -->
+<script>
+(function(){
+  // 校验 PayPal SDK 是否加载成功
+  if(typeof paypal === 'undefined' || !paypal.Buttons){
+    console.warn('[PayPal] SDK 未加载，保持视觉占位按钮可见');
+    return;
+  }
+
+  // 通用渲染函数 — 支持订阅（生产）/ 单次支付（沙箱兜底）
+  function renderPayPalButton(containerId, planId, amount, planName){
+    var container = document.getElementById(containerId);
+    if(!container) return;
+
+    // 切换显示：隐藏 fallback，显示 SDK 容器
+    var wrap = container.closest('.paypal-btn-wrap');
+    if(wrap) wrap.classList.add('paypal-sdk-ready');
+
+    // 沙箱模式：plan_id 为占位 ID 时，降级为单次支付按钮
+    var isPlaceholder = planId.indexOf('PLAN_ID') > -1;
+
+    var config = {
+      style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal', height: 40 },
+      onApprove: function(data, actions){
+        // 订阅成功 — data.subscriptionID；单次支付成功 — data.orderID
+        var subId = data.subscriptionID || data.orderID;
+        console.log('[PayPal] Payment approved:', subId);
+        // 跳转到成功页（可改为后端回调验证）
+        window.location.href = 'result.html?paid=1&plan=' + planName + '&sub=' + encodeURIComponent(subId);
+      },
+      onError: function(err){
+        console.error('[PayPal] Error:', err);
+        alert('Payment failed. Please try again.');
+      },
+      onCancel: function(){
+        console.log('[PayPal] Payment cancelled by user');
+      }
+    };
+
+    if(!isPlaceholder){
+      // 正式订阅模式
+      config.createSubscription = function(data, actions){
+        return actions.subscription.create({ plan_id: planId });
+      };
+    } else {
+      // 沙箱降级模式 — 单次支付，便于测试按钮交互
+      config.createOrder = function(data, actions){
+        return actions.order.create({
+          purchase_units: [{
+            amount: { value: amount, currency_code: 'USD' },
+            description: planName + ' plan (sandbox test)'
+          }]
+        });
+      };
+    }
+
+    paypal.Buttons(config).render('#' + containerId);
+  }
+
+  // 等 DOM 完全加载后渲染
+  function init(){
+    renderPayPalButton('paypal-button-pro', 'P-PRO_PLAN_ID', '9.00', 'pro');
+    renderPayPalButton('paypal-button-api', 'P-API_PLAN_ID', '29.00', 'api');
+    console.info('[PayPal] Buttons rendered (sandbox mode). Replace plan_id & client-id for production.');
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
 </script>
 
 <script src="i18n.js"></script>
