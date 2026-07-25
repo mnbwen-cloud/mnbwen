@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>img2threejs — Image to 3D via AI Depth</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark">⬡</span>
+        <div class="brand-text">
+          <h1>img2threejs</h1>
+          <p>Image → 3D mesh via AI depth estimation</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="badge" id="backendBadge">init…</span>
+        <a
+          class="ghost-link"
+          href="https://github.com/huggingface/transformers.js"
+          target="_blank"
+          rel="noreferrer"
+          >Depth Anything v2 ↗</a
+        >
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT PANEL -->
+      <aside class="panel">
+        <section class="block">
+          <h2>1 · Upload image</h2>
+          <div id="dropzone" class="dropzone">
+            <input id="fileInput" type="file" accept="image/*" hidden />
+            <div class="dropzone-inner">
+              <div class="dropzone-icon">⤓</div>
+              <p class="dropzone-title">Drop an image or click</p>
+              <p class="dropzone-hint">JPG / PNG / WEBP</p>
+            </div>
+          </div>
+          <div class="try-row">
+            <span class="try-label">Try:</span>
+            <button class="chip" data-sample="portrait">Portrait</button>
+            <button class="chip" data-sample="landscape">Landscape</button>
+            <button class="chip" data-sample="street">Street</button>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2>2 · Previews</h2>
+          <div class="preview-grid">
+            <figure class="preview">
+              <figcaption>Original</figcaption>
+              <div class="preview-frame" id="origFrame">
+                <span class="placeholder">no image</span>
+              </div>
+            </figure>
+            <figure class="preview">
+              <figcaption>Depth</figcaption>
+              <div class="preview-frame" id="depthFrame">
+                <span class="placeholder">—</span>
+              </div>
+            </figure>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2>3 · 3D controls</h2>
+          <label class="control">
+            <span>Depth strength</span>
+            <input id="depthScale" type="range" min="0" max="2" step="0.01" value="0.6" />
+            <output id="depthScaleVal">0.60</output>
+          </label>
+          <label class="control">
+            <span>Mesh detail</span>
+            <input id="segments" type="range" min="64" max="512" step="32" value="320" />
+            <output id="segmentsVal">320</output>
+          </label>
+          <label class="control">
+            <span>Smoothness</span>
+            <input id="smooth" type="range" min="0" max="3" step="0.1" value="1" />
+            <output id="smoothVal">1.0</output>
+          </label>
+          <div class="toggle-row">
+            <label class="toggle">
+              <input id="wireframe" type="checkbox" />
+              <span>Wireframe</span>
+            </label>
+            <label class="toggle">
+              <input id="autorotate" type="checkbox" checked />
+              <span>Auto-rotate</span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <label class="toggle">
+              <input id="invert" type="checkbox" />
+              <span>Invert depth</span>
+            </label>
+            <label class="toggle">
+              <input id="bgDark" type="checkbox" checked />
+              <span>Dark backdrop</span>
+            </label>
+          </div>
+          <button id="resetView" class="btn-secondary">Reset view</button>
+        </section>
+
+        <section class="block status-block">
+          <div id="status" class="status">Idle. Upload an image to begin.</div>
+          <div id="progressWrap" class="progress-wrap hidden">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- 3D VIEWPORT -->
+      <section class="viewport">
+        <canvas id="three-canvas"></canvas>
+        <div id="overlay" class="overlay">
+          <div class="overlay-card">
+            <div class="spinner"></div>
+            <p id="overlayText">Loading…</p>
+          </div>
+        </div>
+        <div class="hud">
+          <span>drag · orbit</span>
+          <span>scroll · zoom</span>
+          <span>right-drag · pan</span>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
