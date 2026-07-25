@@ -1,15 +1,27 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>转换结果预览 — Paper to Markdown</title>
+<meta name="description" content="View your converted document — side-by-side preview of original PDF and converted Markdown, HTML, or plain text. Download or share your conversion results.">
+<meta name="keywords" content="conversion result, Markdown preview, document comparison, download Markdown, PDF to MD result">
+<meta name="author" content="Paper to Markdown">
+<meta name="robots" content="noindex, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Conversion Result — Paper to Markdown">
+<meta property="og:description" content="Side-by-side preview of original PDF and converted Markdown.">
+<meta property="og:url" content="https://paper-to-md.example.com/result.html">
+<meta property="og:site_name" content="Paper to Markdown">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Conversion Result — Paper to Markdown">
+<meta name="twitter:description" content="Side-by-side preview of original PDF and converted Markdown.">
+<title>Conversion Result — Paper to Markdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   /* ============================================
-     设计令牌 —— 与首页 design-d.html 完全一致
+     Design tokens — consistent with the homepage design-d.html
      ============================================ */
   :root {
     --ink: #0A0908; --ink-2: #131110; --ink-3: #1C1916; --ink-4: #241F1A;
@@ -37,7 +49,7 @@
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
   body{font-family:var(--sans);background:var(--ink);color:var(--paper-2);line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;min-height:100vh}
-  /* 环境光呼吸背景 —— 与首页一致 */
+  /* Ambient breathing background — consistent with the homepage */
   body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
     background:radial-gradient(ellipse 60% 50% at 20% 15%,rgba(255,91,46,0.06),transparent 50%),radial-gradient(ellipse 50% 45% at 80% 85%,rgba(255,122,77,0.04),transparent 55%);
     animation:ambientBreath 14s ease-in-out infinite alternate}
@@ -55,7 +67,7 @@
   ::-webkit-scrollbar-thumb:hover{background:var(--ember)}
 
   /* ============================================
-     顶部导航栏 —— 与首页一致
+     Top navigation bar — consistent with the homepage
      ============================================ */
   .nav{position:fixed;top:0;left:0;right:0;height:64px;background:rgba(10,9,8,0.72);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border-bottom:1px solid rgba(42,37,32,0.5);z-index:100;display:flex;align-items:center;transition:height 0.4s var(--ease),background 0.4s var(--ease),border-color 0.4s var(--ease),box-shadow 0.4s var(--ease)}
   .nav.scrolled{height:54px;background:rgba(10,9,8,0.94);border-bottom-color:rgba(58,51,43,0.9);box-shadow:0 8px 40px rgba(0,0,0,0.4)}
@@ -87,19 +99,19 @@
   .nav-toggle.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
 
   /* ============================================
-     页面主体
+     Page main body
      ============================================ */
   .page{position:relative;z-index:1;min-height:100vh;padding-top:80px;padding-bottom:48px}
   .page-inner{max-width:1280px;margin:0 auto;padding:0 32px}
 
-  /* 面包屑导航 */
+  /* Breadcrumb navigation */
   .crumb{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--paper-4);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px}
   .crumb a{color:var(--paper-4);transition:color 0.25s var(--ease);padding:4px 6px;border-radius:3px}
   .crumb a:hover{color:var(--ember);background:var(--ember-soft)}
   .crumb .sep{color:var(--line-3);font-size:10px}
   .crumb .current{color:var(--paper-2);padding:4px 6px}
 
-  /* 标题区 */
+  /* Title section */
   .header{margin-bottom:24px}
   .eyebrow{font-family:var(--mono);font-size:11px;color:var(--ember);letter-spacing:0.22em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
   .eyebrow .pulse{width:6px;height:6px;border-radius:50%;background:var(--moss);box-shadow:0 0 8px var(--success-soft);animation:pulseDot 2s ease-in-out infinite}
@@ -108,7 +120,7 @@
   .title em{font-style:italic;color:var(--ember);font-weight:400}
   .subtitle{font-size:14px;color:var(--paper-3);margin-top:6px}
 
-  /* 文件信息栏 */
+  /* File info bar */
   .file-bar{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;background:linear-gradient(180deg,var(--ink-2),var(--ink-3));border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-bottom:24px;position:relative;overflow:hidden}
   .file-bar::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ember),transparent);opacity:0.6}
   .file-meta{display:flex;align-items:center;gap:14px;min-width:0}
@@ -124,7 +136,7 @@
   .file-tag .val.accent{color:var(--ember)}
   .file-tag .val.success{color:var(--moss)}
 
-  /* 元素统计区 */
+  /* Element statistics section */
   .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
   .stat-card{background:linear-gradient(180deg,var(--ink-2),var(--ink-3));border:1px solid var(--line);border-radius:8px;padding:16px 14px;text-align:center;position:relative;overflow:hidden;transition:all 0.4s var(--ease)}
   .stat-card:hover{border-color:var(--line-3);transform:translateY(-2px);box-shadow:0 10px 30px -10px rgba(0,0,0,0.5)}
@@ -136,33 +148,33 @@
   .stat-label{font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.1em;text-transform:uppercase;margin-top:6px}
 
   /* ============================================
-     双栏预览区
+     Dual-pane preview area
      ============================================ */
   .preview-wrap{position:relative;margin-bottom:20px}
   .preview{display:grid;grid-template-columns:1fr 6px 1fr;gap:0;height:640px;background:var(--ink-2);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
-  /* 加载时左右栏从中线展开 */
+  /* On load, left and right panes expand from the center line */
   .pane{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;opacity:0;transform:scaleX(0.6);transform-origin:center;transition:opacity 0.7s var(--ease-out),transform 0.7s var(--ease-out)}
   .pane.left{transform-origin:right center;border-right:none}
   .pane.right{transform-origin:left center;border-left:none}
   .preview.loaded .pane{opacity:1;transform:scaleX(1)}
 
-  /* 面板头 */
+  /* Pane header */
   .pane-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--ink-3);border-bottom:1px solid var(--line);flex-shrink:0;min-height:44px}
   .pane-title{font-family:var(--mono);font-size:10px;color:var(--paper-3);letter-spacing:0.16em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
   .pane-title .dot{width:6px;height:6px;border-radius:50%;background:var(--ember)}
   .pane-title.right .dot{background:var(--moss)}
   .pane-actions{display:flex;gap:6px;align-items:center}
 
-  /* Tab 切换 */
+  /* Tab switching */
   .tabs{display:flex;gap:2px;background:var(--ink-4);border-radius:5px;padding:2px}
   .tab{font-family:var(--mono);font-size:10px;color:var(--paper-4);padding:5px 10px;border-radius:3px;letter-spacing:0.06em;text-transform:uppercase;transition:all 0.25s var(--ease);cursor:pointer;white-space:nowrap}
   .tab:hover{color:var(--paper-2)}
   .tab.active{background:var(--ember);color:var(--ink);font-weight:600}
 
-  /* 内容滚动区 */
+  /* Content scroll area */
   .pane-body{flex:1;overflow-y:auto;position:relative}
 
-  /* 左栏：原始 PDF 模拟页 */
+  /* Left pane: original PDF simulation page */
   .pdf-viewer{padding:24px;background:var(--ink);min-height:100%}
   .pdf-page{background:var(--paper);border-radius:4px;box-shadow:0 12px 40px -8px rgba(0,0,0,0.6),0 0 0 1px rgba(255,91,46,0.06);padding:36px 32px;margin:0 auto;max-width:520px;color:var(--ink-3);font-family:var(--serif);line-height:1.6;position:relative}
   .pdf-page + .pdf-page{margin-top:24px}
@@ -185,7 +197,7 @@
   .pdf-footnote{margin-top:16px;padding-top:8px;border-top:1px solid var(--paper-3);font-size:10px;color:var(--paper-5);font-family:var(--sans);line-height:1.6}
   .pdf-footnote sup{color:var(--ember);font-weight:600}
 
-  /* 右栏：Markdown / HTML / Plain 预览 */
+  /* Right pane: Markdown / HTML / Plain preview */
   .md-viewer{padding:24px;font-family:var(--sans);min-height:100%;background:var(--ink-2);color:var(--paper-2);line-height:1.7;font-size:14px}
   .md-viewer h1{font-family:var(--serif);font-size:24px;font-weight:600;color:var(--paper);margin:0 0 12px;letter-spacing:-0.02em;line-height:1.2;font-variation-settings:'opsz' 144;border-bottom:1px solid var(--line-2);padding-bottom:6px}
   .md-viewer h2{font-family:var(--serif);font-size:18px;font-weight:500;color:var(--paper);margin:18px 0 8px;letter-spacing:-0.01em}
@@ -211,7 +223,7 @@
   .md-viewer .img-placeholder{background:linear-gradient(135deg,var(--ink-3),var(--ink-4));border:1px dashed var(--line-3);border-radius:4px;padding:24px;text-align:center;color:var(--paper-4);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;margin:10px 0}
   .md-viewer .img-placeholder svg{width:24px;height:24px;opacity:0.6;margin-bottom:6px}
 
-  /* HTML 预览（渲染后的样式） */
+  /* HTML preview (rendered styles) */
   .html-viewer{padding:24px;background:#FAF7F2;color:#2A2520;font-family:var(--sans);min-height:100%;line-height:1.7;font-size:14px}
   .html-viewer h1{font-family:var(--serif);font-size:24px;color:#0A0908;margin:0 0 12px;border-bottom:2px solid var(--paper-3);padding-bottom:6px}
   .html-viewer h2{font-family:var(--serif);font-size:18px;color:#131110;margin:18px 0 8px}
@@ -227,10 +239,10 @@
   .html-viewer th{background:#1C1916;color:#F5EFE6;padding:6px 10px;text-align:left;border:1px solid #3A332B}
   .html-viewer td{padding:5px 10px;border:1px solid #C4BCAD;color:#241F1A}
 
-  /* 纯文本预览 */
+  /* Plain text preview */
   .plain-viewer{padding:24px;background:var(--ink);color:var(--paper-2);font-family:var(--mono);font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;min-height:100%}
 
-  /* 中间可拖动分隔条 */
+  /* Middle draggable divider */
   .divider{background:var(--line);cursor:col-resize;position:relative;flex-shrink:0;transition:background 0.2s var(--ease);user-select:none}
   .divider::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:2px;height:32px;background:var(--line-3);border-radius:1px;transition:all 0.25s var(--ease)}
   .divider::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:100%;background:transparent}
@@ -242,7 +254,7 @@
   body.dragging *{cursor:col-resize!important;user-select:none}
 
   /* ============================================
-     底部工具栏
+     Bottom toolbar
      ============================================ */
   .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(180deg,var(--ink-2),var(--ink-3));border:1px solid var(--line);border-radius:10px;padding:14px 20px;flex-wrap:wrap}
   .toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -260,7 +272,7 @@
   .tool-info{font-family:var(--mono);font-size:10px;color:var(--paper-4);letter-spacing:0.08em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
   .tool-info .dot{width:5px;height:5px;border-radius:50%;background:var(--moss);box-shadow:0 0 6px var(--success-soft)}
 
-  /* 复制成功提示 */
+  /* Copy success toast */
   .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:linear-gradient(135deg,var(--ink-2),var(--ink-3));border:1px solid var(--moss);border-radius:8px;padding:12px 20px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--paper);box-shadow:0 12px 40px rgba(0,0,0,0.5),0 0 30px var(--success-soft);opacity:0;pointer-events:none;transition:all 0.4s var(--ease-spring);z-index:200}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .toast .check{width:20px;height:20px;border-radius:50%;background:var(--moss);color:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -282,7 +294,7 @@
   .foot-links a:hover{color:var(--ember)}
   .foot-copy{font-family:var(--mono);font-size:10px;color:var(--paper-5);letter-spacing:0.04em}
 
-  /* 滚动 reveal */
+  /* Scroll reveal */
   .reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s var(--ease-out),transform 0.7s var(--ease-out)}
   .reveal.in{opacity:1;transform:translateY(0)}
   .reveal-delay-1{transition-delay:0.08s}
@@ -291,7 +303,7 @@
   .reveal-delay-4{transition-delay:0.32s}
 
   /* ============================================
-     响应式
+     Responsive
      ============================================ */
   @media(max-width:900px){
     .stats{grid-template-columns:repeat(3,1fr)}
@@ -325,14 +337,91 @@
     .tool-btn{font-size:10px;padding:8px 11px}
     .tool-btn span.label{display:none}
   }
+
+  /* ============================================
+     Round 6 & 7 — Layout spacing & micro-interactions
+     ============================================ */
+  /* Scroll-to-top button */
+  .scroll-top{position:fixed;bottom:32px;right:32px;width:44px;height:44px;border-radius:50%;background:rgba(18,16,14,0.9);backdrop-filter:blur(12px);border:1px solid rgba(58,51,43,0.8);color:var(--paper-3);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(20px) scale(0.8);transition:all 0.35s cubic-bezier(0.22,1,0.36,1);z-index:90;box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+  .scroll-top.visible{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+  .scroll-top:hover{background:var(--ember);color:var(--paper);border-color:var(--ember);box-shadow:0 8px 30px var(--ember-glow),0 0 40px rgba(255,91,46,0.15);transform:translateY(-2px) scale(1.05)}
+  .scroll-top svg{width:18px;height:18px}
+  /* Section gradient divider */
+  .section-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(58,51,43,0.4) 20%,rgba(58,51,43,0.4) 80%,transparent);margin:0 auto;max-width:800px}
+  /* Heading rhythm improvements */
+  .section-eyebrow{margin-bottom:12px}
+  h2{margin-bottom:16px}
+  .section-subtitle{margin-bottom:48px !important}
+  /* Card spacing optimization */
+  .craft-grid{gap:24px !important}
+  .gal-grid{gap:24px !important}
+  .price-grid{gap:24px !important}
+  /* Pricing card hover lift */
+  .price-card{transition:transform 0.4s cubic-bezier(0.22,1,0.36,1),box-shadow 0.4s var(--ease)}
+  .price-card:hover{transform:translateY(-6px)}
+  .price-card.featured:hover{transform:translateY(-8px) scale(1.02)}
+  /* Gallery card hover enhancement */
+  .gal-card{transition:transform 0.5s cubic-bezier(0.22,1,0.36,1)}
+  .gal-card:hover{transform:translateY(-4px)}
+  /* Button press effect */
+  .btn-primary:active,.btn-nav:active,.btn-secondary:active{transform:scale(0.96) !important}
+  /* Feature card hover */
+  .craft-card{transition:transform 0.4s cubic-bezier(0.22,1,0.36,1),border-color 0.3s var(--ease)}
+  .craft-card:hover{transform:translateY(-3px)}
+  /* Enhanced link hover */
+  a:focus-visible{outline:2px solid var(--ember);outline-offset:3px;border-radius:2px}
+  /* Image loading shimmer */
+  img{background:rgba(255,255,255,0.02)}
+  img.loaded{background:none}
+
+  /* ============================================
+     Round 8 & 9 — Responsive Mobile + Accessibility
+     ============================================ */
+  /* Skip-to-content link: visually hidden until focused */
+  .skip-link{position:absolute;left:-9999px;top:0;z-index:200;padding:12px 18px;background:var(--ember);color:var(--ink);font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;border-radius:0 0 6px 0;text-decoration:none;transition:none}
+  .skip-link:focus{left:0;outline:2px solid var(--paper);outline-offset:2px}
+
+  /* Mobile navigation drawer (768px and below) */
+  @media(max-width:768px){
+    .nav-inner{padding:0 18px;gap:12px}
+    .nav-links{position:fixed;top:54px;left:0;right:0;flex-direction:column;align-items:stretch;background:rgba(10,9,8,0.98);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line-2);padding:14px 18px 22px;gap:4px;transform:translateY(-12px);opacity:0;pointer-events:none;transition:opacity 0.25s var(--ease),transform 0.25s var(--ease);box-shadow:0 18px 40px rgba(0,0,0,0.45);display:flex}
+    .nav-links.open{transform:translateY(0);opacity:1;pointer-events:auto}
+    .nav-inner:has(.nav-toggle.open) .nav-links{transform:translateY(0);opacity:1;pointer-events:auto}
+    .nav-links a{padding:12px 14px;font-size:15px;border-radius:6px}
+    .nav-links a::after{left:14px;right:14px}
+    .nav-toggle{display:flex}
+    .btn-nav{display:none}
+    .brand-tag{display:none}
+  }
+
+  /* Finer grid stacking + table scrolling at 580px */
+  @media(max-width:580px){
+    .page-inner{padding:0 14px}
+    .title{font-size:22px}
+    .stat-num{font-size:22px}
+    .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+    .stat-card{padding:12px 10px}
+    .file-bar{padding:14px 14px;gap:12px}
+    .file-tags{gap:6px}
+    .preview{grid-template-rows:300px 6px 300px}
+    .pdf-viewer,.md-viewer,.html-viewer,.plain-viewer{padding:14px}
+    /* Horizontal scrolling for wide tables inside viewers */
+    .pdf-viewer,.md-viewer,.html-viewer{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .pdf-table,.md-viewer table,.html-viewer table{min-width:480px}
+    .toolbar{padding:10px 12px;gap:8px}
+    .tool-btn{padding:7px 10px;font-size:10px;gap:5px}
+    .tool-btn svg{width:12px;height:12px}
+    .foot-inner{flex-direction:column;text-align:center;gap:14px;padding:0 18px}
+  }
 </style>
 </head>
 <body>
+<a href="#main-content" class="skip-link">Skip to content</a>
 
 <!-- ============================================
-     顶部导航栏
+     Top navigation bar
      ============================================ -->
-<nav class="nav" id="nav">
+<nav class="nav" id="nav" aria-label="Main navigation">
   <div class="nav-progress" id="navProgress"></div>
   <div class="nav-inner">
     <div class="brand" onclick="location.href='design-d.html'">
@@ -340,39 +429,39 @@
       <span class="brand-tag">to MD</span>
     </div>
     <div class="nav-links">
-      <a href="design-d.html">Features</a>
-      <a href="design-d.html#gallery">Gallery</a>
-      <a href="pricing-detail.html">Pricing</a>
-      <a href="api-docs.html">API</a>
-      <a href="design-d.html#faq">FAQ</a>
+      <a href="design-d.html" data-i18n="nav.features">Features</a>
+      <a href="design-d.html#gallery" data-i18n="nav.gallery">Gallery</a>
+      <a href="pricing-detail.html" data-i18n="nav.pricing">Pricing</a>
+      <a href="api-docs.html" data-i18n="nav.api">API</a>
+      <a href="design-d.html#faq" data-i18n="nav.faq">FAQ</a>
     </div>
-    <a href="upload.html" class="btn-nav"><span>New Convert</span></a>
-    <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
+    <a href="upload.html" class="btn-nav"><span data-i18n="nav.newConvert">New Convert</span></a>
+    <div class="nav-toggle" id="navToggle" onclick="toggleNav()" role="button" aria-label="Toggle navigation menu" aria-expanded="false" tabindex="0">
       <span></span><span></span><span></span>
     </div>
   </div>
 </nav>
 
-<div class="page">
+<div class="page" id="main-content" tabindex="-1">
   <div class="page-inner">
 
-    <!-- 面包屑导航 -->
+    <!-- Breadcrumb navigation -->
     <div class="crumb reveal">
-      <a href="design-d.html">Home</a>
+      <a href="design-d.html" data-i18n="nav.home">Home</a>
       <span class="sep">/</span>
-      <a href="upload.html">Upload</a>
+      <a href="upload.html" data-i18n="nav.upload">Upload</a>
       <span class="sep">/</span>
-      <span class="current">Result</span>
+      <span class="current" data-i18n="flow.result">Result</span>
     </div>
 
-    <!-- 标题 -->
+    <!-- Title -->
     <div class="header reveal">
-      <span class="eyebrow"><span class="pulse"></span>Conversion Complete · 转换完成</span>
-      <h1 class="title">Document <em>unfolded.</em></h1>
-      <p class="subtitle">原始文档已成功转换为结构化 Markdown，下方为双栏对照预览。</p>
+      <span class="eyebrow" data-i18n="res.eyebrow"><span class="pulse"></span>Conversion Complete</span>
+      <h1 class="title" data-i18n="res.title">Document <em>unfolded.</em></h1>
+      <p class="subtitle" data-i18n="res.subtitle">The original document has been successfully converted to structured Markdown. See the side-by-side preview below.</p>
     </div>
 
-    <!-- 文件信息栏 -->
+    <!-- File info bar -->
     <div class="file-bar reveal reveal-delay-1">
       <div class="file-meta">
         <div class="file-icon">
@@ -392,60 +481,60 @@
       <div class="tool-info"><span class="dot"></span>Processed · 2025-07-25 14:32</div>
     </div>
 
-    <!-- 元素统计区 -->
+    <!-- Element statistics section -->
     <div class="stats">
       <div class="stat-card reveal">
         <div class="stat-icon">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
         </div>
         <div class="stat-num" data-target="24">0</div>
-        <div class="stat-label">Headings · 标题</div>
+        <div class="stat-label">Headings</div>
       </div>
       <div class="stat-card reveal reveal-delay-1">
         <div class="stat-icon">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h12M4 18h10"/></svg>
         </div>
         <div class="stat-num" data-target="186">0</div>
-        <div class="stat-label">Paragraphs · 段落</div>
+        <div class="stat-label">Paragraphs</div>
       </div>
       <div class="stat-card reveal reveal-delay-2">
         <div class="stat-icon">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
         </div>
         <div class="stat-num" data-target="9">0</div>
-        <div class="stat-label">Tables · 表格</div>
+        <div class="stat-label">Tables</div>
       </div>
       <div class="stat-card reveal reveal-delay-3">
         <div class="stat-icon">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
         </div>
         <div class="stat-num" data-target="14">0</div>
-        <div class="stat-label">Code · 代码块</div>
+        <div class="stat-label">Code Blocks</div>
       </div>
       <div class="stat-card reveal reveal-delay-4">
         <div class="stat-icon">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         </div>
         <div class="stat-num" data-target="7">0</div>
-        <div class="stat-label">Images · 图片</div>
+        <div class="stat-label">Images</div>
       </div>
     </div>
 
-    <!-- 双栏预览区 -->
+    <!-- Dual-pane preview area -->
     <div class="preview-wrap reveal">
       <div class="preview" id="preview">
 
-        <!-- 左栏：原始 PDF 模拟 -->
+        <!-- Left pane: original PDF simulation -->
         <div class="pane left">
           <div class="pane-head">
-            <div class="pane-title"><span class="dot"></span>Original · 原始文档</div>
+            <div class="pane-title" data-i18n="res.original"><span class="dot"></span>Original</div>
             <div class="pane-actions">
               <span class="tool-info" style="font-size:9px">PDF · 12 pages</span>
             </div>
           </div>
           <div class="pane-body">
             <div class="pdf-viewer">
-              <!-- 第 1 页 -->
+              <!-- Page 1 -->
               <div class="pdf-page" data-page="PAGE 1">
                 <div class="pdf-h1">Q3 Operations Report</div>
                 <p class="pdf-p"><em>Internal · Confidential</em></p>
@@ -458,7 +547,7 @@
                 </div>
                 <p class="pdf-p">Quarterly revenue reached <strong>$2.4M</strong>, representing an 18% increase quarter-over-quarter.</p>
               </div>
-              <!-- 第 2 页 -->
+              <!-- Page 2 -->
               <div class="pdf-page" data-page="PAGE 2">
                 <div class="pdf-h2">Key Metrics</div>
                 <table class="pdf-table">
@@ -485,13 +574,13 @@
           </div>
         </div>
 
-        <!-- 中间分隔条 -->
-        <div class="divider" id="divider" title="拖动调整宽度"></div>
+        <!-- Middle divider -->
+        <div class="divider" id="divider" title="Drag to adjust width"></div>
 
-        <!-- 右栏：转换后的 Markdown / HTML / Plain 预览 -->
+        <!-- Right pane: converted Markdown / HTML / Plain preview -->
         <div class="pane right">
           <div class="pane-head">
-            <div class="pane-title right"><span class="dot"></span>Converted · 转换结果</div>
+            <div class="pane-title right" data-i18n="res.converted"><span class="dot"></span>Converted</div>
             <div class="pane-actions">
               <div class="tabs" id="tabs">
                 <div class="tab active" data-tab="md">Markdown</div>
@@ -501,7 +590,7 @@
             </div>
           </div>
           <div class="pane-body">
-            <!-- Markdown 视图 -->
+            <!-- Markdown view -->
             <div class="md-viewer" id="view-md">
               <h1>Q3 Operations Report</h1>
               <p><em>Internal · Confidential</em></p>
@@ -537,7 +626,7 @@
               <p><sup>1</sup> All figures are unaudited. Final numbers will be published in the annual report.</p>
             </div>
 
-            <!-- HTML 视图 -->
+            <!-- HTML view -->
             <div class="html-viewer" id="view-html" style="display:none">
               <h1>Q3 Operations Report</h1>
               <p><em>Internal · Confidential</em></p>
@@ -569,7 +658,7 @@
               <p><sup>1</sup> All figures are unaudited.</p>
             </div>
 
-            <!-- Plain Text 视图 -->
+            <!-- Plain Text view -->
             <div class="plain-viewer" id="view-plain" style="display:none"># Q3 Operations Report
 
 *Internal · Confidential*
@@ -614,12 +703,12 @@ For more details, see the [full infrastructure report](#).
       </div>
     </div>
 
-    <!-- 底部工具栏 -->
+    <!-- Bottom toolbar -->
     <div class="toolbar reveal reveal-delay-1">
       <div class="toolbar-left">
         <button class="tool-btn primary" id="btnCopy" onclick="copyMarkdown()">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-          <span class="label">Copy Markdown</span>
+          <span class="label" data-i18n="res.copy">Copy Markdown</span>
         </button>
         <div class="tool-divider"></div>
         <button class="tool-btn" onclick="downloadFile('md')">
@@ -638,7 +727,7 @@ For more details, see the [full infrastructure report](#).
       <div class="toolbar-right">
         <button class="tool-btn" onclick="shareLink()">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-          <span class="label">Share</span>
+          <span class="label" data-i18n="res.share">Share</span>
         </button>
         <button class="tool-btn" onclick="location.href='upload.html'">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -650,12 +739,12 @@ For more details, see the [full infrastructure report](#).
   </div>
 </div>
 
-<!-- 复制成功提示 -->
+<!-- Copy success toast -->
 <div class="toast" id="toast">
   <div class="check">
     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
   </div>
-  <span id="toastMsg">Markdown 已复制到剪贴板</span>
+  <span id="toastMsg">Markdown copied to clipboard</span>
 </div>
 
 <!-- Footer -->
@@ -671,13 +760,13 @@ For more details, see the [full infrastructure report](#).
       <a href="pricing-detail.html">Pricing</a>
       <a href="design-d.html#faq">FAQ</a>
     </div>
-    <div class="foot-copy">© 2025 Paper to MD. All rights reserved.</div>
+    <div class="foot-copy" data-i18n="foot.copy">© 2025 Paper to MD. All rights reserved.</div>
   </div>
 </footer>
 
 <script>
   /* ============================================
-     导航栏滚动效果
+     Navigation bar scroll effect
      ============================================ */
   function updateNav() {
     const nav = document.getElementById('nav');
@@ -696,7 +785,7 @@ For more details, see the [full infrastructure report](#).
   window.addEventListener('load', updateNav);
 
   /* ============================================
-     滚动 reveal 动画
+     Scroll reveal animation
      ============================================ */
   const revealEls = document.querySelectorAll('.reveal');
   const io = new IntersectionObserver((entries) => {
@@ -710,7 +799,7 @@ For more details, see the [full infrastructure report](#).
   revealEls.forEach(el => io.observe(el));
 
   /* ============================================
-     页面加载 —— 左右栏从中线展开
+     Page load — left and right panes expand from the center line
      ============================================ */
   window.addEventListener('load', () => {
     setTimeout(() => {
@@ -719,7 +808,7 @@ For more details, see the [full infrastructure report](#).
   });
 
   /* ============================================
-     数字递增动画
+     Number increment animation
      ============================================ */
   function animateNumber(el, target, duration = 1200) {
     const start = 0;
@@ -727,7 +816,7 @@ For more details, see the [full infrastructure report](#).
     function step(now) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      // easeOutCubic 缓动
+      // easeOutCubic easing
       const eased = 1 - Math.pow(1 - progress, 3);
       const value = Math.round(start + (target - start) * eased);
       el.textContent = value;
@@ -753,12 +842,12 @@ For more details, see the [full infrastructure report](#).
   numEls.forEach(el => numIO.observe(el));
 
   /* ============================================
-     中间分隔条 —— 可拖动调整左右栏宽度
+     Middle divider — draggable to adjust left/right pane width
      ============================================ */
   const preview = document.getElementById('preview');
   const divider = document.getElementById('divider');
   let isDragging = false;
-  let isVertical = false; // 移动端为竖向拖动
+  let isVertical = false; // Vertical dragging on mobile
 
   function checkOrientation() {
     isVertical = window.innerWidth <= 900;
@@ -785,7 +874,7 @@ For more details, see the [full infrastructure report](#).
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
 
     if (!isVertical) {
-      // 横向：调整左右栏宽度比例
+      // Horizontal: adjust left/right pane width ratio
       let offset = clientX - rect.left;
       const min = rect.width * 0.2;
       const max = rect.width * 0.8;
@@ -794,7 +883,7 @@ For more details, see the [full infrastructure report](#).
       const rightPct = 100 - leftPct - (6 / rect.width * 100);
       preview.style.gridTemplateColumns = `${leftPct}% 6px ${rightPct}%`;
     } else {
-      // 竖向：调整上下栏高度比例
+      // Vertical: adjust top/bottom pane height ratio
       let offset = clientY - rect.top;
       const min = rect.height * 0.2;
       const max = rect.height * 0.8;
@@ -813,7 +902,7 @@ For more details, see the [full infrastructure report](#).
   document.addEventListener('touchend', endDrag);
 
   /* ============================================
-     Tab 切换 —— Markdown / HTML / Plain Text
+     Tab switching — Markdown / HTML / Plain Text
      ============================================ */
   const tabs = document.querySelectorAll('.tab');
   const viewMd = document.getElementById('view-md');
@@ -832,7 +921,7 @@ For more details, see the [full infrastructure report](#).
   });
 
   /* ============================================
-     Toast 提示
+     Toast notification
      ============================================ */
   let toastTimer = null;
   function showToast(msg, type = 'success') {
@@ -845,17 +934,17 @@ For more details, see the [full infrastructure report](#).
   }
 
   /* ============================================
-     复制 Markdown 到剪贴板（带成功动画）
+     Copy Markdown to clipboard (with success animation)
      ============================================ */
   async function copyMarkdown() {
     const btn = document.getElementById('btnCopy');
-    // 获取纯文本视图的内容作为原始 Markdown 源
+    // Get plain text view content as the original Markdown source
     const mdSource = document.getElementById('view-plain').textContent.trim();
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(mdSource);
       } else {
-        // 回退方案
+        // Fallback solution
         const ta = document.createElement('textarea');
         ta.value = mdSource;
         ta.style.position = 'fixed';
@@ -865,24 +954,24 @@ For more details, see the [full infrastructure report](#).
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-      // 成功动画：临时切换按钮样式
+      // Success animation: temporarily switch button style
       const originalHTML = btn.innerHTML;
       btn.classList.remove('primary');
       btn.classList.add('success');
       btn.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg><span class="label">Copied!</span>';
-      showToast('Markdown 已复制到剪贴板');
+      showToast('Markdown copied to clipboard');
       setTimeout(() => {
         btn.classList.remove('success');
         btn.classList.add('primary');
         btn.innerHTML = originalHTML;
       }, 1800);
     } catch (err) {
-      showToast('复制失败，请手动选择文本');
+      showToast('Copy failed, please manually select the text');
     }
   }
 
   /* ============================================
-     下载功能
+     Download function
      ============================================ */
   function downloadFile(type) {
     let content = '';
@@ -894,7 +983,7 @@ For more details, see the [full infrastructure report](#).
       filename += '.md';
       mime = 'text/markdown';
     } else if (type === 'html') {
-      // 生成简单 HTML 包裹
+      // Generate simple HTML wrapper
       const mdHTML = document.getElementById('view-md').innerHTML;
       content = `<!DOCTYPE html>
 <html lang="en">
@@ -934,11 +1023,11 @@ ${mdHTML}
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(`已下载 ${filename}`);
+    showToast(`Downloaded ${filename}`);
   }
 
   /* ============================================
-     分享链接 —— 复制到剪贴板
+     Share link — copy to clipboard
      ============================================ */
   async function shareLink() {
     const shareUrl = location.href + (location.href.includes('?') ? '&' : '?') + 'share=' + Math.random().toString(36).slice(2, 10);
@@ -955,14 +1044,14 @@ ${mdHTML}
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-      showToast('分享链接已复制到剪贴板');
+      showToast('Share link copied to clipboard');
     } catch (err) {
-      showToast('分享链接：' + shareUrl);
+      showToast('Share link: ' + shareUrl);
     }
   }
 
   /* ============================================
-     锚点平滑滚动
+     Anchor smooth scrolling
      ============================================ */
   document.querySelectorAll('a[href^="#"]').forEach(a => {
     a.addEventListener('click', function(e) {
@@ -977,5 +1066,13 @@ ${mdHTML}
   });
 </script>
 
+<button class="scroll-top" id="scrollTopBtn" aria-label="Scroll to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+</button>
+<script>
+(function(){var btn=document.getElementById('scrollTopBtn');if(!btn)return;window.addEventListener('scroll',function(){if(window.scrollY>400){btn.classList.add('visible')}else{btn.classList.remove('visible')}},{passive:true})})();
+</script>
+
+<script src="i18n.js"></script>
 </body>
 </html>
