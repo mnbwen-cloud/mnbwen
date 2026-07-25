@@ -423,8 +423,8 @@
     margin:16px 0 24px;
     padding:18px 24px 18px 64px;
     border-radius:8px;
-    background:linear-gradient(135deg,rgba(123,174,111,0.18) 0%,rgba(123,174,111,0.06) 100%);
-    border:1px solid rgba(123,174,111,0.45);
+    background:linear-gradient(135deg,rgba(255,91,46,0.18) 0%,rgba(255,91,46,0.06) 100%);
+    border:1px solid rgba(255,91,46,0.45);
     backdrop-filter:blur(8px);
     -webkit-backdrop-filter:blur(8px);
     overflow:hidden;
@@ -438,14 +438,14 @@
     position:absolute;
     top:0;left:0;
     width:4px;height:100%;
-    background:linear-gradient(180deg,var(--moss),rgba(123,174,111,0.4));
+    background:linear-gradient(180deg,var(--ember),rgba(255,91,46,0.4));
   }
   .pay-banner::after{
     content:'';
     position:absolute;
     top:-50%;right:-10%;
     width:200px;height:200px;
-    background:radial-gradient(ellipse,rgba(123,174,111,0.25),transparent 70%);
+    background:radial-gradient(ellipse,rgba(255,91,46,0.25),transparent 70%);
     filter:blur(30px);
     pointer-events:none;
     animation:payGlow 4s ease-in-out infinite alternate;
@@ -460,11 +460,11 @@
     transform:translateY(-50%);
     width:32px;height:32px;
     border-radius:50%;
-    background:linear-gradient(135deg,var(--moss),#5A8F50);
+    background:linear-gradient(135deg,var(--ember),var(--ember-2));
     display:flex;
     align-items:center;
     justify-content:center;
-    box-shadow:0 4px 16px rgba(123,174,111,0.4),inset 0 1px 0 rgba(255,255,255,0.3);
+    box-shadow:0 4px 16px rgba(255,91,46,0.4),inset 0 1px 0 rgba(255,255,255,0.3);
     animation:payIconPop 0.6s var(--ease-spring) 0.2s both;
   }
   @keyframes payIconPop{
@@ -514,8 +514,8 @@
     letter-spacing:0.04em;
   }
   .pay-meta-pill .pill-label{color:var(--paper-4);text-transform:uppercase;letter-spacing:0.1em;font-size:9px}
-  .pay-meta-pill .pill-val{color:var(--moss);font-weight:600}
-  .pay-meta-pill.plan .pill-val{color:#A8D89F}
+  .pay-meta-pill .pill-val{color:var(--ember);font-weight:600}
+  .pay-meta-pill.plan .pill-val{color:var(--ember-3)}
   .pay-banner-actions{
     display:flex;
     gap:10px;
@@ -539,13 +539,13 @@
     font-weight:600;
   }
   .pay-banner-btn.primary{
-    background:var(--moss);
+    background:var(--ember);
     color:var(--ink);
   }
   .pay-banner-btn.primary:hover{
-    background:#6B9F60;
+    background:var(--ember-2);
     transform:translateY(-1px);
-    box-shadow:0 6px 20px rgba(123,174,111,0.4);
+    box-shadow:0 6px 20px rgba(255,91,46,0.4);
   }
   .pay-banner-btn.ghost{
     background:transparent;
@@ -553,8 +553,8 @@
     color:var(--paper-2);
   }
   .pay-banner-btn.ghost:hover{
-    border-color:var(--paper-3);
-    color:var(--paper);
+    border-color:var(--ember);
+    color:var(--ember);
   }
   .pay-banner-close{
     position:absolute;
@@ -573,26 +573,26 @@
   .pay-banner-close:hover{background:rgba(255,255,255,0.08);color:var(--paper)}
   .pay-banner-close svg{width:14px;height:14px;stroke-width:2}
 
-  /* 沙箱模式提示样式 */
+  /* 沙箱模式提示样式 — 使用主题柔和色调 */
   .pay-banner.sandbox{
-    background:linear-gradient(135deg,rgba(254,188,46,0.18) 0%,rgba(254,188,46,0.06) 100%);
-    border-color:rgba(254,188,46,0.45);
+    background:linear-gradient(135deg,rgba(255,154,109,0.18) 0%,rgba(255,154,109,0.06) 100%);
+    border-color:rgba(255,154,109,0.45);
   }
   .pay-banner.sandbox::before{
-    background:linear-gradient(180deg,var(--warn),rgba(254,188,46,0.4));
+    background:linear-gradient(180deg,var(--ember-3),rgba(255,154,109,0.4));
   }
   .pay-banner.sandbox .pay-banner-icon{
-    background:linear-gradient(135deg,var(--warn),#E0A51E);
-    box-shadow:0 4px 16px rgba(254,188,46,0.4),inset 0 1px 0 rgba(255,255,255,0.3);
+    background:linear-gradient(135deg,var(--ember-3),var(--ember-2));
+    box-shadow:0 4px 16px rgba(255,154,109,0.4),inset 0 1px 0 rgba(255,255,255,0.3);
   }
   .pay-banner.sandbox .pay-meta-pill .pill-val,
   .pay-banner.sandbox .pay-banner-btn.primary{
-    color:var(--warn);
-    background:rgba(254,188,46,0.15);
+    color:var(--ember-3);
+    background:rgba(255,154,109,0.15);
   }
   .pay-banner.sandbox .pay-banner-btn.primary{
     color:var(--ink);
-    background:var(--warn);
+    background:var(--ember-3);
   }
 </style>
 </head>
